@@ -4,7 +4,7 @@
   "id": "copilot-vscode",
   "kind": "extension",
   "extendsClientId": "copilot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCoreVersion": "2.0.0",
   "name": "GitHub Copilot VS Code Chat 扩展规则",
   "author": "qiyuanjuzheng",

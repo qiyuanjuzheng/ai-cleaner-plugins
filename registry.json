@@ -1,12 +1,12 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-02T05:37:15Z",
+  "generatedAt": "2026-12-02T06:12:50Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
       "id": "cline",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "Cline",
       "description": "VS Code Cline AI 编程代理的历史任务记录、扩展缓存与 /tmp 临时文件",
@@ -21,8 +21,12 @@
           "sha256": "a04ad632cb4872f65f8d44204cf66ca6b062e5fa9da5542763d94c7ca8718edc",
           "bytes": 602
         },
+        "logo.png": {
+          "sha256": "653b81c4eee035547205dbc4089ded35f92e9c1166915feb151811623570cfc6",
+          "bytes": 6190
+        },
         "manifest.json": {
-          "sha256": "1c35460f966de2ff6fec697a37e77076128308567a4b421f0d74aa4117a5a23e",
+          "sha256": "732a006e0610b8230e734ae1bdde7243e065463b05dcd12795e788793e72f796",
           "bytes": 3309
         }
       },
@@ -34,7 +38,7 @@
     {
       "id": "copilot-vscode",
       "kind": "extension",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "GitHub Copilot VS Code Chat 扩展规则",
       "description": "为内置 GitHub Copilot 补充 VS Code Copilot Chat 扩展的调试日志与命令缓存清理规则",
@@ -49,8 +53,16 @@
           "sha256": "9b43a44dbaf6637f1a8fa17200261dc8742df0790d5d9041c152e1b2816856ef",
           "bytes": 601
         },
+        "logo-dark.png": {
+          "sha256": "7b5aee89f8ce789549499510ac05544baaa02d8b93ace1cda6e31fde19f63cd2",
+          "bytes": 4546
+        },
+        "logo-light.png": {
+          "sha256": "04e469873bebdd74cdf171b242cc5dc2a28a59c23ecb53983c832402d68971f0",
+          "bytes": 4149
+        },
         "manifest.json": {
-          "sha256": "bdf4eab5cf98bbf6d8e52936ae0dc45f6096422133d956674238b73b4935a5d0",
+          "sha256": "174600412e092e6a9841ecf27d1873677339ad280539862079924c7005aa5feb",
           "bytes": 3316
         }
       },
@@ -62,7 +74,7 @@
     {
       "id": "roo-code",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "Roo Code",
       "description": "VS Code Roo Code AI 编程代理的历史任务记录、扩展缓存与 /tmp 临时文件",
@@ -77,8 +89,12 @@
           "sha256": "5804f92010988d626d709c26ba73b9140e18c3ac24748801d61f51d158663e92",
           "bytes": 629
         },
+        "logo.png": {
+          "sha256": "6dfbd44c806ace9d2b2d71f011cfb72fea5bfd501ab586e841a4c5f87c10f39a",
+          "bytes": 5626
+        },
         "manifest.json": {
-          "sha256": "8472dce66fe0085b934d2ecc4088351ffa5934fd808a86a956cbcc5033fae778",
+          "sha256": "46b20e098dcb7c18122ecaac2f3fa27e3907bf6f59807b731da5db686a1b145c",
           "bytes": 3370
         }
       },
@@ -90,7 +106,7 @@
     {
       "id": "workdaddy",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "WorkDaddy",
       "description": "WorkDaddy 桌面助手的运行日志、更新包与状态缓存",
@@ -105,8 +121,12 @@
           "sha256": "49b4d3c0f9b47447254819c1822d1e16c3c96284030fd78a6624837ed6807aae",
           "bytes": 1737
         },
+        "logo.png": {
+          "sha256": "9e912166509d334734a4bc04755593f38b4ee179c235109b3eec74aad9256dbb",
+          "bytes": 19099
+        },
         "manifest.json": {
-          "sha256": "b97e296e7e6c5d0c1034226dac654cb3e34903c453425f3ab3a0f2f0f3cda957",
+          "sha256": "c309b3065e9e5ed1eb0a0b51224620958288faf6acfc3441ce486137c0e5ca75",
           "bytes": 9530
         }
       },
