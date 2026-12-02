@@ -1,0 +1,261 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "workdaddy",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "WorkDaddy",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://github.com/qiyuanjuzheng/ai-cleaner-plugins",
+  "description": "WorkDaddy 桌面助手的运行日志、更新包与状态缓存",
+  "protectedSummary": "已锁定保护 accounts 账号凭据、credit-usage.db 与 automations.json",
+  "symbolName": "briefcase.fill",
+  "accentColor": "#9075FA",
+  "tempSignatures": [
+    {
+      "prefix": "workdaddy-"
+    }
+  ],
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "workdaddy-daemon-log",
+          "displayName": "后台守护日志 (daemon.log)",
+          "path": "{appSupport}/WorkDaddy/daemon.log",
+          "category": "logs",
+          "mode": "children",
+          "explanation": "WorkDaddy 守护进程运行日志，建议定期清理。"
+        },
+        {
+          "id": "workdaddy-launcher-log",
+          "displayName": "启动器日志 (launcher.log)",
+          "path": "{appSupport}/WorkDaddy/launcher.log",
+          "category": "logs",
+          "mode": "children",
+          "explanation": "启动器诊断日志，建议清理。"
+        },
+        {
+          "id": "workdaddy-update",
+          "displayName": "自动更新缓存 (update)",
+          "path": "{appSupport}/WorkDaddy/update",
+          "category": "temporary",
+          "mode": "directory",
+          "explanation": "更新检查与安装包临时缓存，建议清理。"
+        },
+        {
+          "id": "workdaddy-discovery-cache",
+          "displayName": "自动化发现缓存",
+          "path": "{appSupport}/WorkDaddy/automation-discovery-cache.json",
+          "category": "cache",
+          "mode": "children",
+          "explanation": "可自动重建的缓存索引文件，建议清理。"
+        },
+        {
+          "id": "workdaddy-protected-accounts",
+          "displayName": "账号与凭据目录 (accounts)",
+          "path": "{appSupport}/WorkDaddy/accounts",
+          "explanation": "保存登录账号与授权信息，已锁定保护。",
+          "protected": true
+        },
+        {
+          "id": "workdaddy-protected-db",
+          "displayName": "用量数据库 (credit-usage.db)",
+          "path": "{appSupport}/WorkDaddy/credit-usage.db",
+          "explanation": "本地用量记录数据库，不建议清理。",
+          "protected": true
+        },
+        {
+          "id": "workdaddy-protected-automations",
+          "displayName": "自动化配置 (automations.json)",
+          "path": "{appSupport}/WorkDaddy/automations.json",
+          "explanation": "保存用户配置的自动化任务，已锁定保护。",
+          "protected": true
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "workdaddy-app",
+            "displayName": "WorkDaddy",
+            "paths": [
+              "{applications}/WorkDaddy.app",
+              "{home}/Applications/WorkDaddy.app"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "workdaddy-app-support",
+            "displayName": "WorkDaddy 应用数据",
+            "path": "{appSupport}/WorkDaddy",
+            "tier": "credentials"
+          }
+        ]
+      }
+    },
+    "windows": {
+      "rules": [
+        {
+          "id": "workdaddy-daemon-log",
+          "displayName": "后台守护日志 (daemon.log)",
+          "path": "{appData}/WorkDaddy/daemon.log",
+          "category": "logs",
+          "mode": "children",
+          "explanation": "WorkDaddy 守护进程运行日志，建议定期清理。",
+          "verification": "docs",
+          "evidence": "Electron userData %APPDATA%\\WorkDaddy\\daemon.log"
+        },
+        {
+          "id": "workdaddy-launcher-log",
+          "displayName": "启动器日志 (launcher.log)",
+          "path": "{appData}/WorkDaddy/launcher.log",
+          "category": "logs",
+          "mode": "children",
+          "explanation": "启动器诊断日志，建议清理。",
+          "verification": "docs",
+          "evidence": "Electron userData %APPDATA%\\WorkDaddy\\launcher.log"
+        },
+        {
+          "id": "workdaddy-update",
+          "displayName": "自动更新缓存 (update)",
+          "path": "{appData}/WorkDaddy/update",
+          "category": "temporary",
+          "mode": "directory",
+          "explanation": "更新检查与安装包临时缓存，建议清理。",
+          "verification": "docs",
+          "evidence": "Electron userData %APPDATA%\\WorkDaddy\\update"
+        },
+        {
+          "id": "workdaddy-discovery-cache",
+          "displayName": "自动化发现缓存",
+          "path": "{appData}/WorkDaddy/automation-discovery-cache.json",
+          "category": "cache",
+          "mode": "children",
+          "explanation": "可自动重建的缓存索引文件，建议清理。",
+          "verification": "docs",
+          "evidence": "Electron userData %APPDATA%\\WorkDaddy\\automation-discovery-cache.json"
+        },
+        {
+          "id": "workdaddy-protected-accounts",
+          "displayName": "账号与凭据目录 (accounts)",
+          "path": "{appData}/WorkDaddy/accounts",
+          "explanation": "保存登录账号与授权信息，已锁定保护。",
+          "protected": true
+        },
+        {
+          "id": "workdaddy-protected-db",
+          "displayName": "用量数据库 (credit-usage.db)",
+          "path": "{appData}/WorkDaddy/credit-usage.db",
+          "explanation": "本地用量记录数据库，不建议清理。",
+          "protected": true
+        },
+        {
+          "id": "workdaddy-protected-automations",
+          "displayName": "自动化配置 (automations.json)",
+          "path": "{appData}/WorkDaddy/automations.json",
+          "explanation": "保存用户配置的自动化任务，已锁定保护。",
+          "protected": true
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "win-workdaddy-app",
+            "displayName": "WorkDaddy",
+            "paths": [
+              "{localAppData}/Programs/WorkDaddy"
+            ],
+            "processNames": [
+              "WorkDaddy"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "win-workdaddy-appdata",
+            "displayName": "WorkDaddy 应用数据",
+            "path": "{appData}/WorkDaddy",
+            "tier": "credentials"
+          }
+        ]
+      }
+    },
+    "linux": {
+      "rules": [
+        {
+          "id": "workdaddy-daemon-log",
+          "displayName": "后台守护日志 (daemon.log)",
+          "path": "{xdgConfig}/WorkDaddy/daemon.log",
+          "category": "logs",
+          "mode": "children",
+          "explanation": "WorkDaddy 守护进程运行日志，建议定期清理。",
+          "verification": "docs",
+          "evidence": "Electron userData $XDG_CONFIG_HOME/WorkDaddy/daemon.log"
+        },
+        {
+          "id": "workdaddy-launcher-log",
+          "displayName": "启动器日志 (launcher.log)",
+          "path": "{xdgConfig}/WorkDaddy/launcher.log",
+          "category": "logs",
+          "mode": "children",
+          "explanation": "启动器诊断日志，建议清理。",
+          "verification": "docs",
+          "evidence": "Electron userData $XDG_CONFIG_HOME/WorkDaddy/launcher.log"
+        },
+        {
+          "id": "workdaddy-update",
+          "displayName": "自动更新缓存 (update)",
+          "path": "{xdgConfig}/WorkDaddy/update",
+          "category": "temporary",
+          "mode": "directory",
+          "explanation": "更新检查与安装包临时缓存，建议清理。",
+          "verification": "docs",
+          "evidence": "Electron userData $XDG_CONFIG_HOME/WorkDaddy/update"
+        },
+        {
+          "id": "workdaddy-discovery-cache",
+          "displayName": "自动化发现缓存",
+          "path": "{xdgConfig}/WorkDaddy/automation-discovery-cache.json",
+          "category": "cache",
+          "mode": "children",
+          "explanation": "可自动重建的缓存索引文件，建议清理。",
+          "verification": "docs",
+          "evidence": "Electron userData $XDG_CONFIG_HOME/WorkDaddy/automation-discovery-cache.json"
+        },
+        {
+          "id": "workdaddy-protected-accounts",
+          "displayName": "账号与凭据目录 (accounts)",
+          "path": "{xdgConfig}/WorkDaddy/accounts",
+          "explanation": "保存登录账号与授权信息，已锁定保护。",
+          "protected": true
+        },
+        {
+          "id": "workdaddy-protected-db",
+          "displayName": "用量数据库 (credit-usage.db)",
+          "path": "{xdgConfig}/WorkDaddy/credit-usage.db",
+          "explanation": "本地用量记录数据库，不建议清理。",
+          "protected": true
+        },
+        {
+          "id": "workdaddy-protected-automations",
+          "displayName": "自动化配置 (automations.json)",
+          "path": "{xdgConfig}/WorkDaddy/automations.json",
+          "explanation": "保存用户配置的自动化任务，已锁定保护。",
+          "protected": true
+        }
+      ],
+      "uninstall": {
+        "dataRoots": [
+          {
+            "id": "lnx-workdaddy-config",
+            "displayName": "WorkDaddy 配置数据",
+            "path": "{xdgConfig}/WorkDaddy",
+            "tier": "credentials"
+          }
+        ]
+      }
+    }
+  }
+}

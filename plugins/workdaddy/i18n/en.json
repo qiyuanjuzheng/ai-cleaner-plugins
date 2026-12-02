@@ -1,0 +1,42 @@
+{
+  "name": "WorkDaddy",
+  "description": "Runtime logs, updater packages, and state caches for the WorkDaddy desktop assistant",
+  "protectedSummary": "Protected: accounts credentials, credit-usage.db, and automations.json",
+  "rules": {
+    "workdaddy-daemon-log": {
+      "displayName": "Daemon Log (daemon.log)",
+      "explanation": "WorkDaddy background daemon runtime log. Recommended to clean regularly."
+    },
+    "workdaddy-launcher-log": {
+      "displayName": "Launcher Log (launcher.log)",
+      "explanation": "Launcher diagnostic log. Recommended to clean."
+    },
+    "workdaddy-update": {
+      "displayName": "Auto-Update Cache (update)",
+      "explanation": "Update check and temporary installer cache. Recommended to clean."
+    },
+    "workdaddy-discovery-cache": {
+      "displayName": "Automation Discovery Cache",
+      "explanation": "Rebuildable cached index files. Recommended to clean."
+    },
+    "workdaddy-protected-accounts": {
+      "displayName": "Accounts & Credentials (accounts)",
+      "explanation": "Signed-in accounts and authorization data. Locked and protected."
+    },
+    "workdaddy-protected-db": {
+      "displayName": "Usage Database (credit-usage.db)",
+      "explanation": "Local usage tracking database. Not recommended to clean."
+    },
+    "workdaddy-protected-automations": {
+      "displayName": "Automation Config (automations.json)",
+      "explanation": "User-configured automation tasks. Locked and protected."
+    }
+  },
+  "installEntries": {
+    "workdaddy-app": "WorkDaddy",
+    "workdaddy-app-support": "WorkDaddy App Data",
+    "win-workdaddy-app": "WorkDaddy",
+    "win-workdaddy-appdata": "WorkDaddy App Data",
+    "lnx-workdaddy-config": "WorkDaddy Config Data"
+  }
+}

@@ -10,6 +10,7 @@ AI Cleaner 桌面端的「**客户端插件 → 社区市场**」直接读取本
 | --- | --- | --- | --- |
 | [`cline`](plugins/cline/) | `client` | macOS · Windows · Linux | Cline (VS Code AI Coding Agent) task history, cache & `/tmp` signatures |
 | [`roo-code`](plugins/roo-code/) | `client` | macOS · Windows · Linux | Roo Code (VS Code AI Coding Agent) task history, cache & `/tmp` signatures |
+| [`workdaddy`](plugins/workdaddy/) | `client` | macOS · Windows · Linux | WorkDaddy desktop assistant logs, updater cache, uninstall & `/tmp` signatures |
 | [`copilot-vscode`](plugins/copilot-vscode/) | `extension` → `copilot` | macOS · Windows · Linux | Extra VS Code GitHub Copilot Chat debug logs & command cache |
 
 ## 如何提交新插件 / Submitting a Plugin

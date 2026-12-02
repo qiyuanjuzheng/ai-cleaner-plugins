@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-02T05:26:24Z",
+  "generatedAt": "2026-12-02T05:37:15Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -86,6 +86,34 @@
       "homepage": "https://github.com/RooCodeInc/Roo-Code",
       "accentColor": "#7C3AED",
       "descriptionEn": "Task history, extension cache, and /tmp artifacts for the Roo Code VS Code AI agent"
+    },
+    {
+      "id": "workdaddy",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "WorkDaddy",
+      "description": "WorkDaddy 桌面助手的运行日志、更新包与状态缓存",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "49b4d3c0f9b47447254819c1822d1e16c3c96284030fd78a6624837ed6807aae",
+          "bytes": 1737
+        },
+        "manifest.json": {
+          "sha256": "b97e296e7e6c5d0c1034226dac654cb3e34903c453425f3ab3a0f2f0f3cda957",
+          "bytes": 9530
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://github.com/qiyuanjuzheng/ai-cleaner-plugins",
+      "accentColor": "#9075FA",
+      "descriptionEn": "Runtime logs, updater packages, and state caches for the WorkDaddy desktop assistant"
     }
   ]
 }
