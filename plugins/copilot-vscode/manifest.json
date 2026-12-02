@@ -1,0 +1,81 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "copilot-vscode",
+  "kind": "extension",
+  "extendsClientId": "copilot",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "GitHub Copilot VS Code Chat 扩展规则",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://github.com/qiyuanjuzheng/ai-cleaner-plugins",
+  "description": "为内置 GitHub Copilot 补充 VS Code Copilot Chat 扩展的调试日志与命令缓存清理规则",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "copilot-vscode-debug-logs",
+          "displayName": "VS Code Copilot Chat 调试日志",
+          "path": "{appSupport}/Code/User/globalStorage/github.copilot-chat/debug-logs",
+          "category": "logs",
+          "mode": "children",
+          "recommendation": "recommended",
+          "explanation": "VS Code GitHub Copilot Chat 扩展生成的诊断日志文件，清理不影响登录与设置。"
+        },
+        {
+          "id": "copilot-vscode-command-cache",
+          "displayName": "VS Code Copilot Chat 命令缓存",
+          "path": "{appSupport}/Code/User/globalStorage/github.copilot-chat/copilotCommandCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "可重建的 Copilot Chat 扩展本地命令缓存，清理后按需自动重建。"
+        }
+      ]
+    },
+    "windows": {
+      "rules": [
+        {
+          "id": "copilot-vscode-debug-logs",
+          "displayName": "VS Code Copilot Chat 调试日志",
+          "path": "{appData}/Code/User/globalStorage/github.copilot-chat/debug-logs",
+          "category": "logs",
+          "mode": "children",
+          "recommendation": "recommended",
+          "explanation": "VS Code GitHub Copilot Chat 扩展生成的诊断日志文件，清理不影响登录与设置。"
+        },
+        {
+          "id": "copilot-vscode-command-cache",
+          "displayName": "VS Code Copilot Chat 命令缓存",
+          "path": "{appData}/Code/User/globalStorage/github.copilot-chat/copilotCommandCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "可重建的 Copilot Chat 扩展本地命令缓存，清理后按需自动重建。"
+        }
+      ]
+    },
+    "linux": {
+      "rules": [
+        {
+          "id": "copilot-vscode-debug-logs",
+          "displayName": "VS Code Copilot Chat 调试日志",
+          "path": "{xdgConfig}/Code/User/globalStorage/github.copilot-chat/debug-logs",
+          "category": "logs",
+          "mode": "children",
+          "recommendation": "recommended",
+          "explanation": "VS Code GitHub Copilot Chat 扩展生成的诊断日志文件，清理不影响登录与设置。"
+        },
+        {
+          "id": "copilot-vscode-command-cache",
+          "displayName": "VS Code Copilot Chat 命令缓存",
+          "path": "{xdgConfig}/Code/User/globalStorage/github.copilot-chat/copilotCommandCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "可重建的 Copilot Chat 扩展本地命令缓存，清理后按需自动重建。"
+        }
+      ]
+    }
+  }
+}

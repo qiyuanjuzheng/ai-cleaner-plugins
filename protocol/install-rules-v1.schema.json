@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Cleaner install rule pack v1",
+  "description": "Declares where each built-in client is installed so the uninstall planner can build a whitelist-only removal plan. Paths use the same {root}/relative notation as rules-v1, plus {applications} on macOS.",
+  "type": "object",
+  "required": ["schemaVersion", "clients"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "clients": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/client" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "processNames": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "client": {
+      "type": "object",
+      "required": ["profileId"],
+      "additionalProperties": false,
+      "properties": {
+        "profileId": { "$ref": "#/$defs/text" },
+        "apps": { "type": "array", "items": { "$ref": "#/$defs/app" } },
+        "packages": { "type": "array", "items": { "$ref": "#/$defs/package" } },
+        "binaries": { "type": "array", "items": { "$ref": "#/$defs/binary" } },
+        "residues": { "type": "array", "items": { "$ref": "#/$defs/residue" } },
+        "dataRoots": { "type": "array", "items": { "$ref": "#/$defs/dataRoot" } }
+      }
+    },
+    "app": {
+      "type": "object",
+      "required": ["id", "displayName", "paths"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "paths": { "$ref": "#/$defs/paths" },
+        "bundleId": { "$ref": "#/$defs/text" },
+        "processNames": { "$ref": "#/$defs/processNames" }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": ["id", "displayName", "manager", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "manager": { "enum": ["npm", "pnpm", "yarn", "bun", "brew", "pipx", "uv"] },
+        "name": { "type": "string", "pattern": "^[@a-z0-9][a-z0-9._/-]*$" },
+        "kind": { "enum": ["formula", "cask"] },
+        "processNames": { "$ref": "#/$defs/processNames" }
+      },
+      "if": { "properties": { "manager": { "const": "brew" } }, "required": ["manager"] },
+      "then": { "required": ["kind"] },
+      "else": { "not": { "required": ["kind"] } }
+    },
+    "binary": {
+      "type": "object",
+      "required": ["id", "displayName", "paths"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "paths": { "$ref": "#/$defs/paths" },
+        "processNames": { "$ref": "#/$defs/processNames" }
+      }
+    },
+    "residue": {
+      "type": "object",
+      "required": ["id", "displayName", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "path": { "$ref": "#/$defs/text" }
+      }
+    },
+    "dataRoot": {
+      "type": "object",
+      "required": ["id", "displayName", "path", "tier"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "path": { "$ref": "#/$defs/text" },
+        "tier": { "enum": ["userData", "credentials"] }
+      }
+    }
+  }
+}

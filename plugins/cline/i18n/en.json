@@ -1,0 +1,15 @@
+{
+  "name": "Cline",
+  "description": "Task history, extension cache, and /tmp artifacts for the Cline VS Code AI agent",
+  "protectedSummary": "Protects VS Code settings, secrets, and Cline API credentials",
+  "rules": {
+    "cline-tasks": {
+      "displayName": "Cline Task History",
+      "explanation": "Per-task conversation history and checkpoints stored by Cline. Review before moving to Trash."
+    },
+    "cline-cache": {
+      "displayName": "Cline Runtime Cache",
+      "explanation": "Rebuildable runtime cache created by the Cline extension. Does not affect sign-in or tasks."
+    }
+  }
+}

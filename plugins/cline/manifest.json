@@ -1,0 +1,88 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "cline",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Cline",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://github.com/cline/cline",
+  "description": "VS Code Cline AI 编程代理的历史任务记录、扩展缓存与 /tmp 临时文件",
+  "protectedSummary": "已保护 VS Code 全局设置、密钥与 Cline 账号/API 凭据配置",
+  "symbolName": "chevron.left.forwardslash.chevron.right",
+  "accentColor": "#2563EB",
+  "tempSignatures": [
+    {
+      "prefix": "cline-"
+    }
+  ],
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "cline-tasks",
+          "displayName": "Cline 历史任务记录",
+          "path": "{appSupport}/Code/User/globalStorage/saoudrizwan.claude-dev/tasks",
+          "category": "sessions",
+          "mode": "children",
+          "recommendation": "reviewSuggested",
+          "explanation": "按任务 ID 存放的历史对话与检查点快照，确认无需保留后可按需移入废纸篓。"
+        },
+        {
+          "id": "cline-cache",
+          "displayName": "Cline 运行缓存",
+          "path": "{appSupport}/Code/User/globalStorage/saoudrizwan.claude-dev/cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Cline 扩展运行期间生成的可重建缓存，清理不影响登录与历史任务。"
+        }
+      ]
+    },
+    "windows": {
+      "rules": [
+        {
+          "id": "cline-tasks",
+          "displayName": "Cline 历史任务记录",
+          "path": "{appData}/Code/User/globalStorage/saoudrizwan.claude-dev/tasks",
+          "category": "sessions",
+          "mode": "children",
+          "recommendation": "reviewSuggested",
+          "explanation": "按任务 ID 存放的历史对话与检查点快照，确认无需保留后可按需移入回收站。"
+        },
+        {
+          "id": "cline-cache",
+          "displayName": "Cline 运行缓存",
+          "path": "{appData}/Code/User/globalStorage/saoudrizwan.claude-dev/cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Cline 扩展运行期间生成的可重建缓存，清理不影响登录与历史任务。"
+        }
+      ]
+    },
+    "linux": {
+      "rules": [
+        {
+          "id": "cline-tasks",
+          "displayName": "Cline 历史任务记录",
+          "path": "{xdgConfig}/Code/User/globalStorage/saoudrizwan.claude-dev/tasks",
+          "category": "sessions",
+          "mode": "children",
+          "recommendation": "reviewSuggested",
+          "explanation": "按任务 ID 存放的历史对话与检查点快照，确认无需保留后可按需移入回收站。"
+        },
+        {
+          "id": "cline-cache",
+          "displayName": "Cline 运行缓存",
+          "path": "{xdgConfig}/Code/User/globalStorage/saoudrizwan.claude-dev/cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Cline 扩展运行期间生成的可重建缓存，清理不影响登录与历史任务。"
+        }
+      ]
+    }
+  }
+}

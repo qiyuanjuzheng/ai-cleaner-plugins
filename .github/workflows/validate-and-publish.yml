@@ -1,0 +1,132 @@
+# Validate Client Pack v1 bundles on PRs and automatically publish `registry.json` on `main`.
+
+name: Validate and publish community plugin registry
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'protocol/**'
+      - 'clients/**'
+      - 'scripts/validate-client-pack.py'
+      - '.github/workflows/validate-and-publish.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'protocol/**'
+      - 'clients/**'
+      - 'scripts/validate-client-pack.py'
+      - '.github/workflows/validate-and-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-registry-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY_BASE_URL: https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/
+
+jobs:
+  validate:
+    name: Validate client packs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validator dependencies
+        run: python3 -m pip install --quiet jsonschema==4.23.0
+
+      - name: Validate all plugin packs
+        run: python3 scripts/validate-client-pack.py plugins/
+
+  publish-registry:
+    name: Build and publish registry.json
+    needs: validate
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: plugin-registry-publish-main
+      cancel-in-progress: false
+    steps:
+      - name: Check out main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validator dependencies
+        run: python3 -m pip install --quiet jsonschema==4.23.0
+
+      - name: Validate packs and build registry.json
+        run: |
+          python3 scripts/validate-client-pack.py plugins/ \
+            --build-registry registry.json \
+            --base-url "${REGISTRY_BASE_URL}"
+
+      - name: Upload generated registry artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: community-plugin-registry
+          path: registry.json
+          if-no-files-found: error
+
+      - name: Commit and publish updated registry.json
+        run: |
+          CHANGED="$(python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          def normalized(raw: str) -> dict:
+              obj = json.loads(raw)
+              obj.pop("generatedAt", None)
+              return obj
+
+          new_text = Path("registry.json").read_text(encoding="utf-8")
+          old_proc = subprocess.run(
+              ["git", "show", "HEAD:registry.json"],
+              capture_output=True,
+              text=True,
+          )
+          if old_proc.returncode != 0:
+              print("true")
+          elif normalized(old_proc.stdout) != normalized(new_text):
+              print("true")
+          else:
+              print("false")
+          PY
+          )"
+
+          if [ "${CHANGED}" != "true" ]; then
+            echo "registry.json plugin catalog is unchanged; skipping commit."
+            git checkout -- registry.json 2>/dev/null || true
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add registry.json
+          git commit -m "chore(registry): publish updated registry.json [skip ci]"
+          git push origin HEAD:main

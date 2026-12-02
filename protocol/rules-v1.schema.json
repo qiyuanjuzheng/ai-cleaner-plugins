@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Cleaner built-in rule pack v1",
+  "type": "object",
+  "required": ["schemaVersion", "profiles"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "templates": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/template" }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/profile" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["macos", "windows", "linux"] }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "name", "symbolName", "accentToken", "description", "protectedSummary", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "name": { "$ref": "#/$defs/text" },
+        "symbolName": { "$ref": "#/$defs/text" },
+        "accentToken": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "protectedSummary": { "$ref": "#/$defs/text" },
+        "platforms": { "$ref": "#/$defs/platforms" },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/scanRule" },
+              { "$ref": "#/$defs/templateUse" }
+            ]
+          }
+        }
+      }
+    },
+    "template": {
+      "type": "object",
+      "required": ["params", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": { "when": { "type": "string", "pattern": "^\\{\\{[A-Za-z][A-Za-z0-9]*\\}\\}$" } },
+            "allOf": [{ "$ref": "#/$defs/ruleFields" }],
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
+    "verification": {
+      "enum": ["ci", "source", "docs", "community"]
+    },
+    "templateUse": {
+      "type": "object",
+      "required": ["use", "with"],
+      "additionalProperties": false,
+      "properties": {
+        "use": { "$ref": "#/$defs/text" },
+        "with": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "boolean"] }
+        },
+        "platforms": { "$ref": "#/$defs/platforms" },
+        "verification": { "$ref": "#/$defs/verification" },
+        "evidence": { "$ref": "#/$defs/text" }
+      }
+    },
+    "scanRule": {
+      "allOf": [{ "$ref": "#/$defs/ruleFields" }],
+      "unevaluatedProperties": false
+    },
+    "ruleFields": {
+      "type": "object",
+      "required": ["id", "displayName", "explanation"],
+      "oneOf": [{ "required": ["path"] }, { "required": ["paths"] }],
+      "if": { "required": ["protected"], "properties": { "protected": { "const": true } } },
+      "then": {
+        "properties": {
+          "category": { "const": "protectedData" },
+          "mode": { "const": "directory" },
+          "recommendation": { "const": "notRecommended" }
+        }
+      },
+      "else": { "required": ["category", "mode"] },
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "explanation": { "$ref": "#/$defs/text" },
+        "path": { "$ref": "#/$defs/text" },
+        "paths": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "macos": { "$ref": "#/$defs/text" },
+            "windows": { "$ref": "#/$defs/text" },
+            "linux": {
+              "oneOf": [
+                { "$ref": "#/$defs/text" },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/text" }
+                }
+              ]
+            }
+          }
+        },
+        "platforms": { "$ref": "#/$defs/platforms" },
+        "protected": { "type": "boolean" },
+        "category": { "enum": ["sessions", "cache", "temporary", "logs", "custom", "protectedData"] },
+        "mode": { "enum": ["directory", "children", "projectSessions", "recursiveFiles", "taskWorkspaces"] },
+        "recommendation": { "enum": ["recommended", "reviewSuggested", "notRecommended"] },
+        "allowedFileSuffixes": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "isSessionArchive": { "type": "boolean" },
+        "safetyProfile": { "enum": ["standard", "ephemeralWorkspace"] },
+        "workspaceMaxDepth": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "excludeDirNames": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "skipHiddenDirs": { "type": "boolean" },
+        "anyMarkers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "lockFiles": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "worktreeSubpath": { "$ref": "#/$defs/text" },
+        "promptExtraction": { "$ref": "#/$defs/promptExtraction" },
+        "verification": { "$ref": "#/$defs/verification" },
+        "evidence": { "$ref": "#/$defs/text" }
+      }
+    },
+    "promptExtraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "boilerplatePrefixes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "inlineMarkers": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "blockMarkers": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "toolResultTitleFields": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "toolResultContextKeys": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } }
+      }
+    }
+  }
+}

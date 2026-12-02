@@ -1,0 +1,91 @@
+{
+  "registryVersion": "1.0",
+  "generatedAt": "2026-12-02T05:26:24Z",
+  "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
+  "plugins": [
+    {
+      "id": "cline",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Cline",
+      "description": "VS Code Cline AI 编程代理的历史任务记录、扩展缓存与 /tmp 临时文件",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "a04ad632cb4872f65f8d44204cf66ca6b062e5fa9da5542763d94c7ca8718edc",
+          "bytes": 602
+        },
+        "manifest.json": {
+          "sha256": "1c35460f966de2ff6fec697a37e77076128308567a4b421f0d74aa4117a5a23e",
+          "bytes": 3309
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://github.com/cline/cline",
+      "accentColor": "#2563EB",
+      "descriptionEn": "Task history, extension cache, and /tmp artifacts for the Cline VS Code AI agent"
+    },
+    {
+      "id": "copilot-vscode",
+      "kind": "extension",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "GitHub Copilot VS Code Chat 扩展规则",
+      "description": "为内置 GitHub Copilot 补充 VS Code Copilot Chat 扩展的调试日志与命令缓存清理规则",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "9b43a44dbaf6637f1a8fa17200261dc8742df0790d5d9041c152e1b2816856ef",
+          "bytes": 601
+        },
+        "manifest.json": {
+          "sha256": "bdf4eab5cf98bbf6d8e52936ae0dc45f6096422133d956674238b73b4935a5d0",
+          "bytes": 3316
+        }
+      },
+      "extendsClientId": "copilot",
+      "author": "qiyuanjuzheng",
+      "homepage": "https://github.com/qiyuanjuzheng/ai-cleaner-plugins",
+      "descriptionEn": "Adds VS Code GitHub Copilot Chat debug log and command cache rules to the built-in Copilot client"
+    },
+    {
+      "id": "roo-code",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Roo Code",
+      "description": "VS Code Roo Code AI 编程代理的历史任务记录、扩展缓存与 /tmp 临时文件",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "5804f92010988d626d709c26ba73b9140e18c3ac24748801d61f51d158663e92",
+          "bytes": 629
+        },
+        "manifest.json": {
+          "sha256": "8472dce66fe0085b934d2ecc4088351ffa5934fd808a86a956cbcc5033fae778",
+          "bytes": 3370
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://github.com/RooCodeInc/Roo-Code",
+      "accentColor": "#7C3AED",
+      "descriptionEn": "Task history, extension cache, and /tmp artifacts for the Roo Code VS Code AI agent"
+    }
+  ]
+}

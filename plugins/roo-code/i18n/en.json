@@ -1,0 +1,15 @@
+{
+  "name": "Roo Code",
+  "description": "Task history, extension cache, and /tmp artifacts for the Roo Code VS Code AI agent",
+  "protectedSummary": "Protects VS Code settings, secrets, and Roo Code API credentials",
+  "rules": {
+    "roo-code-tasks": {
+      "displayName": "Roo Code Task History",
+      "explanation": "Per-task conversation history and checkpoints stored by Roo Code. Review before moving to Trash."
+    },
+    "roo-code-cache": {
+      "displayName": "Roo Code Runtime Cache",
+      "explanation": "Rebuildable runtime cache created by the Roo Code extension. Does not affect sign-in or tasks."
+    }
+  }
+}

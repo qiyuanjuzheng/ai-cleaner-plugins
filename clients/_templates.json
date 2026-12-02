@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "templates": {
+    "electronCache": {
+      "params": [
+        "prefix",
+        "root",
+        "includeCachedData"
+      ],
+      "rules": [
+        {
+          "id": "{{prefix}}-cache",
+          "displayName": "应用网络缓存 (Cache)",
+          "path": "{{root}}/Cache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "应用静态资源与网络缓存，清理后按需自动重建，不影响登录。"
+        },
+        {
+          "id": "{{prefix}}-code-cache",
+          "displayName": "脚本编译缓存 (Code Cache)",
+          "path": "{{root}}/Code Cache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "JS/WASM 编译缓存，下次启动时自动重建。"
+        },
+        {
+          "id": "{{prefix}}-gpu-cache",
+          "displayName": "GPU 渲染缓存",
+          "path": "{{root}}/GPUCache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "图形渲染管线缓存，重启自动重建。"
+        },
+        {
+          "id": "{{prefix}}-gpu-persistent-cache",
+          "displayName": "GPU 持久缓存",
+          "path": "{{root}}/GPUPersistentCache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "持久化图形渲染缓存，清理后按需重建。"
+        },
+        {
+          "id": "{{prefix}}-shader-cache",
+          "displayName": "着色器缓存 (GrShaderCache)",
+          "path": "{{root}}/GrShaderCache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "Skia 图形着色器编译缓存，清理后按需重建。"
+        },
+        {
+          "id": "{{prefix}}-graphite-dawn-cache",
+          "displayName": "Graphite Dawn 缓存",
+          "path": "{{root}}/GraphiteDawnCache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "图形引擎着色器缓存，清理后按需重建。"
+        },
+        {
+          "id": "{{prefix}}-dawn-graphite",
+          "displayName": "Dawn Graphite 缓存",
+          "path": "{{root}}/DawnGraphiteCache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "图形后端着色器缓存，清理后按需重建。"
+        },
+        {
+          "id": "{{prefix}}-dawn-webgpu",
+          "displayName": "Dawn WebGPU 缓存",
+          "path": "{{root}}/DawnWebGPUCache",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "WebGPU 图形缓存，清理后按需重建。"
+        },
+        {
+          "id": "{{prefix}}-crashpad",
+          "displayName": "崩溃转储日志 (Crashpad)",
+          "path": "{{root}}/Crashpad",
+          "category": "logs",
+          "mode": "directory",
+          "explanation": "应用异常退出时生成的崩溃诊断日志。"
+        },
+        {
+          "id": "{{prefix}}-app-logs",
+          "displayName": "应用运行日志",
+          "path": "{{root}}/logs",
+          "category": "logs",
+          "mode": "directory",
+          "explanation": "按日期归档的客户端运行日志，清理不影响业务数据。"
+        },
+        {
+          "id": "{{prefix}}-cached-data",
+          "displayName": "字节码缓存 (CachedData)",
+          "path": "{{root}}/CachedData",
+          "category": "cache",
+          "mode": "directory",
+          "explanation": "V8 字节码与内置脚本缓存，体积常较大，启动后自动重建。",
+          "when": "{{includeCachedData}}"
+        },
+        {
+          "id": "{{prefix}}-cached-vsix",
+          "displayName": "扩展安装包缓存 (CachedExtensionVSIXs)",
+          "path": "{{root}}/CachedExtensionVSIXs",
+          "category": "temporary",
+          "mode": "directory",
+          "explanation": "插件安装/更新后遗留的 VSIX 压缩包，不影响已安装扩展。",
+          "when": "{{includeCachedData}}"
+        }
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "electronCache": {
+        "-cache": {
+          "displayName": "App Network Cache (Cache)",
+          "explanation": "Static assets and network cache. Rebuilt automatically on demand after cleanup without affecting sign-in."
+        },
+        "-code-cache": {
+          "displayName": "Script Compilation Cache (Code Cache)",
+          "explanation": "JS/WASM compilation cache. Rebuilt automatically on next launch."
+        },
+        "-gpu-cache": {
+          "displayName": "GPU Render Cache",
+          "explanation": "Graphics rendering pipeline cache. Rebuilt automatically on restart."
+        },
+        "-gpu-persistent-cache": {
+          "displayName": "GPU Persistent Cache",
+          "explanation": "Persistent graphics rendering cache. Rebuilt automatically on demand after cleanup."
+        },
+        "-shader-cache": {
+          "displayName": "Shader Cache (GrShaderCache)",
+          "explanation": "Compiled Skia graphics shader cache. Rebuilt automatically on demand after cleanup."
+        },
+        "-graphite-dawn-cache": {
+          "displayName": "Graphite Dawn Cache",
+          "explanation": "Graphics engine shader cache. Rebuilt automatically on demand after cleanup."
+        },
+        "-dawn-graphite": {
+          "displayName": "Dawn Graphite Cache",
+          "explanation": "Graphics backend shader cache. Rebuilt automatically on demand after cleanup."
+        },
+        "-dawn-webgpu": {
+          "displayName": "Dawn WebGPU Cache",
+          "explanation": "WebGPU graphics cache. Rebuilt automatically on demand after cleanup."
+        },
+        "-crashpad": {
+          "displayName": "Crash Dump Logs (Crashpad)",
+          "explanation": "Diagnostic crash dump logs generated when the app exits unexpectedly."
+        },
+        "-app-logs": {
+          "displayName": "Application Runtime Logs",
+          "explanation": "Date-archived client runtime logs. Cleaning them does not affect user data."
+        },
+        "-cached-data": {
+          "displayName": "Bytecode Cache (CachedData)",
+          "explanation": "V8 bytecode and built-in script cache. Often large, and rebuilt automatically on next launch."
+        },
+        "-cached-vsix": {
+          "displayName": "Extension Package Cache (CachedExtensionVSIXs)",
+          "explanation": "Leftover VSIX archives from extension installs or updates. Does not affect installed extensions."
+        }
+      }
+    }
+  }
+}

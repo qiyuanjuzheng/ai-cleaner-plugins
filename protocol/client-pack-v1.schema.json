@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qiyuanjuzheng.github.io/ai-cleaner/protocol/client-pack-v1.schema.json",
+  "title": "AI Cleaner Client Pack v1 Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "id", "kind", "version", "minCoreVersion", "name", "description", "platforms"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,38}$" },
+    "kind": { "enum": ["client", "extension"] },
+    "extendsClientId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,38}$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "minCoreVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "homepage": { "type": "string", "pattern": "^https://.+" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "protectedSummary": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "symbolName": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "accentToken": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$" },
+    "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "tempSignatures": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/tempSignature" }
+    },
+    "platforms": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "macos": { "$ref": "#/$defs/platformEntry" },
+        "windows": { "$ref": "#/$defs/platformEntry" },
+        "linux": { "$ref": "#/$defs/platformEntry" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "client" } }, "required": ["kind"] },
+      "then": { "required": ["protectedSummary"], "not": { "required": ["extendsClientId"] } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "extension" } }, "required": ["kind"] },
+      "then": {
+        "required": ["extendsClientId"],
+        "properties": {
+          "platforms": {
+            "properties": {
+              "macos": { "not": { "required": ["uninstall"] } },
+              "windows": { "not": { "required": ["uninstall"] } },
+              "linux": { "not": { "required": ["uninstall"] } }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "tempSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": ["exact"],
+          "not": { "anyOf": [{ "required": ["prefix"] }, { "required": ["suffix"] }] }
+        },
+        {
+          "required": ["prefix"],
+          "not": { "required": ["exact"] }
+        }
+      ],
+      "properties": {
+        "exact": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^/\\\\\\u0000-\\u001f]+$" },
+        "prefix": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[^/\\\\\\u0000-\\u001f]+$" },
+        "suffix": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^/\\\\\\u0000-\\u001f]+$" }
+      }
+    },
+    "platformEntry": {
+      "type": "object",
+      "required": ["rules"],
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "rules-v1.schema.json#/$defs/scanRule" },
+              { "$ref": "rules-v1.schema.json#/$defs/templateUse" }
+            ]
+          }
+        },
+        "uninstall": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "apps": { "type": "array", "items": { "$ref": "install-rules-v1.schema.json#/$defs/app" } },
+            "packages": { "type": "array", "items": { "$ref": "install-rules-v1.schema.json#/$defs/package" } },
+            "binaries": { "type": "array", "items": { "$ref": "install-rules-v1.schema.json#/$defs/binary" } },
+            "residues": { "type": "array", "items": { "$ref": "install-rules-v1.schema.json#/$defs/residue" } },
+            "dataRoots": { "type": "array", "items": { "$ref": "install-rules-v1.schema.json#/$defs/dataRoot" } }
+          }
+        }
+      }
+    }
+  }
+}
