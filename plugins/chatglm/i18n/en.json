@@ -1,15 +1,10 @@
 {
-  "name": "ChatGLM",
-  "description": "Diagnostic logs for the ChatGLM desktop client",
-  "protectedSummary": "Keeps local app data, settings, and sign-in state.",
+  "name": "ChatGLM Diagnostic Logs Extension",
+  "description": "Adds macOS diagnostic logs to the built-in ZCode / ChatGLM client",
   "rules": {
     "chatglm-logs": {
       "displayName": "ChatGLM Diagnostic Logs",
       "explanation": "Main process diagnostics, including the rotated main.old.log. Quit ChatGLM before clearing these files."
-    },
-    "chatglm-protected-profile": {
-      "displayName": "ChatGLM App Data",
-      "explanation": "Keeps the client data directory and its local state."
     }
   }
 }

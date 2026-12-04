@@ -2,13 +2,13 @@
   "$schema": "../../protocol/client-pack-v1.schema.json",
   "schemaVersion": "1.0",
   "id": "chatglm",
-  "kind": "client",
-  "version": "1.0.0",
+  "kind": "extension",
+  "extendsClientId": "zcode",
+  "version": "1.0.1",
   "minCoreVersion": "2.0.0",
-  "name": "智谱清言",
+  "name": "智谱清言诊断日志扩展",
   "homepage": "https://chatglm.cn/",
-  "description": "智谱清言桌面客户端的诊断日志",
-  "protectedSummary": "保留本地应用数据、配置与登录状态。",
+  "description": "为内置的 ZCode / 智谱清言补充 macOS 诊断日志清理规则",
   "platforms": {
     "macos": {
       "rules": [
@@ -22,15 +22,6 @@
           "explanation": "主进程诊断日志，包括自动轮换的 main.old.log。退出智谱清言后可按需清理。",
           "verification": "source",
           "evidence": "The official 2.0.9 DMG bundles src/main/logger.js with ~/Library/Logs/chatglm/main.log and main.old.log. Homebrew lists the same log directory: https://github.com/Homebrew/homebrew-cask/blob/0fc8225bcc2613eeca170b470b8a44091e455bbc/Casks/c/chatglm.rb"
-        },
-        {
-          "id": "chatglm-protected-profile",
-          "displayName": "智谱清言应用数据",
-          "path": "{appSupport}/chatglm",
-          "protected": true,
-          "explanation": "保留客户端的数据目录及其中的本地状态。",
-          "verification": "source",
-          "evidence": "The Homebrew ChatGLM cask identifies ~/Library/Application Support/chatglm as app data: https://github.com/Homebrew/homebrew-cask/blob/0fc8225bcc2613eeca170b470b8a44091e455bbc/Casks/c/chatglm.rb"
         }
       ]
     }

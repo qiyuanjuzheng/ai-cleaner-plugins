@@ -1,10 +1,12 @@
-# AI Cleaner Community Plugins / AI Cleaner 官方社区插件市场
+# AI Cleaner Community Plugins
+
+[简体中文](README.zh-CN.md)
 
 Official community **Client Pack v1** registry for [AI Cleaner](https://github.com/qiyuanjuzheng/ai-cleaner).
 
-AI Cleaner 桌面端的「**客户端插件 → 社区市场**」直接读取本仓库根目录的 [`registry.json`](registry.json)，并在安装时逐文件校验 SHA-256 摘要，在每次加载时防篡改复验。
+The community marketplace in the desktop app reads [`registry.json`](registry.json) from this repository. AI Cleaner checks each file's SHA-256 digest during installation and again whenever the plugin loads.
 
-## 收录插件 / Published Client Packs
+## Published Client Packs
 
 | Plugin ID | Kind | Platforms | Description |
 | --- | --- | --- | --- |
@@ -15,25 +17,27 @@ AI Cleaner 桌面端的「**客户端插件 → 社区市场**」直接读取本
 | [`5ire`](plugins/5ire/) | `client` | macOS | 5ire desktop assistant diagnostic logs |
 | [`atomcode`](plugins/atomcode/) | `client` | macOS | AtomCode CLI diagnostic logs |
 | [`boltai`](plugins/boltai/) | `client` | macOS | BoltAI macOS window restoration state |
-| [`chatglm`](plugins/chatglm/) | `client` | macOS | 智谱清言 (ChatGLM) desktop app diagnostic logs |
+| [`chatglm`](plugins/chatglm/) | `extension` → `zcode` | macOS | Additional ChatGLM desktop diagnostic logs for the built-in ZCode / ChatGLM client |
 | [`chatwise`](plugins/chatwise/) | `client` | macOS | ChatWise documented app cache |
 
-## 如何提交新插件 / Submitting a Plugin
+See [Plugin logo sources](SOURCES.md) for attribution.
 
-1. 阅读完整编写指南：[AI Cleaner Client Pack Authoring Guide](https://github.com/qiyuanjuzheng/ai-cleaner/blob/main/community-plugins/README.md)。
-2. 在 `plugins/<plugin-id>/` 下创建 `manifest.json`（及可选 `i18n/en.json`、`i18n/zh-CN.json`、`logo*.png`）。
-3. 本地运行校验脚本（需 Python 3 + `jsonschema==4.23.0`）：
+## Submitting a Plugin
+
+1. Read the [AI Cleaner Client Pack Authoring Guide](https://github.com/qiyuanjuzheng/ai-cleaner/blob/main/community-plugins/README.md).
+2. Add `manifest.json` under `plugins/<plugin-id>/`. You can also add translations in `i18n/en.json` and `i18n/zh-CN.json`, and PNG logos as described in the authoring guide.
+3. Validate the pack locally with Python 3 and `jsonschema==4.23.0`.
    ```bash
    python3 scripts/validate-client-pack.py plugins/<plugin-id>
    ```
-4. 提交 Pull Request 到 `main`（**无需手动编辑 `registry.json`**）。CI 会自动校验所有插件；PR 合入 `main` 后，GitHub Actions 会自动重新计算 SHA-256 摘要并提交发布最新的 `registry.json`。
+4. Open a pull request against `main`. CI validates all packs. After merge, GitHub Actions recalculates the SHA-256 digests and commits the updated `registry.json`.
 
-## 安全不变量 / Security Invariants
+## Security
 
-- 所有插件均为**纯声明式 JSON**，禁止任何可执行代码、脚本、符号链接或非白名单文件。
-- 仅合入本官方仓库并通过 SHA-256 完整性校验的插件处于 `officialRegistry` 信任级别。
-- 所有扫描与文件清理规则在客户端运行时仍受 `SafetyGuard` 纵深防护与「仅移入废纸篓 / 回收站（Trash-only）」约束。
+- Packs use declarative JSON with optional translations and PNG assets. Bundles may contain only the files listed in the authoring guide.
+- Packs published from this official repository receive the `officialRegistry` trust level after SHA-256 verification.
+- AI Cleaner enforces `SafetyGuard` at runtime. File cleanup moves items to the Trash or Recycle Bin.
 
 ## License
 
-MIT
+[GNU Affero General Public License v3.0](LICENSE)
