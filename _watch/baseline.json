@@ -448,6 +448,7 @@
     "npm:pi-dent-agent": "2026-12-04T00:50:55Z",
     "npm:pi-mcp-adapter": "2026-12-04T00:50:55Z",
     "npm:pi-mcp-extension": "2026-12-04T00:50:55Z",
+    "npm:pi-pocket": "2026-12-04T02:33:37Z",
     "npm:pi-powerline-footer": "2026-12-04T00:50:55Z",
     "npm:pi-rtk-optimizer": "2026-12-04T00:50:55Z",
     "npm:pi-simplify": "2026-12-04T00:50:55Z",
@@ -541,7 +542,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "v0.29.4"
+      "version": "sdk-typescript-v0.1.45"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -557,7 +558,7 @@
     },
     "github-release:openai/codex": {
       "clientId": "codex",
-      "version": "rust-v0.173.0"
+      "version": "rust-v0.174.0"
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
@@ -581,7 +582,7 @@
     },
     "npm:@openai/codex": {
       "clientId": "codex",
-      "version": "0.173.0"
+      "version": "0.174.0"
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
@@ -605,5 +606,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T01:35:35Z"
+  "updatedAt": "2026-12-04T02:33:39Z"
 }
