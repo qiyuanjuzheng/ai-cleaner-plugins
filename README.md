@@ -32,6 +32,8 @@ See [Plugin logo sources](SOURCES.md) for attribution.
    ```
 4. Open a pull request against `main`. CI validates all packs. After merge, GitHub Actions recalculates the SHA-256 digests and commits the updated `registry.json`.
 
+Bundle only the corresponding product’s official logo when redistribution is permitted, and document its source in [SOURCES.md](SOURCES.md). If no authorized official logo is available, omit the logo files so AI Cleaner uses its generic plugin icon.
+
 ## Security
 
 - Packs use declarative JSON with optional translations and PNG assets. Bundles may contain only the files listed in the authoring guide.
