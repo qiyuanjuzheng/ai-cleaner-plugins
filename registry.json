@@ -1,12 +1,12 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-04T08:15:00Z",
+  "generatedAt": "2026-12-04T08:19:54Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
       "id": "5ire",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minCoreVersion": "2.0.0",
       "name": "5ire",
       "description": "5ire 桌面助手的诊断日志",
@@ -19,12 +19,8 @@
           "sha256": "fd5c361287764835d6321dce8c2300c8d865ceca6e35328f07e0a21f75e0a2c2",
           "bytes": 520
         },
-        "logo.png": {
-          "sha256": "ce86fbc271cb91a00dc3cb99925471a54f5c5725a70a4ee250457be11d2d77d7",
-          "bytes": 8701
-        },
         "manifest.json": {
-          "sha256": "d1bf763f5cbdf146b0d56a07bca4e3e10729c9d8fe513cfa2674210e729c0823",
+          "sha256": "b7870d63270bfea6cd15f79517bf028fffa2fc12ade6472f8a1838a2a5a55b54",
           "bytes": 1513
         }
       },
@@ -62,7 +58,7 @@
     {
       "id": "boltai",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minCoreVersion": "2.0.0",
       "name": "BoltAI",
       "description": "BoltAI 的 macOS 窗口恢复状态",
@@ -75,12 +71,8 @@
           "sha256": "5a08c423f044742e4aaa9b8b25569ef7af2152d033ea27566874fa9b0351d99e",
           "bytes": 924
         },
-        "logo.png": {
-          "sha256": "e8894fbcbcf75d9f0463d80ece75d6af15a72b5eccfa10c98a00b3e362a2af93",
-          "bytes": 7845
-        },
         "manifest.json": {
-          "sha256": "3aac2ce758ae86e2cf23e92a68cc22aca46576e46fead6c7fa391fdf81c144c5",
+          "sha256": "c1eecb94ddbaf6b587f0567f7c41bcf6dba3d3c006e784e08639d741ff00d967",
           "bytes": 2743
         }
       },
@@ -119,7 +111,7 @@
     {
       "id": "chatwise",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "minCoreVersion": "2.0.0",
       "name": "ChatWise",
       "description": "ChatWise 官方文档列出的 macOS 缓存",
@@ -132,12 +124,8 @@
           "sha256": "f77f61cdd11f7ed1f9fb79b3cfa6f7814c3e39d2458786c6f87a5aac4b3dce09",
           "bytes": 583
         },
-        "logo.png": {
-          "sha256": "74293cbe12af76575aaee57db3f119d1d2ad6c67da9c0f7368d34b81216e05a0",
-          "bytes": 8136
-        },
         "manifest.json": {
-          "sha256": "eb6968fe9eb92038873640bcb144b63886b9d9cbf6d4a75caec614b0840d37f0",
+          "sha256": "5ef73f9fd4399e45540253d5d3008bec6cd11239035c401ead1f40b300b4e85b",
           "bytes": 1533
         }
       },
