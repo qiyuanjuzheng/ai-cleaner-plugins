@@ -509,7 +509,7 @@
     },
     "brew-cask:warp": {
       "clientId": "warp",
-      "version": "0.2026.11.18.08.17.stable_06"
+      "version": "0.2026.12.02.08.21.stable_02"
     },
     "brew-cask:zed": {
       "clientId": "zed",
@@ -541,7 +541,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "v0.29.3"
+      "version": "v0.29.4"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -605,5 +605,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T00:53:26Z"
+  "updatedAt": "2026-12-04T01:26:00Z"
 }
