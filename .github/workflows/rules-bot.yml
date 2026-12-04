@@ -2,8 +2,8 @@ name: Rules bot
 
 on:
   schedule:
-    # UTC 时间，对应北京时间 09:17
-    - cron: '17 1 * * *'
+    # UTC 时间，对应北京时间凌晨 01:17
+    - cron: '17 17 * * *'
   workflow_dispatch:
     inputs:
       force_llm:

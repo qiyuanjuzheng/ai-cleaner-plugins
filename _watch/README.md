@@ -2,7 +2,7 @@
 
 定时巡检各 AI 客户端的发版情况与新出现的客户端，把需要更新规则的地方汇总成报告。**只读、只出报告，不会自动改规则、不会自动开 PR。**
 
-- 运行时间：每天 UTC 01:17（北京时间 09:17），见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
+- 运行时间：每天北京时间凌晨 01:17（UTC 17:17），见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
 - 结果查看：Actions → Rules bot → 最新一次运行 → 页面底部的 **Summary**
 - 巡检数据：[`_watch/`](../_watch) 目录（基线、信号、报告，由机器人自动提交）
 
