@@ -32,6 +32,8 @@ AI Cleaner 桌面端的「客户端插件 → 社区市场」读取本仓库的 
    ```
 4. 提交 Pull Request 到 `main`。CI 会校验全部插件。合并后，GitHub Actions 重新计算 SHA-256 摘要并提交更新后的 `registry.json`。
 
+插件只打包对应产品允许再分发的官方 Logo，并在 [SOURCES.md](SOURCES.md) 中记录来源。没有可授权使用的官方 Logo 时，省略图标文件，由 AI Cleaner 显示通用插件图标。
+
 ## 安全约束
 
 - 插件使用声明式 JSON，可附带翻译和 PNG 图标。插件目录只允许包含编写指南列出的文件。
