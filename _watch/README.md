@@ -88,12 +88,18 @@ Issue 里的每一项都是一个 checkbox。处理流程：
 
 ```json
 [
-  { "name": "glm", "baseUrl": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-5.4", "keyEnv": "LLM_KEY_PRIMARY" },
-  { "name": "ds",  "baseUrl": "https://api.deepseek.com/v1",          "model": "deepseek-chat", "keyEnv": "LLM_KEY_BACKUP" }
+  { "name": "glm",    "baseUrl": "https://open.bigmodel.cn/api/paas/v4",                           "model": "glm-5.4",        "keyEnv": "LLM_KEY_PRIMARY" },
+  { "name": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",        "model": "gemini-2.5-flash", "keyEnv": "LLM_KEY_BACKUP", "maxTokens": 4096 },
+  { "name": "ds",     "baseUrl": "https://api.deepseek.com/v1",                                    "model": "deepseek-chat",  "keyEnv": "LLM_KEY_BACKUP2" }
 ]
 ```
 
+Gemini 走它官方的 OpenAI 兼容层（`/v1beta/openai`），`Authorization: Bearer <key>` 即可，不需要额外的 SDK。
+
+可选字段 `maxTokens`：默认 8192，某些模型输出上限更低时按 provider 单独调小。
+
 - 按顺序尝试；402（额度用完）、429（限流）、401/403、超时、5xx 都换下一个
+- **有些服务用 400 表示密钥无效或额度用完**（Gemini 就是这样："Please pass a valid API key"）。这类 400 也会换下一家；只有真正「请求格式错误」的 400 才停
 - `keyEnv` 指向的 secret 为空时该条自动跳过，不会报错——可以先提交列表再补密钥
 - **同一轮里记住上次成功的那个**，后续批次直接用它，不再反复撞已失效的
 - 全部失败才报错，错误信息列出每个 provider 的具体原因

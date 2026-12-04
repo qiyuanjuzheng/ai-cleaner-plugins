@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -502,6 +503,41 @@ class LlmFailoverTests(unittest.TestCase):
         with self.assertRaises(RuntimeError) as ctx:
             rules_bot.call_llm("sys", "user", args)
         self.assertIn("no LLM provider configured", str(ctx.exception))
+
+    def test_gemini_style_400_auth_error_fails_over(self):
+        """Gemini answers an invalid key with 400 INVALID_ARGUMENT, not 401."""
+        gemini_400 = '[{"error":{"code":400,"message":"Please pass a valid API key","status":"INVALID_ARGUMENT"}}]'
+        self.assertTrue(rules_bot.is_auth_or_capacity_failure(gemini_400))
+        self.assertTrue(rules_bot.is_auth_or_capacity_failure('{"error":{"message":"quota exceeded"}}'))
+        self.assertFalse(rules_bot.is_auth_or_capacity_failure('{"error":{"message":"max_tokens must be <= 4096"}}'))
+        self.assertFalse(rules_bot.is_auth_or_capacity_failure('{"error":{"message":"invalid JSON body"}}'))
+
+    def test_400_auth_continues_to_next_provider(self):
+        import urllib.error
+        calls = []
+        def fake_urlopen(request, timeout=180):
+            calls.append(request.full_url)
+            if "generativelanguage" in request.full_url:
+                raise urllib.error.HTTPError(request.full_url, 400, "bad key", {}, io.BytesIO(
+                    b'[{"error":{"code":400,"message":"Please pass a valid API key"}}]'))
+            payload = json.dumps({"choices": [{"message": {"content": "ok-from-backup"}}]}).encode()
+            return mock.MagicMock(__enter__=lambda s: mock.MagicMock(read=lambda: payload), __exit__=lambda *a: False)
+        os.environ["KEY_A"] = "a"; os.environ["KEY_B"] = "b"
+        os.environ["LLM_PROVIDERS"] = json.dumps([
+            {"name": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-2.5-flash", "keyEnv": "KEY_A", "maxTokens": 4096},
+            {"name": "backup", "baseUrl": "https://api.example.com/v1", "model": "m", "keyEnv": "KEY_B"},
+        ])
+        with mock.patch.object(rules_bot.urllib.request, "urlopen", side_effect=fake_urlopen):
+            out = rules_bot.call_llm("sys", "user", mock.Mock())
+        self.assertEqual(out, "ok-from-backup")
+        self.assertTrue(any("generativelanguage" in u for u in calls))
+        self.assertEqual(rules_bot.PREFERRED_PROVIDER["name"], "backup")
+
+    def test_max_tokens_is_per_provider(self):
+        body = json.loads(rules_bot.provider_payload({"name": "g", "baseUrl": "u", "model": "m", "keyEnv": "K", "maxTokens": 4096}, "s", "u"))
+        self.assertEqual(body["max_tokens"], 4096)
+        body = json.loads(rules_bot.provider_payload({"name": "g", "baseUrl": "u", "model": "m", "keyEnv": "K"}, "s", "u"))
+        self.assertEqual(body["max_tokens"], rules_bot.DEFAULT_MAX_TOKENS)
 
 
 class WriteJsonTests(unittest.TestCase):

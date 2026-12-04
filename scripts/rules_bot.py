@@ -707,6 +707,8 @@ def configured_providers() -> list[dict[str, str]]:
             "model": str(entry.get("model") or ""),
             "keyEnv": key_env,
         }
+        if isinstance(entry.get("maxTokens"), int) and entry["maxTokens"] > 0:
+            provider["maxTokens"] = entry["maxTokens"]
         if provider["baseUrl"] and provider["model"]:
             providers.append(provider)
     return providers
@@ -730,6 +732,9 @@ def resolve_providers(args: argparse.Namespace) -> list[dict[str, str]]:
     return providers
 
 
+DEFAULT_MAX_TOKENS = 8192
+
+
 def provider_payload(provider: dict[str, str], system_prompt: str, user_prompt: str) -> bytes:
     return json.dumps(
         {
@@ -740,9 +745,38 @@ def provider_payload(provider: dict[str, str], system_prompt: str, user_prompt: 
             ],
             "temperature": 0.1,
             # Decisions are one JSON object each; large candidate batches need headroom.
-            "max_tokens": 8192,
+            # Some models cap output lower than this, so it is configurable per provider.
+            "max_tokens": provider.get("maxTokens", DEFAULT_MAX_TOKENS),
         }
     ).encode("utf-8")
+
+
+def is_auth_or_capacity_failure(detail: str) -> bool:
+    """Some providers signal bad keys or exhausted quota with HTTP 400 instead of 401/402/429.
+
+    Gemini's OpenAI-compatible layer, for one, answers an invalid key with
+    400 INVALID_ARGUMENT "Please pass a valid API key". Those are worth
+    failing over to another provider; a malformed-request 400 is not.
+    """
+    text = detail.lower()
+    markers = (
+        "api key",
+        "apikey",
+        "unauthorized",
+        "unauthenticated",
+        "permission",
+        "quota",
+        "rate limit",
+        "ratelimit",
+        "too many requests",
+        "billing",
+        "credit",
+        "exceeded",
+        "capacity",
+        "overloaded",
+        "insufficient",
+    )
+    return any(marker in text for marker in markers)
 
 
 def call_provider(provider: dict[str, str], system_prompt: str, user_prompt: str) -> str:
@@ -764,11 +798,10 @@ def call_provider(provider: dict[str, str], system_prompt: str, user_prompt: str
         except urllib.error.HTTPError as error:
             detail = error.read().decode("utf-8", "replace")[:300]
             last_error = f"HTTP {error.code}: {detail}"
-            # Quota/auth/rate-limit/timeout are worth trying elsewhere; a malformed
-            # request is our bug, so stop hammering this provider.
-            if error.code == 400:
+            if error.code == 400 and not is_auth_or_capacity_failure(detail):
+                # Genuinely malformed request: our bug, not this provider's capacity.
                 break
-            if error.code not in (401, 402, 403, 404, 408, 429) and error.code < 500:
+            if error.code not in (400, 401, 402, 403, 404, 408, 429) and error.code < 500:
                 break
         except Exception as error:  # noqa: BLE001
             last_error = str(error)
