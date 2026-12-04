@@ -3,7 +3,7 @@
   "schemaVersion": "1.0",
   "id": "boltai",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCoreVersion": "2.0.0",
   "name": "BoltAI",
   "homepage": "https://boltai.com/",
