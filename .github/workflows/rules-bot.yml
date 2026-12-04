@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
 
@@ -57,7 +57,7 @@ jobs:
 
       - name: Upload run artifacts
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: rules-bot-${{ github.run_id }}
           path: |
@@ -66,10 +66,14 @@ jobs:
           retention-days: 30
 
       - name: Commit baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add _watch/baseline.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(rules-bot): update watch baseline [skip ci]"
-          git push origin HEAD:main
+          # checkout uses persist-credentials: false, so push with the token explicitly
+          # instead of relying on a stored credential helper.
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
