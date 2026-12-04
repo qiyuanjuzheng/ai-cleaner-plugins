@@ -106,6 +106,7 @@ jobs:
           path: |
             _watch/signals.json
             _watch/report.json
+            _watch/skeletons.md
           retention-days: 30
 
       - name: Commit baseline
