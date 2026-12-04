@@ -1,0 +1,22 @@
+{
+  "description": "Diagnostic logs for the AtomCode terminal coding assistant",
+  "protectedSummary": "Keeps session history, settings, sign-in credentials, and OAuth tokens.",
+  "rules": {
+    "atomcode-logs": {
+      "displayName": "AtomCode Diagnostic Logs",
+      "explanation": "Local diagnostics, including daemon.log. Quit AtomCode and stop its daemon before clearing these files."
+    },
+    "atomcode-protected-sessions": {
+      "displayName": "AtomCode Session History",
+      "explanation": "Contains session history used to resume conversations."
+    },
+    "atomcode-protected-config": {
+      "displayName": "AtomCode Settings",
+      "explanation": "Contains model, provider, and other user settings."
+    },
+    "atomcode-protected-auth": {
+      "displayName": "AtomCode Sign-In Credentials",
+      "explanation": "Contains local sign-in credentials and OAuth tokens."
+    }
+  }
+}

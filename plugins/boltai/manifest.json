@@ -1,0 +1,56 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "boltai",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "BoltAI",
+  "homepage": "https://boltai.com/",
+  "description": "BoltAI 的 macOS 窗口恢复状态",
+  "protectedSummary": "保留聊天数据库、附件、配置、应用容器和钥匙串凭据。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "boltai-window-state",
+          "displayName": "BoltAI 窗口恢复状态",
+          "path": "{home}/Library/Saved Application State/co.podzim.boltai-mobile.savedState",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "macOS 用于恢复 BoltAI 窗口的状态。退出 BoltAI 后清理会重置窗口恢复状态。",
+          "verification": "source",
+          "evidence": "Homebrew lists this exact savedState path. Info.plist in the BoltAI 3.1.2 DMG declares bundle ID co.podzim.boltai-mobile: https://github.com/Homebrew/homebrew-cask/blob/c33111ff931d47773717ab546489e34c564b7bfa/Casks/b/boltai.rb"
+        },
+        {
+          "id": "boltai-protected-app-data",
+          "displayName": "BoltAI 应用数据",
+          "path": "{appSupport}/BoltAI",
+          "protected": true,
+          "explanation": "保留应用支持目录中的本地数据。",
+          "verification": "source",
+          "evidence": "The Homebrew cask lists ~/Library/Application Support/BoltAI. BoltAI documents its local database and attachments: https://help.boltai.com/en/help/articles/2254043-back-up-and-restore-local-boltai-data"
+        },
+        {
+          "id": "boltai-protected-container",
+          "displayName": "BoltAI 应用容器",
+          "path": "{home}/Library/Containers/co.podzim.boltai-mobile",
+          "protected": true,
+          "explanation": "保留应用容器中的本地数据与设置。",
+          "verification": "source",
+          "evidence": "Homebrew lists the app-owned container for bundle ID co.podzim.boltai-mobile: https://github.com/Homebrew/homebrew-cask/blob/c33111ff931d47773717ab546489e34c564b7bfa/Casks/b/boltai.rb"
+        },
+        {
+          "id": "boltai-protected-local-data",
+          "displayName": "BoltAI 本地数据目录",
+          "path": "{home}/.boltai",
+          "protected": true,
+          "explanation": "保留 BoltAI 在主目录下保存的本地数据。",
+          "verification": "source",
+          "evidence": "The Homebrew BoltAI cask lists ~/.boltai as an app-owned path: https://github.com/Homebrew/homebrew-cask/blob/c33111ff931d47773717ab546489e34c564b7bfa/Casks/b/boltai.rb"
+        }
+      ]
+    }
+  }
+}
