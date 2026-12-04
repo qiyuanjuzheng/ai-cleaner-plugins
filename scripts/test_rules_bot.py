@@ -671,7 +671,41 @@ class PendingTrackerTests(unittest.TestCase):
         self.assertIn("需要在本仓库修改内置规则", body)
         self.assertIn("去 `ai-cleaner-plugins` 新建 client pack", body)
         self.assertIn("<!-- rules-bot:core-change:codex -->", body)
-        self.assertIn("```json", body)
+        # Skeletons moved to an artifact so the issue stays under GitHub's body limit.
+        self.assertNotIn("```json", body)
+        self.assertIn("skeletons.md", body)
+
+    def test_new_plugins_are_capped_and_ordered_by_confidence(self):
+        items = {}
+        for name, conf in (("low-one", "low"), ("high-one", "high"), ("med-one", "medium"),
+                           ("high-two", "high"), ("med-two", "medium"), ("high-three", "high")):
+            items[f"new-plugin:{name}"] = {"subject": name, "action": "new-plugin", "confidence": conf,
+                                           "reason": "r", "evidence": "e", "firstSeen": "2026-12-04T00:00:00Z"}
+        body, count = rules_bot.render_issue_body({"items": items}, {}, {}, "https://run")
+        self.assertEqual(count, 6)
+        # only MAX_NEW_PLUGINS_PER_RUN checkboxes rendered
+        self.assertEqual(body.count("<!-- rules-bot:new-plugin:"), rules_bot.MAX_NEW_PLUGINS_PER_RUN)
+        for name in ("high-one", "high-two", "high-three", "med-one", "med-two"):
+            self.assertIn(name, body)
+        self.assertNotIn("low-one", body)
+        self.assertIn("另有 1 个候选在队列里", body)
+
+    def test_issue_body_stays_small_with_many_plugins(self):
+        items = {}
+        for i in range(40):
+            items[f"new-plugin:app{i}"] = {"subject": f"app{i}", "action": "new-plugin", "confidence": "high",
+                                           "reason": "x" * 200, "evidence": "y" * 300, "firstSeen": "2026-12-04T00:00:00Z"}
+        body, _ = rules_bot.render_issue_body({"items": items}, {}, {}, "https://run")
+        self.assertLess(len(body), 12000, "issue body must stay well under GitHub's 65536 limit")
+
+    def test_unshown_new_plugins_do_not_expire(self):
+        pending = {"items": {"new-plugin:queued": {"action": "new-plugin", "firstSeen": "2020-01-01T00:00:00Z"}}}
+        pruned = rules_bot.prune_pending(pending, set(), "2026-12-04T00:00:00Z")
+        self.assertIn("new-plugin:queued", pruned["items"], "never shown, so must not expire")
+
+    def test_shown_core_change_still_expires(self):
+        pending = {"items": {"core-change:old": {"action": "core-change", "firstSeen": "2020-01-01T00:00:00Z"}}}
+        self.assertEqual(rules_bot.prune_pending(pending, set(), "2026-12-04T00:00:00Z")["items"], {})
 
     def test_open_issue_creates_when_absent(self):
         rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"}}})
@@ -705,12 +739,13 @@ class PendingTrackerTests(unittest.TestCase):
         remaining = rules_bot.load_pending()["items"]
         self.assertEqual(set(remaining), {"core-change:codex"})
         self.assertEqual(calls[0][0], "PATCH")
-        self.assertEqual(calls[0][2]["state"], "open")
+        self.assertNotIn("state", calls[0][2], "already open, no state change needed")
         self.assertNotIn("fresh-agent", calls[0][2]["body"])
 
-    def test_open_issue_closes_when_nothing_actionable(self):
+    def test_issue_stays_open_when_nothing_actionable(self):
+        """The issue is a permanent pinned dashboard; closing it would drop the pin."""
         rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
-        existing = {"number": 7, "state": "open", "body": "old"}
+        existing = {"number": 7, "state": "open", "body": "old", "title": rules_bot.ISSUE_TITLE}
         calls = []
         def fake_api(method, path, token, payload=None):
             calls.append((method, path, payload))
@@ -718,7 +753,33 @@ class PendingTrackerTests(unittest.TestCase):
         args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
         with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
-        self.assertEqual(calls[0][2]["state"], "closed")
+        self.assertNotIn("state", calls[0][2], "must not close")
+        self.assertIn("Nothing pending", calls[0][2]["body"])
+
+    def test_closed_issue_is_reopened(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
+        existing = {"number": 7, "state": "closed", "body": "old", "title": rules_bot.ISSUE_TITLE}
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 7}
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(calls[0][2]["state"], "open")
+
+    def test_title_is_english_and_renamed_if_needed(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
+        existing = {"number": 7, "state": "open", "body": "old", "title": "[rules-bot] 待处理的规则变更"}
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 7}
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(calls[0][2]["title"], rules_bot.ISSUE_TITLE)
+        self.assertNotIn("待处理", rules_bot.ISSUE_TITLE)
 
     def test_open_issue_falls_back_without_cross_repo_token(self):
         """Default GITHUB_TOKEN cannot write another repo's issues; without MAIN_REPO_ISSUE_TOKEN
