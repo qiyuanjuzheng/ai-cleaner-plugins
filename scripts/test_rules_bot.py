@@ -186,6 +186,57 @@ class CollectLogicTests(unittest.TestCase):
         self.assertEqual(signals["updates"][0]["releaseNotes"]["notes"], "moved cache dir")
 
 
+class DiscoverCaskTests(unittest.TestCase):
+    INDEX = {
+        "boltai": {"token": "boltai", "desc": "AI chat client", "homepage": "https://boltai.com", "version": "3.1.2"},
+        "kimi": {"token": "kimi", "desc": "AI chat assistant from Moonshot", "homepage": "https://kimi.com", "version": "3.2"},
+        "boltai@1": {"token": "boltai@1", "desc": "AI chat client", "version": "1.0"},
+        "old-chat": {"token": "old-chat", "desc": "AI chat client", "deprecated": True, "version": "1"},
+        "twitchy": {"token": "twitchy", "desc": "Twitch chat client", "version": "1"},
+        "token-monitor": {"token": "token-monitor", "desc": "AI chat client token monitor", "version": "1"},
+        "renamed-app": {"token": "renamed-app", "desc": "AI chat client", "rename": "other", "version": "1"},
+        "plain-ide": {"token": "plain-ide", "desc": "Fast code editor", "version": "1"},
+    }
+
+    def test_filters_known_versioned_deprecated_noise_and_weak(self):
+        with mock.patch.object(rules_bot, "brew_index", return_value=self.INDEX):
+            out = rules_bot.discover_brew_casks({"discovered": {}}, {"kimi"}, set())
+        names = [c["name"] for c in out]
+        self.assertEqual(names, ["boltai"])
+        self.assertEqual(out[0]["manager"], "brew-cask")
+        self.assertEqual(out[0]["firstSeen"], rules_bot.utc_now())
+
+    def test_first_seen_preserved_from_baseline(self):
+        baseline = {"discovered": {"brew-cask:boltai": "2026-12-01T00:00:00Z"}}
+        with mock.patch.object(rules_bot, "brew_index", return_value=self.INDEX):
+            out = rules_bot.discover_brew_casks(baseline, set(), set())
+        self.assertEqual(out[0]["firstSeen"], "2026-12-01T00:00:00Z")
+
+    def test_known_casks_come_from_uninstall_specs(self):
+        manifests = [{
+            "id": "kimi", "homepage": "",
+            "platforms": {"macos": {"uninstall": {"packages": [
+                {"manager": "brew", "name": "kimi", "kind": "cask"},
+                {"manager": "brew", "name": "kimi-cli", "kind": "formula"},
+            ]}}},
+        }]
+        with mock.patch.object(rules_bot, "fetch_main_client_manifests", return_value=manifests), \
+             mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]):
+            _, _, known_casks, _ = rules_bot.known_sets([])
+        self.assertIn("kimi", known_casks)
+        self.assertNotIn("kimi-cli", known_casks)
+
+    def test_built_in_ids_and_aliases_exclude_casks(self):
+        index = {
+            "doubao": {"token": "doubao", "desc": "AI chat assistant", "version": "1"},
+            "amp-app": {"token": "amp-app", "desc": "Coding agent and development environment", "version": "1"},
+            "boltai": {"token": "boltai", "desc": "AI chat client", "version": "1"},
+        }
+        with mock.patch.object(rules_bot, "brew_index", return_value=index):
+            out = rules_bot.discover_brew_casks({"discovered": {}}, set(), {"doubao", "amp"})
+        self.assertEqual([c["name"] for c in out], ["boltai"])
+
+
 class WriteJsonTests(unittest.TestCase):
     def test_write_json_is_sorted_and_stable(self):
         with tempfile.TemporaryDirectory() as tmp:

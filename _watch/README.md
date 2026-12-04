@@ -16,7 +16,8 @@
 | Homebrew API | 内置客户端声明的 formula / cask | 版本号变化；包不存在或 formula/cask 类型标错 |
 | PyPI | pipx / uv 安装的包 | 版本号变化 |
 | GitHub Releases | 上述包对应的上游仓库 | 最新 release notes（作为版本更新的上下文，不单独触发） |
-| npm 搜索 + GitHub 搜索 | 近 14 天新建、有一定热度的仓库 / 高下载量包 | 是否是未被支持的 AI 客户端 |
+| npm 搜索 + GitHub 搜索 | 高下载量的 npm 包、近 14 天新建且有一定 star 的仓库 | 是否是未被支持的 AI 客户端 |
+| Homebrew cask 目录 | 描述匹配「AI 聊天客户端 / 编程助手 / 本地模型运行器」的 macOS 桌面应用 | 是否是未被支持的 AI 客户端（桌面应用不发 npm 包，只有这里能发现） |
 
 监视源列表由 [`_watch/sources.json`](../_watch/sources.json) 定义，从主仓库 `clients/*/manifest.json` 的 `uninstall.packages` 自动派生，不用手写：
 
@@ -40,6 +41,8 @@ python3 scripts/rules_bot.py sources   # 重新生成 sources.json
 ## 首次运行
 
 第一次运行只建立基线，不会把 24 个包全部报成「更新」。之后每天只有真正的版本变化才会触发 LLM 判定。新候选在首次发现后 14 天内持续出现在报告里，超过 14 天后不再打扰。
+
+> cask 候选首次运行时会有一批（目前约 100 个，npm/GitHub 候选只有十几个），因为 Homebrew 目录是全量扫的、没有「最近新增」字段。LLM 一次批量判定后，之后只有新出现的才进报告。
 
 ## 处理 Issue 里的待办
 
