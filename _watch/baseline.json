@@ -149,7 +149,13 @@
       "reason": "用于运行与审阅多个 CLI 编码 agent 的工作区，属于多 agent 编排面板周边工具",
       "verdict": "none"
     },
-    "brew-cask:glean": "2026-12-04T03:49:04Z",
+    "brew-cask:glean": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "b1fe645b64ee",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "企业级 Workplace 搜索客户端，AI 助手只是附加功能，非典型 AI 聊天/编程客户端，不在支持范围",
+      "verdict": "none"
+    },
     "brew-cask:grok-build": "2026-12-04T03:49:04Z",
     "brew-cask:herdr-app": {
       "firstSeen": "2026-12-04T03:49:04Z",
@@ -212,7 +218,13 @@
       "reason": "用于整理 AI 对话记录的知识库周边工具，而非直接与模型对话或编程的 AI 客户端",
       "verdict": "none"
     },
-    "brew-cask:nod": "2026-12-04T03:49:04Z",
+    "brew-cask:nod": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "9a8d8ce38fe5",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "描述笼统，无法确认是终端用户直接对话的客户端还是 n8n 的 agent 编排/自动化配套工具，需人工复核",
+      "verdict": "none"
+    },
     "brew-cask:nodeterm": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "e522123e35f9",
@@ -232,10 +244,28 @@
     "brew-cask:openchamber": "2026-12-04T03:49:04Z",
     "brew-cask:opencode-desktop": "2026-12-04T03:49:04Z",
     "brew-cask:openhuman": "2026-12-04T03:49:04Z",
-    "brew-cask:paradev": "2026-12-04T03:49:04Z",
-    "brew-cask:paseo": "2026-12-04T03:49:04Z",
+    "brew-cask:paradev": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "5e927e87dada",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "并行运行多个 coding agent 的工作台，属多 agent 编排面板，服务客户端但本身不是客户端",
+      "verdict": "none"
+    },
+    "brew-cask:paseo": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "a2e4c16e4c84",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "自托管的 AI coding agent 守护进程，属远程访问/编排基础设施，非终端用户直接对话的客户端",
+      "verdict": "none"
+    },
     "brew-cask:poe": "2026-12-04T03:49:04Z",
-    "brew-cask:sonarqube-cli": "2026-12-04T03:49:04Z",
+    "brew-cask:sonarqube-cli": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "9e0478eb01b5",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "代码质量与安全扫描工具，'AI agents' 仅为营销用语，不是 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:sozoro": "2026-12-04T03:49:04Z",
     "brew-cask:supacode": "2026-12-04T03:49:04Z",
     "brew-cask:supaterm": "2026-12-04T03:49:04Z",
@@ -261,6 +291,9 @@
     "github:narmi924/slipwing": "2026-12-04T00:50:58Z",
     "github:ozanazhuang-eng/coregold-usdt-vcc-mcp-cli-developer-toolchain-subscriptions-guide": "2026-12-04T00:50:57Z",
     "github:sherwinvishesh/clara": "2026-12-04T00:50:57Z",
+    "npm:100xprompt-cli": {
+      "firstSeen": "2026-12-04T07:27:22Z"
+    },
     "npm:@100xprompt/sdk": "2026-12-04T00:50:55Z",
     "npm:@1jehuang/jcode-sdk": "2026-12-04T00:50:55Z",
     "npm:@abacus-ai/cli": "2026-12-04T00:50:55Z",
@@ -413,7 +446,13 @@
       "reason": "Chat SDK 的 Discord 平台适配器库，非 AI 客户端",
       "verdict": "none"
     },
-    "npm:@chat-adapter/gchat": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/gchat": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "af4e730f35d5",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Chat SDK 的平台适配器，属明确排除的 SDK/adapter 类别，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/github": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "08987463bd39",
@@ -430,7 +469,13 @@
       "verdict": "none"
     },
     "npm:@chat-adapter/messenger": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/notion": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/notion": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "d138808c9f9b",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Chat SDK 的 Notion 适配器，属明确排除的 SDK/adapter 类别",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/slack": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "06bea6dd6c8e",
@@ -452,7 +497,13 @@
       "reason": "Chat SDK 的 Telegram 平台适配器库，非 AI 客户端",
       "verdict": "none"
     },
-    "npm:@chat-adapter/twilio": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/twilio": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "adfa221362ab",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Chat SDK 的 Twilio 适配器，属明确排除的 SDK/adapter 类别",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/web": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/whatsapp": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -461,7 +512,13 @@
       "reason": "Chat SDK 的 WhatsApp 平台适配器库，非 AI 客户端",
       "verdict": "none"
     },
-    "npm:@chat-adapter/x": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/x": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "328c3a4db4a5",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Chat SDK 的 X/Twitter 适配器，属明确排除的 SDK/adapter 类别",
+      "verdict": "none"
+    },
     "npm:@clawdbot/lobster": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "b2c1971faace",
@@ -551,10 +608,34 @@
     "npm:@kilocode/cli-windows-x64-baseline": "2026-12-04T00:50:55Z",
     "npm:@koda-sl/baker-bridge": "2026-12-04T00:50:55Z",
     "npm:@langchain/langsmith-pi-extension": "2026-12-04T00:50:55Z",
-    "npm:@legioncli/cli-linux-x64": "2026-12-04T00:50:55Z",
-    "npm:@legioncli/cli-linux-x64-baseline": "2026-12-04T00:50:55Z",
-    "npm:@legioncli/cli-linux-x64-baseline-musl": "2026-12-04T00:50:55Z",
-    "npm:@legioncli/cli-linux-x64-musl": "2026-12-04T00:50:55Z",
+    "npm:@legioncli/cli-linux-x64": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "acf97f9be1da",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Legion CLI 的平台二进制占位包，description 自述为 placeholder，非主入口包",
+      "verdict": "none"
+    },
+    "npm:@legioncli/cli-linux-x64-baseline": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "78ac395906f3",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Legion CLI 的 Linux x64 平台二进制分发件，非主入口包；若要支持 Legion 应评估其主包而非平台占位包",
+      "verdict": "none"
+    },
+    "npm:@legioncli/cli-linux-x64-baseline-musl": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "a9586f16d4d3",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Legion CLI 的 Linux x64 平台二进制分发件，非主入口包",
+      "verdict": "none"
+    },
+    "npm:@legioncli/cli-linux-x64-musl": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "8ded32a9adb2",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Legion CLI 的 Linux x64 平台二进制分发件，非主入口包",
+      "verdict": "none"
+    },
     "npm:@lizard-build/cli": "2026-12-04T00:50:55Z",
     "npm:@lotics/cli": "2026-12-04T00:50:55Z",
     "npm:@maiaos/agent": {
@@ -568,7 +649,13 @@
     "npm:@mastra/parallel": "2026-12-04T00:50:55Z",
     "npm:@mastra/perplexity": "2026-12-04T00:50:55Z",
     "npm:@mastra/tavily": "2026-12-04T00:50:55Z",
-    "npm:@metaharness/darwin": "2026-12-04T00:50:55Z",
+    "npm:@metaharness/darwin": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "253d1b5f2776",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "agent harness 进化/编排工具，面向自动化评测而非终端用户直接对话的客户端",
+      "verdict": "none"
+    },
     "npm:@metaharness/flywheel": "2026-12-04T00:50:55Z",
     "npm:@metaharness/harness": "2026-12-04T00:50:55Z",
     "npm:@metaharness/weight-eft": "2026-12-04T00:50:55Z",
@@ -648,7 +735,13 @@
     "npm:@tangle-network/agent-app": "2026-12-04T00:50:55Z",
     "npm:@tangle-network/create-agent-app": "2026-12-04T00:50:55Z",
     "npm:@tangle-network/traces": "2026-12-04T00:50:55Z",
-    "npm:@tanstack/ai-sandbox": "2026-12-04T00:50:55Z",
+    "npm:@tanstack/ai-sandbox": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "438f24f70fa6",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "TanStack AI 的沙箱 SDK 层，属框架/运行时库，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@tavus/embed": "2026-12-04T00:50:55Z",
     "npm:@tiens.nguyen/gu-cli": "2026-12-04T00:50:55Z",
     "npm:@toolroute/sdk": "2026-12-04T00:50:55Z",
@@ -669,7 +762,13 @@
     "npm:@xgamesfun/solana": "2026-12-04T00:50:55Z",
     "npm:@xmanrui/dsh-im": "2026-12-04T00:50:55Z",
     "npm:@zaofan/dsh-qqbot": "2026-12-04T00:50:55Z",
-    "npm:@zereight/mcp-gitlab": "2026-12-04T00:50:55Z",
+    "npm:@zereight/mcp-gitlab": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "85eb37d22ee9",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "MCP server，属明确排除类别，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@zergai/ztc": "2026-12-04T00:50:55Z",
     "npm:a2a-exposed": "2026-12-04T00:50:55Z",
     "npm:acpx": {
@@ -727,7 +826,13 @@
     "npm:chat-agent-toolkit": "2026-12-04T00:50:55Z",
     "npm:claude-all-config": "2026-12-04T00:50:55Z",
     "npm:clavue-v1": "2026-12-04T00:50:55Z",
-    "npm:clerk": "2026-12-04T00:50:55Z",
+    "npm:clerk": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "89ea688bcf32",
+      "judgedAt": "2026-12-04T07:32:47Z",
+      "reason": "Clerk 官方认证 CLI，用于给应用加鉴权，与 AI 客户端无关",
+      "verdict": "none"
+    },
     "npm:clibuilder": "2026-12-04T00:50:55Z",
     "npm:clinicaltrialsgov-mcp-server": "2026-12-04T00:50:55Z",
     "npm:cloakbrowser": "2026-12-04T00:50:55Z",
@@ -997,5 +1102,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T06:51:51Z"
+  "updatedAt": "2026-12-04T07:32:47Z"
 }
