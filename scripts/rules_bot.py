@@ -668,25 +668,127 @@ def cmd_collect(args: argparse.Namespace) -> int:
 # Analyze (LLM triage)
 # ---------------------------------------------------------------------------
 
-def call_llm(system_prompt: str, user_prompt: str, args: argparse.Namespace) -> str:
-    base_url = (args.llm_base_url or "https://open.bigmodel.cn/api/paas/v4").rstrip("/")
-    payload = {
-        "model": args.llm_model,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        "temperature": 0.1,
-        # Decisions are one JSON object each; large candidate batches (cask catalogue) need headroom.
-        "max_tokens": 8192,
-    }
-    body = json.dumps(payload).encode("utf-8")
+# Failover: a quota-exhausted or down provider should not cost the whole run.
+# Configure LLM_PROVIDERS as a JSON array; each entry names the env var holding
+# its key. Missing config falls back to the original single-provider behaviour.
+LEGACY_PROVIDER = {
+    "name": "primary",
+    "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4.5",
+    "keyEnv": "LLM_API_KEY",
+}
+# Provider that worked last, so later batches in the same run skip dead ones.
+PREFERRED_PROVIDER: dict[str, str] = {}
+PROVIDER_USAGE: list[dict[str, str]] = []
+
+
+def configured_providers() -> list[dict[str, str]]:
+    raw = os.environ.get("LLM_PROVIDERS", "").strip()
+    if not raw:
+        return []
+    try:
+        entries = json.loads(raw)
+    except json.JSONDecodeError as error:
+        warn(f"LLM_PROVIDERS is not valid JSON ({error}); ignoring it")
+        return []
+    if not isinstance(entries, list):
+        warn("LLM_PROVIDERS must be a JSON array; ignoring it")
+        return []
+    providers = []
+    for index, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict):
+            continue
+        key_env = str(entry.get("keyEnv") or "")
+        if not key_env or not os.environ.get(key_env):
+            continue  # declared but no secret set: skip silently, it is a valid config
+        provider = {
+            "name": str(entry.get("name") or f"provider{index}"),
+            "baseUrl": str(entry.get("baseUrl") or "").rstrip("/"),
+            "model": str(entry.get("model") or ""),
+            "keyEnv": key_env,
+        }
+        if isinstance(entry.get("maxTokens"), int) and entry["maxTokens"] > 0:
+            provider["maxTokens"] = entry["maxTokens"]
+        if provider["baseUrl"] and provider["model"]:
+            providers.append(provider)
+    return providers
+
+
+def resolve_providers(args: argparse.Namespace) -> list[dict[str, str]]:
+    """Build the ordered provider list: configured failover targets, else the legacy single one."""
+    providers = configured_providers()
+    if not providers and getattr(args, "llm_api_key", ""):
+        providers = [
+            {
+                "name": "primary",
+                "baseUrl": (getattr(args, "llm_base_url", "") or LEGACY_PROVIDER["baseUrl"]).rstrip("/"),
+                "model": getattr(args, "llm_model", "") or LEGACY_PROVIDER["model"],
+                "keyEnv": "LLM_API_KEY",
+            }
+        ]
+    if PREFERRED_PROVIDER.get("name"):
+        preferred = [p for p in providers if p["name"] == PREFERRED_PROVIDER["name"]]
+        providers = preferred + [p for p in providers if p["name"] != PREFERRED_PROVIDER["name"]]
+    return providers
+
+
+DEFAULT_MAX_TOKENS = 8192
+
+
+def provider_payload(provider: dict[str, str], system_prompt: str, user_prompt: str) -> bytes:
+    return json.dumps(
+        {
+            "model": provider["model"],
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": 0.1,
+            # Decisions are one JSON object each; large candidate batches need headroom.
+            # Some models cap output lower than this, so it is configurable per provider.
+            "max_tokens": provider.get("maxTokens", DEFAULT_MAX_TOKENS),
+        }
+    ).encode("utf-8")
+
+
+def is_auth_or_capacity_failure(detail: str) -> bool:
+    """Some providers signal bad keys or exhausted quota with HTTP 400 instead of 401/402/429.
+
+    Gemini's OpenAI-compatible layer, for one, answers an invalid key with
+    400 INVALID_ARGUMENT "Please pass a valid API key". Those are worth
+    failing over to another provider; a malformed-request 400 is not.
+    """
+    text = detail.lower()
+    markers = (
+        "api key",
+        "apikey",
+        "unauthorized",
+        "unauthenticated",
+        "permission",
+        "quota",
+        "rate limit",
+        "ratelimit",
+        "too many requests",
+        "billing",
+        "credit",
+        "exceeded",
+        "capacity",
+        "overloaded",
+        "insufficient",
+    )
+    return any(marker in text for marker in markers)
+
+
+def call_provider(provider: dict[str, str], system_prompt: str, user_prompt: str) -> str:
+    """One provider, up to 3 attempts on transient errors. Raises RuntimeError on failure."""
+    api_key = os.environ.get(provider["keyEnv"], "")
+    body = provider_payload(provider, system_prompt, user_prompt)
     last_error = ""
     for _attempt in range(3):
         request = urllib.request.Request(
-            f"{base_url}/chat/completions",
+            f"{provider['baseUrl']}/chat/completions",
             data=body,
-            headers={"Authorization": f"Bearer {args.llm_api_key}", "Content-Type": "application/json"},
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             method="POST",
         )
         try:
@@ -694,12 +796,36 @@ def call_llm(system_prompt: str, user_prompt: str, args: argparse.Namespace) -> 
                 doc = json.loads(response.read().decode("utf-8"))
             return doc["choices"][0]["message"]["content"]
         except urllib.error.HTTPError as error:
-            last_error = f"HTTP {error.code}: {error.read().decode('utf-8', 'replace')[:300]}"
-            if error.code in (400, 401, 403, 404):
+            detail = error.read().decode("utf-8", "replace")[:300]
+            last_error = f"HTTP {error.code}: {detail}"
+            if error.code == 400 and not is_auth_or_capacity_failure(detail):
+                # Genuinely malformed request: our bug, not this provider's capacity.
+                break
+            if error.code not in (400, 401, 402, 403, 404, 408, 429) and error.code < 500:
                 break
         except Exception as error:  # noqa: BLE001
             last_error = str(error)
-    raise RuntimeError(f"LLM request failed: {last_error}")
+    raise RuntimeError(f"{provider['name']} ({provider['model']}): {last_error}")
+
+
+def call_llm(system_prompt: str, user_prompt: str, args: argparse.Namespace) -> str:
+    """Call the first provider that works, remembering it for the rest of the run."""
+    providers = resolve_providers(args)
+    if not providers:
+        raise RuntimeError("no LLM provider configured (set LLM_API_KEY, or LLM_PROVIDERS)")
+    failures: list[str] = []
+    for provider in providers:
+        try:
+            text = call_provider(provider, system_prompt, user_prompt)
+        except RuntimeError as error:
+            failures.append(str(error))
+            print(f"::warning::LLM provider {provider['name']} failed, trying next: {error}")
+            continue
+        PREFERRED_PROVIDER["name"] = provider["name"]
+        if not PROVIDER_USAGE or PROVIDER_USAGE[-1].get("provider") != provider["name"]:
+            PROVIDER_USAGE.append({"provider": provider["name"], "model": provider["model"]})
+        return text
+    raise RuntimeError("all LLM providers failed: " + " | ".join(failures))
 
 
 def extract_json(text: str) -> dict[str, Any]:
@@ -781,9 +907,9 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "nothing changed since last run"})
         print("no updates, problems, or new candidates; skipped LLM call")
         return 0
-    if not args.llm_api_key:
-        print("::warning::LLM_API_KEY is not configured; skipping LLM triage. Set it in Settings > Secrets and variables > Actions.")
-        write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "LLM_API_KEY not configured; triage skipped"})
+    if not resolve_providers(args):
+        print("::warning::no LLM provider configured; skipping triage. Set LLM_API_KEY (or LLM_PROVIDERS) in Settings > Secrets and variables > Actions.")
+        write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "no LLM provider configured; triage skipped"})
         return 0
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "triage-system.md").read_text(encoding="utf-8")
@@ -815,6 +941,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             "model": args.llm_model,
             "decisions": decisions,
             "errors": errors,
+            "providers": PROVIDER_USAGE,
             "note": note,
             "updatesCount": len(updates),
             "problemsCount": len(problems),
@@ -840,6 +967,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     lines.append(f"| 建议修改内置规则 (core) | {sum(1 for d in decisions if d.get('action') == 'core-change')} |")
     lines.append(f"| 建议新插件 | {sum(1 for d in decisions if d.get('action') == 'new-plugin')} |")
     lines.append(f"| 判定无需处理 | {sum(1 for d in decisions if d.get('action') == 'none')} |")
+    used = report.get("providers") or []
+    if used:
+        chain = " → ".join("{0} ({1})".format(p["provider"], p["model"]) for p in used)
+        lines.append("| 判定所用模型 | {0} |".format(md_cell(chain, 120)))
     lines.append("")
 
     if signals.get("problems"):
@@ -884,7 +1015,8 @@ def cmd_report(args: argparse.Namespace) -> int:
             elif item["manager"] == "llm":
                 heat = f"★{item.get('stars', 0)}" if item.get("stars") else "LLM"
             else:
-                heat = f"{item['weeklyDownloads']:,}/周"
+                downloads = item.get("weeklyDownloads")
+                heat = f"{downloads:,}/周" if isinstance(downloads, int) else md_cell(item.get("version") or "—")
             lines.append(f"| {md_cell(item['name'])} | {md_cell(item['manager'])} | {heat} | {md_cell(item.get('description'), 120)} |")
         lines += ["", "</details>", ""]
 
@@ -996,8 +1128,8 @@ def verify_llm_candidates(raw: list[dict[str, Any]], known_ids: set[str], known_
 
 
 def cmd_discover_llm(args: argparse.Namespace) -> int:
-    if not args.llm_api_key:
-        print("::warning::LLM_API_KEY is not configured; skipping LLM discovery")
+    if not resolve_providers(args):
+        print("::warning::no LLM provider configured; skipping LLM discovery")
         return 0
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "discover-system.md").read_text(encoding="utf-8")
@@ -1010,7 +1142,7 @@ def cmd_discover_llm(args: argparse.Namespace) -> int:
     verified, rejected = verify_llm_candidates(raw, known_ids, known_casks, known_names, args.github_token)
     write_json(
         LLM_DISCOVERY_FILE,
-        {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "verified": verified, "rejected": rejected},
+        {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "providers": PROVIDER_USAGE, "verified": verified, "rejected": rejected},
     )
     print(f"LLM proposed {len(raw)}; verified {len(verified)}; rejected {len(rejected)}")
     for item in rejected:

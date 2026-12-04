@@ -75,10 +75,37 @@ Issue 里的每一项都是一个 checkbox。处理流程：
 
 | 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| `LLM_API_KEY` | Secret | LLM 服务的 API key |
-| `LLM_BASE_URL` | Variable | OpenAI 兼容接口的 base URL，默认 `https://open.bigmodel.cn/api/paas/v4` |
-| `LLM_MODEL` | Variable | 模型名，默认 `glm-4.5` |
+| `LLM_API_KEY` | Secret | 单 provider 模式的 key。配了 `LLM_PROVIDERS` 后可不用 |
+| `LLM_BASE_URL` | Variable | 单 provider 模式的 base URL，默认 `https://open.bigmodel.cn/api/paas/v4` |
+| `LLM_MODEL` | Variable | 单 provider 模式的模型名 |
+| `LLM_PROVIDERS` | Variable | **多 provider 故障转移**，见下。配了它就以它为准 |
+| `LLM_KEY_PRIMARY` / `LLM_KEY_BACKUP` / `LLM_KEY_BACKUP2` | Secret | `LLM_PROVIDERS` 里 `keyEnv` 引用的密钥槽 |
 | `MAIN_REPO_ISSUE_TOKEN` | Secret | 跨仓库开 Issue 用的 fine-grained PAT（Resource owner 选组织，仅 `ai-cleaner`，仅 Issues 读写）。不配则退回在本仓库开 Issue |
+
+### LLM 故障转移 / LLM failover
+
+额度用完或某个 provider 挂了，不该让整次巡检作废。在 Variables 里加 `LLM_PROVIDERS`：
+
+```json
+[
+  { "name": "glm",    "baseUrl": "https://open.bigmodel.cn/api/paas/v4",                           "model": "glm-5.4",        "keyEnv": "LLM_KEY_PRIMARY" },
+  { "name": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",        "model": "gemini-2.5-flash", "keyEnv": "LLM_KEY_BACKUP", "maxTokens": 4096 },
+  { "name": "ds",     "baseUrl": "https://api.deepseek.com/v1",                                    "model": "deepseek-chat",  "keyEnv": "LLM_KEY_BACKUP2" }
+]
+```
+
+Gemini 走它官方的 OpenAI 兼容层（`/v1beta/openai`），`Authorization: Bearer <key>` 即可，不需要额外的 SDK。
+
+可选字段 `maxTokens`：默认 8192，某些模型输出上限更低时按 provider 单独调小。
+
+- 按顺序尝试；402（额度用完）、429（限流）、401/403、超时、5xx 都换下一个
+- **有些服务用 400 表示密钥无效或额度用完**（Gemini 就是这样："Please pass a valid API key"）。这类 400 也会换下一家；只有真正「请求格式错误」的 400 才停
+- `keyEnv` 指向的 secret 为空时该条自动跳过，不会报错——可以先提交列表再补密钥
+- **同一轮里记住上次成功的那个**，后续批次直接用它，不再反复撞已失效的
+- 全部失败才报错，错误信息列出每个 provider 的具体原因
+- Summary 的「判定所用模型」一行显示这次实际用了谁
+
+只配 `LLM_API_KEY` 也能跑，行为与以前一致。
 
 接口协议是 OpenAI 兼容的 `/chat/completions`，所以几个月后换供应商只需要改 `LLM_BASE_URL` 和 `LLM_MODEL`，不用改代码。
 
@@ -95,6 +122,9 @@ python3 scripts/test_rules_bot.py          # 单元测试，不需要网络
 GITHUB_TOKEN=$(gh auth token) \
   python3 scripts/rules_bot.py collect     # 真实采集，写 _watch/signals.json
 LLM_API_KEY=xxx python3 scripts/rules_bot.py analyze
+# 或测试多 provider：
+LLM_PROVIDERS='[{"name":"a","baseUrl":"https://…","model":"m","keyEnv":"K1"},{"name":"b","baseUrl":"https://…","model":"m2","keyEnv":"K2"}]' K1=x K2=y \
+  python3 scripts/rules_bot.py analyze
 python3 scripts/rules_bot.py pending       # 把判定合并进 _watch/pending.json
 python3 scripts/rules_bot.py report        # 打印 Markdown 报告
 python3 scripts/rules_bot.py open-issue    # 同步 Issue（会真的调 GitHub API）
