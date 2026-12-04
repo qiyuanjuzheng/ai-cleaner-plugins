@@ -1,29 +1,4 @@
 {
-  "items": {
-    "core-change:@mariozechner/pi-coding-agent": {
-      "action": "core-change",
-      "confidence": "high",
-      "evidence": "deprecatedNotice: 'please use @earendil-works/pi-coding-agent instead going forward'（https://www.npmjs.com/package/@mariozechner/pi-coding-agent）",
-      "firstSeen": "2026-12-04T01:35:36Z",
-      "reason": "内置卸载规则指向已弃用的包，需更新为替代包名",
-      "subject": "@mariozechner/pi-coding-agent"
-    },
-    "core-change:codex": {
-      "action": "core-change",
-      "confidence": "high",
-      "evidence": "manager=brew-formula 但 actualKind=cask",
-      "firstSeen": "2026-12-04T01:35:36Z",
-      "reason": "brew 规则声明为 formula，实际是 cask，需修正类型",
-      "subject": "codex"
-    },
-    "core-change:ollama": {
-      "action": "core-change",
-      "confidence": "high",
-      "evidence": "manager=brew-cask 但 actualKind=formula",
-      "firstSeen": "2026-12-04T01:35:36Z",
-      "reason": "brew 规则声明为 cask，实际是 formula，需修正类型",
-      "subject": "ollama"
-    }
-  },
+  "items": {},
   "schemaVersion": 1
 }
