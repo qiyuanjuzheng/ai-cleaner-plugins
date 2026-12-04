@@ -1,0 +1,40 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "deepchat",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "DeepChat",
+  "homepage": "https://deepchat.thinkinai.xyz/",
+  "description": "DeepChat 主进程的诊断日志",
+  "protectedSummary": "保留会话数据库及辅助文件、设置、数据库加密元数据、聊天图片和模型。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "deepchat-main-log",
+          "displayName": "DeepChat 主进程诊断日志",
+          "path": "{appSupport}/DeepChat/logs/main.jsonl",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "启用诊断日志后写入的主进程日志。退出 DeepChat 后可按需清理。",
+          "verification": "source",
+          "evidence": "DeepChat v1.1.4 writes userData/logs/main.jsonl when diagnostic logging is enabled: https://github.com/ThinkInAIXYZ/deepchat/blob/v1.1.4/src/main/logging/mainJsonlPersistence.ts#L53-L64. The macOS userData path is documented at https://github.com/ThinkInAIXYZ/deepchat/blob/v1.1.4/.agents/skills/deepchat-data-import/references/data-locations.md#L47-L59."
+        },
+        {
+          "id": "deepchat-rotated-log",
+          "displayName": "DeepChat 上一份主进程诊断日志",
+          "path": "{appSupport}/DeepChat/logs/main.old.jsonl",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "轮转保留的上一份主进程日志。退出 DeepChat 后可按需清理。",
+          "verification": "source",
+          "evidence": "DeepChat v1.1.4 rotates the active diagnostic log to main.old.jsonl in the same directory: https://github.com/ThinkInAIXYZ/deepchat/blob/v1.1.4/src/main/logging/mainJsonlPersistence.ts#L158-L166."
+        }
+      ]
+    }
+  }
+}

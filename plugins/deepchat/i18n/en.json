@@ -1,0 +1,14 @@
+{
+  "description": "DeepChat main-process diagnostic logs",
+  "protectedSummary": "Keeps chat databases and their sidecar files, settings, database encryption metadata, chat images, and models.",
+  "rules": {
+    "deepchat-main-log": {
+      "displayName": "DeepChat Main Process Diagnostic Log",
+      "explanation": "Written when diagnostic logging is enabled. Can be cleared after quitting DeepChat."
+    },
+    "deepchat-rotated-log": {
+      "displayName": "DeepChat Previous Main Process Diagnostic Log",
+      "explanation": "The previous diagnostic log kept during rotation. Can be cleared after quitting DeepChat."
+    }
+  }
+}
