@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-04T14:02:55Z",
+  "generatedAt": "2026-12-04T14:19:11Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -203,7 +203,7 @@
     {
       "id": "deepchat",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "DeepChat",
       "description": "DeepChat 主进程的诊断日志",
@@ -216,8 +216,12 @@
           "sha256": "bffc80a47595f0dc4889f493b475036c704bc978188f98eec0b505c436e7659a",
           "bytes": 636
         },
+        "logo.png": {
+          "sha256": "df8359a839a8d999a5ede65e9125eeded4215be59f40f1625a9cb462b084bdf8",
+          "bytes": 26343
+        },
         "manifest.json": {
-          "sha256": "ab499cff26d50e1a33faa303139c1f9957abeee605ffea997ee264d718ebfb06",
+          "sha256": "e32b42a59d66c0c36247c3b1526fd3789586c507dfad6c225ccf1344ac35b721",
           "bytes": 1972
         }
       },
