@@ -421,22 +421,86 @@ def discover_github(baseline: dict[str, Any], known_repos: set[str], token: str)
     return results
 
 
-def known_sets(rows: list[dict[str, Any]]) -> tuple[set[str], set[str]]:
-    """Package names and GitHub repos that already belong to a built-in client or published plugin."""
+# Desktop AI clients rarely ship an npm package, so the npm/GitHub searches miss them.
+# Homebrew's cask catalogue covers macOS GUI apps; a keyword pre-filter keeps the LLM batch small.
+CASK_STRONG = re.compile(
+    r"(chat\s*(client|app|bot|application)|ai\s*(chat|assistant|coding|ide|agent|native)|coding\s*agent|coding assistant"
+    r"|llm\s*(client|desktop)|desktop client for ai|run ai models|ai models locally|mcp client"
+    r"|command-line ai|terminal ai|for (many|multiple) llms|byok)",
+    re.I,
+)
+CASK_NOISE = re.compile(
+    r"(keep your computer awake|screen recorder|video|audio|singing|painting|voice|dictation|meeting|email|browser"
+    r"|kubernetes|trading|design tool|launcher|runtime|sandbox|twitch|xmpp|matrix|slack|discord|pdf|token usage"
+    r"|menu bar|monitor|usage quotas|configuration manager|skills|pet|worktree|source control|proxy|gateway)",
+    re.I,
+)
+MAX_CASK_CANDIDATES = 40
+# Cask tokens that belong to a built-in client but share neither the id nor a declared
+# `uninstall.packages` cask entry. Keeps "already supported" apps out of the candidate list.
+CASK_TOKEN_ALIASES = {
+    "amp-app": "amp",
+    "antigravity-ide": "gemini-antigravity",
+    "antigravity": "gemini-antigravity",
+    "google-gemini": "gemini-antigravity",
+    "lm-studio-bionic": "lm-studio",
+    "trae": "trae",
+    "trae-cn": "trae",
+    "block-goose": "goose",
+    "workbuddy-ai": "workbuddy",
+    "workbuddy-cn": "workbuddy",
+    "qianwen": "qwen-code",
+}
+
+
+def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_ids: set[str]) -> list[dict[str, Any]]:
+    candidates: dict[str, dict[str, Any]] = {}
+    for entry in brew_index("cask").values():
+        token = entry.get("token", "")
+        if not token or "@" in token or entry.get("deprecated") or entry.get("disabled") or entry.get("rename"):
+            continue
+        if token in known_casks or token in known_ids or CASK_TOKEN_ALIASES.get(token) in known_ids:
+            continue
+        haystack = " ".join([token, " ".join(entry.get("name") or []), entry.get("desc") or ""])
+        if CASK_NOISE.search(haystack) or not CASK_STRONG.search(haystack):
+            continue
+        key = f"brew-cask:{token}"
+        candidates[token] = {
+            "manager": "brew-cask",
+            "name": token,
+            "version": entry.get("version", ""),
+            "description": entry.get("desc") or "",
+            "homepage": entry.get("homepage", ""),
+            "url": f"https://formulae.brew.sh/cask/{token}",
+            "autoUpdates": bool(entry.get("auto_updates")),
+            "firstSeen": baseline["discovered"].get(key, utc_now()),
+        }
+    return sorted(candidates.values(), key=lambda c: c["name"])
+
+
+def known_sets(rows: list[dict[str, Any]]) -> tuple[set[str], set[str], set[str], set[str]]:
+    """Package names, GitHub repos, Homebrew cask tokens, and client ids already covered by a built-in client or plugin."""
     manifests = fetch_main_client_manifests()
-    known_names = {s["name"] for s in build_sources(manifests).get("npm", [])}
+    sources = build_sources(manifests)
+    known_names = {s["name"] for s in sources.get("npm", [])}
+    known_casks = {s["name"] for s in sources.get("brewCask", [])}
+    known_ids = {m["id"] for m in manifests + local_plugin_manifests()}
     known_repos: set[str] = set()
     for manifest in manifests + local_plugin_manifests():
         slug = normalize_github_slug(manifest.get("homepage", ""))
         if slug:
             known_repos.add(slug.lower())
+        for platform_entry in manifest.get("platforms", {}).values():
+            for package in (platform_entry.get("uninstall") or {}).get("packages", []) or []:
+                if package.get("manager") == "brew" and package.get("kind") == "cask":
+                    known_casks.add(package["name"])
     # Repos behind already-watched packages: catches renamed/moved npm scopes that
     # point at the same upstream project (e.g. @mariozechner/pi-coding-agent -> @earendil-works/...).
     for row in rows:
         slug = row.get("repositorySlug")
         if slug:
             known_repos.add(slug.lower())
-    return known_names, known_repos
+    return known_names, known_repos, known_casks, known_ids
 
 
 def local_plugin_manifests() -> list[dict[str, Any]]:
@@ -473,12 +537,23 @@ def cmd_collect(args: argparse.Namespace) -> int:
     # rule points at a package that no longer exists, is deprecated, or has the wrong kind.
     problems = [r for r in rows if r["status"] in ("missing", "mislabelled", "unreachable", "deprecated")]
 
-    known_names, known_repos = known_sets(rows)
-    merged = discover_npm(baseline, known_names, known_repos) + discover_github(baseline, known_repos, token)
+    known_names, known_repos, known_casks, known_ids = known_sets(rows)
+    code_candidates = discover_npm(baseline, known_names, known_repos) + discover_github(baseline, known_repos, token)
+    cask_candidates = discover_brew_casks(baseline, known_casks, known_ids)
     # Candidates stay "new" for DISCOVERY_WINDOW_DAYS after first sighting so the LLM
     # sees them across runs until a decision is recorded, then drop out of the report.
     cutoff = (datetime.now(timezone.utc) - timedelta(days=DISCOVERY_WINDOW_DAYS)).strftime("%Y-%m-%d")
-    fresh = [c for c in merged if c["firstSeen"][:10] >= cutoff][:MAX_CANDIDATES]
+    fresh = [c for c in code_candidates if c["firstSeen"][:10] >= cutoff][:MAX_CANDIDATES]
+    # Cask candidates arrive alphabetically and the catalogue has no "recently added" field,
+    # so a plain cap would permanently hide everything after the cut. On the very first run
+    # (no casks recorded yet) send the whole batch so the LLM triages each one once; after
+    # that only newly sighted casks flow in and the cap just bounds the trickle.
+    fresh_casks = [c for c in cask_candidates if c["firstSeen"][:10] >= cutoff]
+    first_cask_run = not any(k.startswith("brew-cask:") for k in baseline.get("discovered", {}))
+    if not first_cask_run and len(fresh_casks) > MAX_CASK_CANDIDATES:
+        fresh_casks = sorted(fresh_casks, key=lambda c: c["firstSeen"], reverse=True)[:MAX_CASK_CANDIDATES]
+    fresh += fresh_casks
+    merged = code_candidates + cask_candidates
 
     next_baseline = {
         "schemaVersion": WATCH_SCHEMA_VERSION,
@@ -523,7 +598,8 @@ def call_llm(system_prompt: str, user_prompt: str, args: argparse.Namespace) -> 
             {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.1,
-        "max_tokens": 4096,
+        # Decisions are one JSON object each; large candidate batches (cask catalogue) need headroom.
+        "max_tokens": 8192,
     }
     body = json.dumps(payload).encode("utf-8")
     last_error = ""
@@ -675,8 +751,13 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     if signals.get("newCandidates"):
         lines += ["<details><summary>新客户端候选（待判定）</summary>", "", "| 名称 | 来源 | 热度 | 描述 |", "| --- | --- | --- | --- |"]
-        for item in signals["newCandidates"][:20]:
-            heat = f"★{item['stars']}" if item["manager"] == "github" else f"{item['weeklyDownloads']:,}/周"
+        for item in signals["newCandidates"][:40]:
+            if item["manager"] == "github":
+                heat = f"★{item['stars']}"
+            elif item["manager"] == "brew-cask":
+                heat = "v" + item.get("version", "").split(",")[0][:16]
+            else:
+                heat = f"{item['weeklyDownloads']:,}/周"
             lines.append(f"| {md_cell(item['name'])} | {md_cell(item['manager'])} | {heat} | {md_cell(item.get('description'), 120)} |")
         lines += ["", "</details>", ""]
 

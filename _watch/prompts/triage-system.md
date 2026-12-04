@@ -4,7 +4,12 @@
 
 1. `updates`：已内置支持的客户端发布了新版本。每条含 `name`（包名）、`clientId`（所属客户端）、`previous` → `version`、`url`，可能附带 `releaseNotes`（对应 GitHub release 的说明，含 `url` 和 `tag`）。
 2. `problems`：内置卸载规则声明的包在注册表里出了问题。`status` 为 `missing`（包不存在）、`mislabelled`（formula/cask 类型标错，`actualKind` 是正确类型）、`deprecated`（包已被官方弃用，`deprecatedNotice` 是弃用说明，通常指向替代包）或 `unreachable`（查询失败，通常是网络问题）。
-3. `newCandidates`：尚未支持、可能是新 AI 客户端的候选，来自 npm 搜索和 GitHub 新建仓库搜索。
+3. `newCandidates`：尚未支持、可能是新 AI 客户端的候选。来源有三种，`manager` 字段区分：
+   - `npm`：npm 搜索（周下载 ≥ 1000）
+   - `github`：GitHub 近 14 天新建、≥ 50 star 的仓库
+   - `brew-cask`：Homebrew cask 目录里描述匹配「AI 聊天客户端 / 编程助手 / 本地模型运行器」的 macOS 桌面应用
+
+   `brew-cask` 候选是**桌面 GUI 应用**，和 npm/GitHub 候选互补——很多桌面 AI 客户端不发 npm 包、也不开源，只能从这里发现。
 
 只输出一个 JSON 对象，格式如下：
 
@@ -54,6 +59,8 @@
 - 有一定的使用量信号（npm 周下载量或 GitHub star）
 
 以下情况一律判 `none`：SDK / 框架 / 运行时库（如 `chat`、`@chat-adapter/*`、`@convex-dev/agent`）、测试工具（如 `e2e`）、浏览器自动化库、MCP server、prompt 库、agent 编排库、平台适配器。无法判断的也判 `none`。
+
+对 `brew-cask` 候选还要额外排除**周边工具**：token 用量监控、配额菜单栏、配置切换器、会话浏览器、终端复用器、多 agent 编排面板、桌面宠物等——它们服务 AI 客户端但本身不是客户端，通常不在用户目录留下大量会话/缓存数据。真正的客户端是：用户直接在里面和模型对话、或直接在里面写代码让它生成/修改的应用。
 
 注意：候选可能和已内置客户端是同一个产品的**新包名**（例如包改名或迁移了 scope）。如果 `name` 或描述明显指向已有的客户端（Claude Code、Codex、Gemini CLI、Cursor、Cline、Kimi、Qwen、Pi 等），判 `none` 并在 reason 里说明"疑似已有客户端 X 的新包名"。
 
