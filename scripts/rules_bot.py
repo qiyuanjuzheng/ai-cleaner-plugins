@@ -858,7 +858,7 @@ def enrich_updates_with_release_notes(signals: dict[str, Any]) -> None:
         if row.get("manager") == "github-release" and row.get("notes"):
             notes_by_client.setdefault(row["clientId"], {"url": row["url"], "tag": row["version"], "notes": row["notes"]})
     for update in signals.get("updates", []):
-        release = notes_by_client.get(update["clientId"])
+        release = notes_by_client.get(update.get("clientId", ""))
         if release:
             update["releaseNotes"] = release
 
@@ -907,6 +907,26 @@ def triage_once(system_prompt: str, user_template: str, payload: dict[str, Any],
     return decisions, ""
 
 
+def dedupe_payload(payload: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+    """Drop repeated names across signal kinds so one item costs one verdict.
+
+    A package can legitimately appear both as a version update and as a registry
+    problem; sending it twice wastes tokens and makes the batch look incomplete.
+    """
+    seen: set[str] = set()
+    result: dict[str, list[dict[str, Any]]] = {}
+    for kind in ("updates", "problems", "newCandidates"):
+        kept = []
+        for item in payload.get(kind, []):
+            name = item.get("name")
+            if name in seen:
+                continue
+            seen.add(name)
+            kept.append(item)
+        result[kind] = kept
+    return result
+
+
 def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str) -> tuple[list[dict[str, Any]], str]:
     """Triage a batch, re-asking for whatever the model left out.
 
@@ -917,7 +937,7 @@ def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any]
     collected: list[dict[str, Any]] = []
     judged: set[str] = set()
     errors: list[str] = []
-    pending = payload
+    pending = dedupe_payload(payload)
     for round_index in range(1, MAX_TRIAGE_ROUNDS + 1):
         remaining = sum(len(v) for v in pending.values())
         if remaining == 0:
@@ -943,7 +963,10 @@ def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any]
             errors.append(f"{label}: model returned no new decisions in round {round_index}")
             break
         pending = {"updates": missing_updates, "problems": missing_problems, "newCandidates": missing_candidates}
-    expected = sum(len(v) for v in payload.values())
+    # Decisions are keyed by subject, so an item that shows up under two signal kinds
+    # (e.g. a package with both a version update and a registry problem) only needs one
+    # verdict. Count unique subjects, not raw rows, or the batch can never look complete.
+    expected = len({item.get("name") for kind in payload.values() for item in kind})
     if expected and len(collected) < expected:
         errors.append(f"{label}: judged {len(collected)}/{expected} items after {MAX_TRIAGE_ROUNDS} round(s)")
     return collected, "；".join(errors)
