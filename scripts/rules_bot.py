@@ -1232,7 +1232,7 @@ def cmd_discover_llm(args: argparse.Namespace) -> int:
 # Issue (single rolling tracker)
 # ---------------------------------------------------------------------------
 
-ISSUE_TITLE = "[rules-bot] 待处理的规则变更"
+ISSUE_TITLE = "[rules-bot] AI Client Rule Changes — Pending Review"
 ISSUE_LABEL = "rules-bot"
 ACTION_LABELS = {
     "core-change": ("内置规则需修改", "qiyuanjuzheng/ai-cleaner"),
@@ -1420,7 +1420,13 @@ def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: 
         "",
     ]
     if actionable == 0:
-        lines.append("目前没有待处理的规则变更。✅")
+        lines += [
+            "## ✅ Nothing pending",
+            "",
+            "Every tracked package resolves cleanly and no candidate is waiting for review.",
+            "The next scheduled check runs daily; this issue stays open as the permanent tracker.",
+            "",
+        ]
         return "\n".join(lines), 0
 
     def section(title: str, intro: str, items: list[dict[str, Any]]) -> None:
@@ -1488,12 +1494,16 @@ def cmd_open_issue(args: argparse.Namespace) -> int:
     body, actionable = render_issue_body(pending, report, signals, run_url)
     if existing:
         number = existing["number"]
-        state = "open" if actionable else "closed"
-        if existing.get("state") != state or existing.get("body") != body:
-            gh_api("PATCH", f"/repos/{args.repo}/issues/{number}", token, {"body": body, "state": state})
-            print(f"{'updated' if state == 'open' else 'closed'} tracker issue #{number} ({actionable} actionable)")
-        return 0
-    if actionable == 0:
+        # The issue is a permanent dashboard: it stays open even when empty so the
+        # pin, the history and the last run time survive. Closing it would drop the
+        # pin and lose the only stable entry point.
+        patch = {"body": body}
+        if existing.get("state") != "open":
+            patch["state"] = "open"
+        if existing.get("state") != "open" or existing.get("body") != body or existing.get("title") != ISSUE_TITLE:
+            patch["title"] = ISSUE_TITLE
+            gh_api("PATCH", f"/repos/{args.repo}/issues/{number}", token, patch)
+            print(f"updated tracker issue #{number} ({actionable} actionable)")
         return 0
     created = gh_api("POST", f"/repos/{args.repo}/issues", token, {"title": ISSUE_TITLE, "body": body, "labels": [ISSUE_LABEL]})
     print(f"created tracker issue #{created['number']} ({actionable} actionable)")

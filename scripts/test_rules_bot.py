@@ -739,12 +739,13 @@ class PendingTrackerTests(unittest.TestCase):
         remaining = rules_bot.load_pending()["items"]
         self.assertEqual(set(remaining), {"core-change:codex"})
         self.assertEqual(calls[0][0], "PATCH")
-        self.assertEqual(calls[0][2]["state"], "open")
+        self.assertNotIn("state", calls[0][2], "already open, no state change needed")
         self.assertNotIn("fresh-agent", calls[0][2]["body"])
 
-    def test_open_issue_closes_when_nothing_actionable(self):
+    def test_issue_stays_open_when_nothing_actionable(self):
+        """The issue is a permanent pinned dashboard; closing it would drop the pin."""
         rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
-        existing = {"number": 7, "state": "open", "body": "old"}
+        existing = {"number": 7, "state": "open", "body": "old", "title": rules_bot.ISSUE_TITLE}
         calls = []
         def fake_api(method, path, token, payload=None):
             calls.append((method, path, payload))
@@ -752,7 +753,33 @@ class PendingTrackerTests(unittest.TestCase):
         args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
         with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
-        self.assertEqual(calls[0][2]["state"], "closed")
+        self.assertNotIn("state", calls[0][2], "must not close")
+        self.assertIn("Nothing pending", calls[0][2]["body"])
+
+    def test_closed_issue_is_reopened(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
+        existing = {"number": 7, "state": "closed", "body": "old", "title": rules_bot.ISSUE_TITLE}
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 7}
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(calls[0][2]["state"], "open")
+
+    def test_title_is_english_and_renamed_if_needed(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
+        existing = {"number": 7, "state": "open", "body": "old", "title": "[rules-bot] 待处理的规则变更"}
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 7}
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(calls[0][2]["title"], rules_bot.ISSUE_TITLE)
+        self.assertNotIn("待处理", rules_bot.ISSUE_TITLE)
 
     def test_open_issue_falls_back_without_cross_repo_token(self):
         """Default GITHUB_TOKEN cannot write another repo's issues; without MAIN_REPO_ISSUE_TOKEN
