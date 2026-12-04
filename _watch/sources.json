@@ -1,0 +1,107 @@
+{
+  "brewCask": [
+    {
+      "clientId": "goose",
+      "name": "block-goose"
+    },
+    {
+      "clientId": "claude-code",
+      "name": "claude-code"
+    },
+    {
+      "clientId": "copilot",
+      "name": "copilot-cli"
+    },
+    {
+      "clientId": "msty",
+      "name": "mstystudio"
+    },
+    {
+      "clientId": "ollama",
+      "name": "ollama"
+    },
+    {
+      "clientId": "ollama",
+      "name": "ollama-app"
+    },
+    {
+      "clientId": "warp",
+      "name": "warp"
+    },
+    {
+      "clientId": "zed",
+      "name": "zed"
+    }
+  ],
+  "brewFormula": [
+    {
+      "clientId": "aider",
+      "name": "aider"
+    },
+    {
+      "clientId": "goose",
+      "name": "block-goose-cli"
+    },
+    {
+      "clientId": "codex",
+      "name": "codex"
+    },
+    {
+      "clientId": "gemini-antigravity",
+      "name": "gemini-cli"
+    },
+    {
+      "clientId": "ollama",
+      "name": "ollama"
+    },
+    {
+      "clientId": "opencode",
+      "name": "opencode"
+    }
+  ],
+  "npm": [
+    {
+      "clientId": "claude-code",
+      "name": "@anthropic-ai/claude-code"
+    },
+    {
+      "clientId": "copilot",
+      "name": "@github/copilot"
+    },
+    {
+      "clientId": "gemini-antigravity",
+      "name": "@google/gemini-cli"
+    },
+    {
+      "clientId": "pi",
+      "name": "@mariozechner/pi-coding-agent"
+    },
+    {
+      "clientId": "codex",
+      "name": "@openai/codex"
+    },
+    {
+      "clientId": "qwen-code",
+      "name": "@qwen-code/qwen-code"
+    },
+    {
+      "clientId": "amp",
+      "name": "@sourcegraph/amp"
+    },
+    {
+      "clientId": "openclaw",
+      "name": "openclaw"
+    },
+    {
+      "clientId": "opencode",
+      "name": "opencode-ai"
+    }
+  ],
+  "pypi": [
+    {
+      "clientId": "aider",
+      "name": "aider-chat"
+    }
+  ],
+  "schemaVersion": 1
+}

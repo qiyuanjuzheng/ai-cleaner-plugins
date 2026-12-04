@@ -1,0 +1,735 @@
+#!/usr/bin/env python3
+"""AI Cleaner rules bot.
+
+Collects release / new-client signals from public registries, keeps a version
+baseline in ``_watch/baseline.json``, and asks an LLM to triage which changes
+need Client Pack rule updates.
+
+Subcommands
+    sources    Rebuild ``_watch/sources.json`` from the main repo's client manifests
+    collect    Query registries for latest versions + new-client candidates
+    analyze    Send collected signals to the LLM and write ``_watch/report.json``
+    report     Print a Markdown summary (Step Summary) from the signals + report
+
+Every network call is a read-only GET against public registry APIs. Nothing in
+this script can merge, publish, or delete: all changes land as draft PRs for
+human review.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from rules_bot_common import (  # noqa: E402
+    BREW_API_HOST,
+    HTTP_TIMEOUT,
+    md_cell,
+    md_code,
+    parse_version,
+    read_json,
+    summary_path,
+    utc_now,
+    warn,
+    write_json,
+    write_step_summary,
+)
+
+WATCH_DIR = REPO_ROOT / "_watch"
+BASELINE_FILE = WATCH_DIR / "baseline.json"
+SOURCES_FILE = WATCH_DIR / "sources.json"
+SIGNALS_FILE = WATCH_DIR / "signals.json"
+REPORT_FILE = WATCH_DIR / "report.json"
+PLUGINS_DIR = REPO_ROOT / "plugins"
+MAIN_REPO_RAW = "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner/main"
+GITHUB_API = "https://api.github.com"
+NPM_REGISTRY = "https://registry.npmjs.org"
+PYPI_API = "https://pypi.org/pypi"
+WATCH_SCHEMA_VERSION = 1
+
+DISCOVERY_WINDOW_DAYS = 14
+NPM_SEARCH_SIZE = 250
+NPM_DISCOVERY_QUERIES = ("keywords:coding-agent", "keywords:ai-agent")
+MIN_WEEKLY_DOWNLOADS = 1000
+MIN_GITHUB_STARS = 50
+MAX_CANDIDATES = 12
+
+
+# ---------------------------------------------------------------------------
+# HTTP
+# ---------------------------------------------------------------------------
+
+def _get(url: str, *, github_token: str | None = None, timeout: int = HTTP_TIMEOUT) -> bytes:
+    headers = {"User-Agent": "ai-cleaner-rules-bot", "Accept": "application/json"}
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def api_json(url: str, *, github_token: str | None = None, timeout: int = HTTP_TIMEOUT) -> Any:
+    return json.loads(_get(url, github_token=github_token, timeout=timeout).decode("utf-8"))
+
+
+def tolerate(label: str, fn, default=None):
+    """Run fn(); on network/API failure log a warning and return default."""
+    try:
+        return fn()
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", "replace")[:200]
+        warn(f"{label}: HTTP {error.code} {body}")
+        return default
+    except Exception as error:  # noqa: BLE001 - one failing source must not abort the run
+        warn(f"{label}: {error}")
+        return default
+
+
+# ---------------------------------------------------------------------------
+# Versions
+# ---------------------------------------------------------------------------
+
+def is_newer(candidate: str, baseline: str | None) -> bool:
+    """True when candidate is strictly newer than baseline (first sighting counts as new)."""
+    if not candidate:
+        return False
+    if not baseline:
+        return True
+    if candidate == baseline:
+        return False
+    try:
+        return parse_version(candidate) > parse_version(baseline)
+    except (TypeError, ValueError):  # non-numeric tags fall back to "changed"
+        return True
+
+def is_newer(candidate: str, baseline: str | None) -> bool:
+    if not candidate:
+        return False
+    if not baseline:
+        return True
+    if candidate == baseline:
+        return False
+    try:
+        return parse_version(candidate) > parse_version(baseline)
+    except (TypeError, ValueError):  # non-numeric tags fall back to "changed"
+        return True
+
+
+# ---------------------------------------------------------------------------
+# Sources
+# ---------------------------------------------------------------------------
+
+def fetch_main_client_manifests() -> list[dict[str, Any]]:
+    order = tolerate(
+        "clients/_order.json",
+        lambda: json.loads(_get(f"{MAIN_REPO_RAW}/clients/_order.json").decode("utf-8")),
+        {"clients": []},
+    )
+    manifests: list[dict[str, Any]] = []
+    for client_id in order.get("clients", []):
+        manifest = tolerate(
+            f"clients/{client_id}/manifest.json",
+            lambda c=client_id: json.loads(_get(f"{MAIN_REPO_RAW}/clients/{c}/manifest.json").decode("utf-8")),
+        )
+        if manifest:
+            manifests.append(manifest)
+    return manifests
+
+
+def build_sources(manifests: list[dict[str, Any]]) -> dict[str, Any]:
+    npm: dict[str, str] = {}
+    brew_formula: dict[str, str] = {}
+    brew_cask: dict[str, str] = {}
+    pypi: dict[str, str] = {}
+    for manifest in manifests:
+        client_id = manifest["id"]
+        for platform_entry in manifest.get("platforms", {}).values():
+            uninstall = platform_entry.get("uninstall") or {}
+            for package in uninstall.get("packages", []) or []:
+                manager = package["manager"]
+                name = package["name"]
+                if manager == "npm":
+                    npm.setdefault(name, client_id)
+                elif manager == "brew":
+                    (brew_cask if package.get("kind") == "cask" else brew_formula).setdefault(name, client_id)
+                elif manager in ("pipx", "uv"):
+                    pypi.setdefault(name, client_id)
+    return {
+        "schemaVersion": WATCH_SCHEMA_VERSION,
+        "npm": [{"name": n, "clientId": c} for n, c in sorted(npm.items())],
+        "brewFormula": [{"name": n, "clientId": c} for n, c in sorted(brew_formula.items())],
+        "brewCask": [{"name": n, "clientId": c} for n, c in sorted(brew_cask.items())],
+        "pypi": [{"name": n, "clientId": c} for n, c in sorted(pypi.items())],
+    }
+
+
+def cmd_sources(args: argparse.Namespace) -> int:
+    manifests = fetch_main_client_manifests()
+    if not manifests:
+        warn("could not fetch any built-in client manifests; leaving sources.json untouched")
+        return 1
+    sources = build_sources(manifests)
+    write_json(SOURCES_FILE, sources)
+    counts = {k: len(v) for k, v in sources.items() if isinstance(v, list)}
+    print(f"wrote {SOURCES_FILE.relative_to(REPO_ROOT)}: {counts}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Collect
+# ---------------------------------------------------------------------------
+
+def load_baseline() -> dict[str, Any]:
+    if BASELINE_FILE.is_file():
+        return read_json(BASELINE_FILE)
+    return {"schemaVersion": WATCH_SCHEMA_VERSION, "packages": {}, "discovered": {}}
+
+
+def npm_doc(name: str) -> dict[str, Any] | None:
+    """Full packument (needed for time + repository); large for popular packages, so cached per run."""
+    return tolerate(
+        f"npm {name}",
+        lambda: json.loads(_get(f"{NPM_REGISTRY}/{urllib.parse.quote(name, safe='@')}", timeout=90).decode("utf-8")),
+    )
+
+
+def collect_npm(sources: dict[str, Any], baseline: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for source in sources.get("npm", []):
+        name = source["name"]
+        doc = npm_doc(name)
+        if not doc:
+            rows.append({"manager": "npm", "name": name, "clientId": source["clientId"], "status": "unreachable"})
+            continue
+        version = (doc.get("dist-tags") or {}).get("latest", "")
+        repository = doc.get("repository") or {}
+        repo_url = repository.get("url", "") if isinstance(repository, dict) else str(repository)
+        deprecated = (doc.get("versions") or {}).get(version, {}).get("deprecated")
+        rows.append(
+            {
+                "manager": "npm",
+                "name": name,
+                "clientId": source["clientId"],
+                "status": "deprecated" if deprecated else "ok",
+                "version": version,
+                "previous": baseline["packages"].get(f"npm:{name}", {}).get("version"),
+                "publishedAt": (doc.get("time") or {}).get(version, ""),
+                "url": f"https://www.npmjs.com/package/{name}",
+                "repository": repo_url,
+                "repositorySlug": normalize_github_slug(repo_url),
+                "deprecatedNotice": deprecated or "",
+            }
+        )
+    return rows
+
+
+_BREW_INDEX: dict[str, dict[str, Any]] = {}
+
+
+def brew_index(kind: str) -> dict[str, Any]:
+    if kind not in _BREW_INDEX:
+        url = f"{BREW_API_HOST}/{'formula' if kind == 'formula' else 'cask'}.json"
+        entries = tolerate(f"brew {kind} index", lambda u=url: json.loads(_get(u, timeout=180).decode("utf-8")), [])
+        key = "name" if kind == "formula" else "token"
+        _BREW_INDEX[kind] = {entry.get(key): entry for entry in entries}
+    return _BREW_INDEX[kind]
+
+
+def collect_brew(kind: str, sources: dict[str, Any], baseline: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    index = brew_index(kind)
+    other_kind = "cask" if kind == "formula" else "formula"
+    other_index = brew_index(other_kind)
+    manager = f"brew-{kind}"
+    source_list = sources.get("brewFormula" if kind == "formula" else "brewCask", [])
+    for source in source_list:
+        name = source["name"]
+        entry = index.get(name)
+        if entry is None:
+            # Manifests sometimes mislabel formula vs cask. If the token exists under the
+            # other kind, report that as a "mislabelled" signal instead of a plain miss.
+            if name in other_index:
+                rows.append({"manager": manager, "name": name, "clientId": source["clientId"], "status": "mislabelled", "actualKind": other_kind})
+            else:
+                rows.append({"manager": manager, "name": name, "clientId": source["clientId"], "status": "missing"})
+            continue
+        version = entry.get("version", "") if kind == "cask" else (entry.get("versions") or {}).get("stable", "")
+        rows.append(
+            {
+                "manager": manager,
+                "name": name,
+                "clientId": source["clientId"],
+                "status": "ok",
+                "version": version,
+                "previous": baseline["packages"].get(f"{manager}:{name}", {}).get("version"),
+                "homepage": entry.get("homepage", ""),
+                "url": f"https://formulae.brew.sh/{'cask' if kind == 'cask' else 'formula'}/{name}",
+            }
+        )
+    return rows
+
+
+def collect_pypi(sources: dict[str, Any], baseline: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for source in sources.get("pypi", []):
+        name = source["name"]
+        doc = tolerate(f"pypi {name}", lambda: api_json(f"{PYPI_API}/{urllib.parse.quote(name, safe='-')}/json"))
+        if not doc:
+            rows.append({"manager": "pypi", "name": name, "clientId": source["clientId"], "status": "unreachable"})
+            continue
+        info = doc["info"]
+        urls = info.get("project_urls") or {}
+        repo_url = urls.get("Repository") or urls.get("Source") or urls.get("Homepage") or ""
+        rows.append(
+            {
+                "manager": "pypi",
+                "name": name,
+                "clientId": source["clientId"],
+                "status": "ok",
+                "version": info["version"],
+                "previous": baseline["packages"].get(f"pypi:{name}", {}).get("version"),
+                "url": f"https://pypi.org/project/{name}/",
+                "repository": repo_url,
+                "repositorySlug": normalize_github_slug(repo_url),
+            }
+        )
+    return rows
+
+
+def collect_github_releases(rows: list[dict[str, Any]], baseline: dict[str, Any], token: str) -> list[dict[str, Any]]:
+    """Latest GitHub release for each distinct upstream repo behind watched packages."""
+    results: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for row in rows:
+        slug = row.get("repositorySlug")
+        if not slug or slug in seen:
+            continue
+        seen.add(slug)
+        release = tolerate(f"github release {slug}", lambda s=slug: api_json(f"{GITHUB_API}/repos/{s}/releases/latest", github_token=token))
+        if not release or "tag_name" not in release:
+            continue
+        results.append(
+            {
+                "manager": "github-release",
+                "name": slug,
+                "clientId": row["clientId"],
+                "status": "ok",
+                # Tag-style versions (rust-v0.173.0) are not comparable with package versions
+                # and monorepos (pi-mono) version independently. Releases are context for
+                # the LLM, never an independent "update" trigger, so previous stays unset.
+                "version": release.get("tag_name", ""),
+                "previous": baseline["packages"].get(f"github:{slug}", {}).get("version"),
+                "publishedAt": release.get("published_at", ""),
+                "url": release.get("html_url", f"https://github.com/{slug}/releases"),
+                "notes": (release.get("body") or "")[:4000],
+            }
+        )
+    return results
+
+
+def normalize_github_slug(value: str) -> str:
+    text = (value or "").strip()
+    text = re.sub(r"^git\+", "", text)
+    text = re.sub(r"^ssh://git@", "https://", text)
+    text = text.replace("git@github.com:", "https://github.com/")
+    text = re.sub(r"\.git$", "", text)
+    text = re.sub(r"^(?:https?://)?(?:www\.)?github\.com/", "", text, flags=re.IGNORECASE)
+    text = text.split("#")[0].split("?")[0].strip("/")
+    match = re.fullmatch(r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", text)
+    return f"{match[1]}/{match[2]}" if match else ""
+
+
+# --- discovery -------------------------------------------------------------
+
+def discover_npm(baseline: dict[str, Any], known_names: set[str], known_repos: set[str]) -> list[dict[str, Any]]:
+    candidates: dict[str, dict[str, Any]] = {}
+    for query in NPM_DISCOVERY_QUERIES:
+        url = f"{NPM_REGISTRY}/-/v1/search?text={urllib.parse.quote(query)}&size={NPM_SEARCH_SIZE}&from=0"
+        doc = tolerate(f"npm search {query}", lambda u=url: api_json(url))
+        if not doc:
+            continue
+        for obj in doc.get("objects", []):
+            package = obj["package"]
+            name = package["name"]
+            downloads = (obj.get("downloads") or {}).get("weekly", 0)
+            if name in known_names or downloads < MIN_WEEKLY_DOWNLOADS:
+                continue
+            links = package.get("links") or {}
+            if normalize_github_slug(links.get("repository", "")).lower() in known_repos:
+                continue  # same upstream project as a watched package, just a different npm name/scope
+            if name in candidates:
+                candidates[name]["queries"].append(query)
+                continue
+            key = f"npm:{name}"
+            candidates[name] = {
+                "manager": "npm",
+                "name": name,
+                "version": package.get("version", ""),
+                "weeklyDownloads": downloads,
+                "description": package.get("description", "") or "",
+                "repositorySlug": normalize_github_slug(links.get("repository", "")),
+                "url": links.get("npm", f"https://www.npmjs.com/package/{name}"),
+                "keywords": (package.get("keywords") or [])[:12],
+                "lastPublish": package.get("date", ""),
+                "firstSeen": baseline["discovered"].get(key, utc_now()),
+                "queries": [query],
+            }
+    results = sorted(candidates.values(), key=lambda c: -c["weeklyDownloads"])
+    for item in results:
+        item["queries"] = sorted(set(item["queries"]))
+    return results
+
+
+def discover_github(baseline: dict[str, Any], known_repos: set[str], token: str) -> list[dict[str, Any]]:
+    since = (datetime.now(timezone.utc) - timedelta(days=DISCOVERY_WINDOW_DAYS)).strftime("%Y-%m-%d")
+    queries = [
+        "coding agent cli in:name,description,topics",
+        "ai coding assistant in:name,description,topics",
+        "ai agent desktop app in:name,description,topics",
+    ]
+    candidates: dict[str, dict[str, Any]] = {}
+    for query in queries:
+        url = (
+            f"{GITHUB_API}/search/repositories?q={urllib.parse.quote(query)}"
+            f"+created:>{since}+stars:>={MIN_GITHUB_STARS}&sort=stars&order=desc&per_page=50"
+        )
+        doc = tolerate(f"github search {query}", lambda u=url: api_json(u, github_token=token))
+        for item in (doc or {}).get("items", []):
+            full_name = item["full_name"]
+            if full_name.lower() in known_repos:
+                continue
+            if full_name in candidates:
+                candidates[full_name]["queries"].append(query)
+                continue
+            key = f"github:{full_name}"
+            candidates[full_name] = {
+                "manager": "github",
+                "name": full_name,
+                "stars": item.get("stargazers_count", 0),
+                "description": item.get("description") or "",
+                "language": item.get("language") or "",
+                "createdAt": item.get("created_at", ""),
+                "url": item.get("html_url", f"https://github.com/{full_name}"),
+                "firstSeen": baseline["discovered"].get(key, utc_now()),
+                "queries": [query],
+            }
+    results = sorted(candidates.values(), key=lambda c: -c["stars"])
+    for item in results:
+        item["queries"] = sorted(set(item["queries"]))
+    return results
+
+
+def known_sets(rows: list[dict[str, Any]]) -> tuple[set[str], set[str]]:
+    """Package names and GitHub repos that already belong to a built-in client or published plugin."""
+    manifests = fetch_main_client_manifests()
+    known_names = {s["name"] for s in build_sources(manifests).get("npm", [])}
+    known_repos: set[str] = set()
+    for manifest in manifests + local_plugin_manifests():
+        slug = normalize_github_slug(manifest.get("homepage", ""))
+        if slug:
+            known_repos.add(slug.lower())
+    # Repos behind already-watched packages: catches renamed/moved npm scopes that
+    # point at the same upstream project (e.g. @mariozechner/pi-coding-agent -> @earendil-works/...).
+    for row in rows:
+        slug = row.get("repositorySlug")
+        if slug:
+            known_repos.add(slug.lower())
+    return known_names, known_repos
+
+
+def local_plugin_manifests() -> list[dict[str, Any]]:
+    manifests = []
+    for path in PLUGINS_DIR.glob("*/manifest.json"):
+        try:
+            manifests.append(read_json(path))
+        except Exception as error:  # noqa: BLE001
+            warn(f"{path}: {error}")
+    return manifests
+
+
+def cmd_collect(args: argparse.Namespace) -> int:
+    token = args.github_token
+    if not SOURCES_FILE.is_file():
+        cmd_sources(args)
+    sources = read_json(SOURCES_FILE)
+    baseline = load_baseline()
+    rows = (
+        collect_npm(sources, baseline)
+        + collect_brew("formula", sources, baseline)
+        + collect_brew("cask", sources, baseline)
+        + collect_pypi(sources, baseline)
+    )
+    rows += collect_github_releases(rows, baseline, token)
+
+    updates = [r for r in rows if r["status"] == "ok" and r["manager"] != "github-release" and is_newer(r["version"], r["previous"])]
+    if not baseline.get("packages"):
+        # First run: every package is "new". Record the baseline silently instead of
+        # producing 24 bogus updates for the LLM to triage.
+        updates = []
+        print("first run: recorded baseline without reporting updates")
+    # Registry lookup problems are always worth surfacing: they mean a built-in uninstall
+    # rule points at a package that no longer exists, is deprecated, or has the wrong kind.
+    problems = [r for r in rows if r["status"] in ("missing", "mislabelled", "unreachable", "deprecated")]
+
+    known_names, known_repos = known_sets(rows)
+    merged = discover_npm(baseline, known_names, known_repos) + discover_github(baseline, known_repos, token)
+    # Candidates stay "new" for DISCOVERY_WINDOW_DAYS after first sighting so the LLM
+    # sees them across runs until a decision is recorded, then drop out of the report.
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=DISCOVERY_WINDOW_DAYS)).strftime("%Y-%m-%d")
+    fresh = [c for c in merged if c["firstSeen"][:10] >= cutoff][:MAX_CANDIDATES]
+
+    next_baseline = {
+        "schemaVersion": WATCH_SCHEMA_VERSION,
+        "updatedAt": utc_now(),
+        "packages": {
+            f"{r['manager']}:{r['name']}": {"version": r["version"], "clientId": r["clientId"]}
+            for r in rows
+            if r.get("version")
+        },
+        "discovered": {
+            **baseline.get("discovered", {}),
+            **{f"{c['manager']}:{c['name']}": c["firstSeen"] for c in merged},
+        },
+    }
+    write_json(BASELINE_FILE, next_baseline)
+    write_json(
+        SIGNALS_FILE,
+        {
+            "schemaVersion": WATCH_SCHEMA_VERSION,
+            "generatedAt": utc_now(),
+            "sources": {k: len(v) for k, v in sources.items() if isinstance(v, list)},
+            "rows": rows,
+            "updates": updates,
+            "problems": problems,
+            "newCandidates": fresh,
+        },
+    )
+    print(f"collected {len(rows)} rows, {len(updates)} updates, {len(problems)} registry problems, {len(fresh)} new candidates")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Analyze (LLM triage)
+# ---------------------------------------------------------------------------
+
+def call_llm(system_prompt: str, user_prompt: str, args: argparse.Namespace) -> str:
+    base_url = (args.llm_base_url or "https://open.bigmodel.cn/api/paas/v4").rstrip("/")
+    payload = {
+        "model": args.llm_model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": 0.1,
+        "max_tokens": 4096,
+    }
+    body = json.dumps(payload).encode("utf-8")
+    last_error = ""
+    for _attempt in range(3):
+        request = urllib.request.Request(
+            f"{base_url}/chat/completions",
+            data=body,
+            headers={"Authorization": f"Bearer {args.llm_api_key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                doc = json.loads(response.read().decode("utf-8"))
+            return doc["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as error:
+            last_error = f"HTTP {error.code}: {error.read().decode('utf-8', 'replace')[:300]}"
+            if error.code in (400, 401, 403, 404):
+                break
+        except Exception as error:  # noqa: BLE001
+            last_error = str(error)
+    raise RuntimeError(f"LLM request failed: {last_error}")
+
+
+def extract_json(text: str) -> dict[str, Any]:
+    """Parse the JSON object in an LLM reply, tolerating ```json fences and stray prose."""
+    stripped = text.strip()
+    fenced = re.search(r"```(?:json)?\s*(\{.*\})\s*```", stripped, flags=re.DOTALL)
+    if fenced:
+        stripped = fenced.group(1)
+    start, end = stripped.find("{"), stripped.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError("LLM reply contains no JSON object")
+    return json.loads(stripped[start : end + 1])
+
+
+def enrich_updates_with_release_notes(signals: dict[str, Any]) -> None:
+    """Attach GitHub release notes to package updates that share the same client id."""
+    notes_by_client: dict[str, dict[str, str]] = {}
+    for row in signals.get("rows", []):
+        if row.get("manager") == "github-release" and row.get("notes"):
+            notes_by_client.setdefault(row["clientId"], {"url": row["url"], "tag": row["version"], "notes": row["notes"]})
+    for update in signals.get("updates", []):
+        release = notes_by_client.get(update["clientId"])
+        if release:
+            update["releaseNotes"] = release
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    signals = read_json(SIGNALS_FILE)
+    enrich_updates_with_release_notes(signals)
+    has_signals = bool(signals.get("updates") or signals.get("newCandidates") or signals.get("problems"))
+    if not has_signals and not args.force:
+        write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "nothing changed since last run"})
+        print("no updates, problems, or new candidates; skipped LLM call")
+        return 0
+    if not args.llm_api_key:
+        print("::warning::LLM_API_KEY is not configured; skipping LLM triage. Set it in Settings > Secrets and variables > Actions.")
+        write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "LLM_API_KEY not configured; triage skipped"})
+        return 0
+    prompts_dir = WATCH_DIR / "prompts"
+    system_prompt = (prompts_dir / "triage-system.md").read_text(encoding="utf-8")
+    user_template = (prompts_dir / "triage-user.md").read_text(encoding="utf-8")
+    user_prompt = user_template.replace(
+        "{{SIGNALS}}",
+        json.dumps(
+            {
+                "updates": signals.get("updates", []),
+                "problems": signals.get("problems", []),
+                "newCandidates": [
+                    {k: v for k, v in c.items() if k != "firstSeen"} for c in signals.get("newCandidates", [])
+                ],
+            },
+            ensure_ascii=False,
+            indent=1,
+        ),
+    )
+    reply = extract_json(call_llm(system_prompt, user_prompt, args))
+    decisions = reply.get("decisions")
+    if not isinstance(decisions, list):
+        raise ValueError("LLM reply field 'decisions' must be a list")
+    write_json(
+        REPORT_FILE,
+        {
+            "schemaVersion": WATCH_SCHEMA_VERSION,
+            "generatedAt": utc_now(),
+            "model": args.llm_model,
+            "decisions": decisions,
+            "updatesCount": len(signals.get("updates", [])),
+            "problemsCount": len(signals.get("problems", [])),
+            "newCandidatesCount": len(signals.get("newCandidates", [])),
+        },
+    )
+    print(f"wrote {REPORT_FILE.relative_to(REPO_ROOT)} with {len(decisions)} decisions")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Report
+# ---------------------------------------------------------------------------
+
+def cmd_report(args: argparse.Namespace) -> int:
+    signals = read_json(SIGNALS_FILE)
+    report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
+    decisions = report.get("decisions", [])
+
+    lines = ["## 🔎 AI Cleaner rules bot", ""]
+    lines += ["| 检查项 | 结果 |", "| --- | --- |"]
+    lines.append(f"| 监视的包 | {sum(signals.get('sources', {}).values(), 0)} |")
+    lines.append(f"| 版本更新 | {len(signals.get('updates', []))} |")
+    lines.append(f"| ⚠️ 注册表查找异常 | {len(signals.get('problems', []))} |")
+    lines.append(f"| 新客户端候选 | {len(signals.get('newCandidates', []))} |")
+    lines.append(f"| 建议追加规则 (extension) | {sum(1 for d in decisions if d.get('action') == 'extension')} |")
+    lines.append(f"| 建议修改内置规则 (core) | {sum(1 for d in decisions if d.get('action') == 'core-change')} |")
+    lines.append(f"| 建议新插件 | {sum(1 for d in decisions if d.get('action') == 'new-plugin')} |")
+    lines.append(f"| 判定无需处理 | {sum(1 for d in decisions if d.get('action') == 'none')} |")
+    lines.append("")
+
+    if signals.get("problems"):
+        lines += ["### ⚠️ 注册表查找异常", "", "内置卸载规则声明的包在注册表里找不到，说明规则本身可能过期：", ""]
+        lines += ["| 包 | 声明的类型 | 状态 | 实际 |", "| --- | --- | --- | --- |"]
+        for row in signals["problems"]:
+            kind = "formula" if row["manager"] == "brew-formula" else ("cask" if row["manager"] == "brew-cask" else row["manager"])
+            actual = row.get("actualKind", "—")
+            state = {"missing": "不存在", "mislabelled": "类型标错", "unreachable": "查询失败", "deprecated": "已弃用"}.get(row["status"], row["status"])
+            if row["status"] == "deprecated":
+                actual = row.get("deprecatedNotice") or actual
+            lines.append(f"| {md_code(row['name'])} | {md_cell(row.get('clientId'))} | {state} | {md_cell(actual, 160)} |")
+        lines.append("")
+
+    if signals.get("updates"):
+        lines += ["<details><summary>版本更新明细</summary>", "", "| 包 | 客户端 | 上一版 → 最新版 | 发布时间 |", "| --- | --- | --- | --- |"]
+        for row in signals["updates"]:
+            previous = md_code(row.get("previous") or "—")
+            published = (row.get("publishedAt") or "")[:10]
+            lines.append(f"| {md_code(row['name'])} | {md_cell(row.get('clientId'))} | {previous} → {md_code(row['version'])} | {published} |")
+        lines += ["", "</details>", ""]
+
+    actionable = [d for d in decisions if d.get("action") in ("extension", "core-change", "new-plugin")]
+    if actionable:
+        lines += ["### 建议的规则变更", ""]
+        labels = {"extension": "追加规则 (extension)", "core-change": "内置规则需修改 (core)", "new-plugin": "新插件"}
+        for decision in actionable:
+            lines.append(f"- **{md_cell(decision.get('subject'))}** · {labels.get(decision.get('action'), md_cell(decision.get('action')))}")
+            if decision.get("reason"):
+                lines.append(f"  - {md_cell(decision.get('reason'), 400)}")
+            evidence = md_cell(decision.get("evidence"), 300)
+            lines.append(f"  - 置信度 {md_cell(decision.get('confidence'))} · 证据：{evidence}")
+        lines.append("")
+
+    if signals.get("newCandidates"):
+        lines += ["<details><summary>新客户端候选（待判定）</summary>", "", "| 名称 | 来源 | 热度 | 描述 |", "| --- | --- | --- | --- |"]
+        for item in signals["newCandidates"][:20]:
+            heat = f"★{item['stars']}" if item["manager"] == "github" else f"{item['weeklyDownloads']:,}/周"
+            lines.append(f"| {md_cell(item['name'])} | {md_cell(item['manager'])} | {heat} | {md_cell(item.get('description'), 120)} |")
+        lines += ["", "</details>", ""]
+
+    body = "\n".join(lines)
+    if report.get("note"):
+        lines.append(f"\n> {md_cell(report['note'], 200)}")
+        body = "\n".join(lines)
+    print(body)
+    write_step_summary(summary_path(), body)
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--github-token", default=os.environ.get("GITHUB_TOKEN", ""))
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sources = sub.add_parser("sources", help="rebuild _watch/sources.json from built-in client manifests")
+    sources.set_defaults(func=cmd_sources)
+
+    collect = sub.add_parser("collect", help="query registries and refresh baseline + signals")
+    collect.set_defaults(func=cmd_collect)
+
+    analyze = sub.add_parser("analyze", help="LLM triage of collected signals")
+    analyze.add_argument("--llm-api-key", default=os.environ.get("LLM_API_KEY", ""))
+    analyze.add_argument("--llm-base-url", default=os.environ.get("LLM_BASE_URL", ""))
+    analyze.add_argument("--llm-model", default=os.environ.get("LLM_MODEL", "glm-4.5"))
+    analyze.add_argument("--force", action="store_true", help="call the LLM even when nothing changed")
+    analyze.set_defaults(func=cmd_analyze)
+
+    report = sub.add_parser("report", help="print Markdown summary")
+    report.set_defaults(func=cmd_report)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

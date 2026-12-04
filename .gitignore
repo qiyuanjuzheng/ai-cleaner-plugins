@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+# Signals / report are regenerated every run; only the baseline is tracked as history.
+_watch/signals.json
+_watch/report.json

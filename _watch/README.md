@@ -1,0 +1,66 @@
+# Rules Bot / 规则巡检机器人
+
+定时巡检各 AI 客户端的发版情况与新出现的客户端，把需要更新规则的地方汇总成报告。**只读、只出报告，不会自动改规则、不会自动开 PR。**
+
+- 运行时间：每天北京时间凌晨 01:17（UTC 17:17），见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
+- 结果查看：Actions → Rules bot → 最新一次运行 → 页面底部的 **Summary**
+- 巡检数据：[`_watch/`](../_watch) 目录（基线、信号、报告，由机器人自动提交）
+
+## 巡检什么
+
+| 信号来源 | 监视对象 | 判断依据 |
+| --- | --- | --- |
+| npm registry | 内置客户端声明的 npm 包 | 版本号变化；包被弃用（`deprecated`） |
+| Homebrew API | 内置客户端声明的 formula / cask | 版本号变化；包不存在或 formula/cask 类型标错 |
+| PyPI | pipx / uv 安装的包 | 版本号变化 |
+| GitHub Releases | 上述包对应的上游仓库 | 最新 release notes（作为版本更新的上下文，不单独触发） |
+| npm 搜索 + GitHub 搜索 | 近 14 天新建、有一定热度的仓库 / 高下载量包 | 是否是未被支持的 AI 客户端 |
+
+监视源列表由 [`_watch/sources.json`](../_watch/sources.json) 定义，从主仓库 `clients/*/manifest.json` 的 `uninstall.packages` 自动派生，不用手写：
+
+```bash
+python3 scripts/rules_bot.py sources   # 重新生成 sources.json
+```
+
+## 判断规则
+
+采集到的信号交给 LLM 做初步分类（prompt 见 [`_watch/prompts/`](../_watch/prompts)）：
+
+| 判定 | 含义 | 落地方式 |
+| --- | --- | --- |
+| `none` | 版本号变了但路径没变，或候选不是终端用户客户端 | 不处理 |
+| `extension` | 只需为已有客户端**追加**扫描路径 | 在本仓库提 `kind: "extension"` 插件 |
+| `core-change` | 需要**修改/删除**内置规则（路径改名、卸载残留、受保护路径、卸载声明的包名有误） | 去主仓库改 `clients/`，发版 |
+| `new-plugin` | 候选是新 AI 客户端 | 在本仓库提 `kind: "client"` 插件 |
+
+> **为什么 `core-change` 不能在本仓库解决**：extension pack 只能追加规则，不能改/删已有规则、不能带 `uninstall`、不能新增受保护路径。详见主仓库设计文档第 4.3 节。
+
+## 首次运行
+
+第一次运行只建立基线，不会把 24 个包全部报成「更新」。之后每天只有真正的版本变化才会触发 LLM 判定。新候选在首次发现后 14 天内持续出现在报告里，超过 14 天后不再打扰。
+
+## 配置
+
+在仓库 Settings → Secrets and variables → Actions 里设置：
+
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| `LLM_API_KEY` | Secret | LLM 服务的 API key |
+| `LLM_BASE_URL` | Variable | OpenAI 兼容接口的 base URL，默认 `https://open.bigmodel.cn/api/paas/v4` |
+| `LLM_MODEL` | Variable | 模型名，默认 `glm-4.5` |
+
+接口协议是 OpenAI 兼容的 `/chat/completions`，所以几个月后换供应商只需要改 `LLM_BASE_URL` 和 `LLM_MODEL`，不用改代码。
+
+## 手动触发
+
+Actions → Rules bot → Run workflow。勾选 `force_llm` 可以在没有更新的时候也调一次 LLM，用来验证 key 和模型名是否正确。
+
+## 本地调试
+
+```bash
+python3 scripts/test_rules_bot.py          # 单元测试，不需要网络
+GITHUB_TOKEN=$(gh auth token) \
+  python3 scripts/rules_bot.py collect     # 真实采集，写 _watch/*.json
+LLM_API_KEY=xxx python3 scripts/rules_bot.py analyze
+python3 scripts/rules_bot.py report        # 打印 Markdown 报告
+```
