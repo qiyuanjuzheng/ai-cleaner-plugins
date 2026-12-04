@@ -1,8 +1,128 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-02T06:12:50Z",
+  "generatedAt": "2026-12-04T08:05:56Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
+    {
+      "id": "5ire",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "5ire",
+      "description": "5ire 桌面助手的诊断日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "fd5c361287764835d6321dce8c2300c8d865ceca6e35328f07e0a21f75e0a2c2",
+          "bytes": 520
+        },
+        "manifest.json": {
+          "sha256": "af738da11453b49cf015779b1bceb592ddd985c3bb2766e1408f51dc314f816b",
+          "bytes": 1513
+        }
+      },
+      "homepage": "https://5ire.app/",
+      "descriptionEn": "Diagnostic logs for the 5ire desktop assistant"
+    },
+    {
+      "id": "atomcode",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "AtomCode",
+      "description": "AtomCode 终端编程助手的诊断日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "f5a56dc393a6d036221bbb4a438e31887b5a0ef209b93e0c3d2632c25349cd1e",
+          "bytes": 900
+        },
+        "manifest.json": {
+          "sha256": "c3b8aeea177f17c84e42f371d7dffc418aa9d8de7ae1a3e91e4b89b9eefe80fa",
+          "bytes": 2396
+        }
+      },
+      "homepage": "https://atomcode.atomgit.com/",
+      "descriptionEn": "Diagnostic logs for the AtomCode terminal coding assistant"
+    },
+    {
+      "id": "boltai",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "BoltAI",
+      "description": "BoltAI 的 macOS 窗口恢复状态",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "5a08c423f044742e4aaa9b8b25569ef7af2152d033ea27566874fa9b0351d99e",
+          "bytes": 924
+        },
+        "manifest.json": {
+          "sha256": "d6e509f02f87a04ad778224b0da617a793f70dd1a23bf354972153c59bf18e8d",
+          "bytes": 2743
+        }
+      },
+      "homepage": "https://boltai.com/",
+      "descriptionEn": "macOS window restoration state for BoltAI"
+    },
+    {
+      "id": "chatglm",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "智谱清言",
+      "description": "智谱清言桌面客户端的诊断日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "9e7c1e3745876009af2b2e32eaeb62c277308761513a6212063f3bf74d6bac7a",
+          "bytes": 547
+        },
+        "manifest.json": {
+          "sha256": "936b831520aee47a4fce279360971b220141a2366415a5407af9e4f9af3e505b",
+          "bytes": 1663
+        }
+      },
+      "homepage": "https://chatglm.cn/",
+      "descriptionEn": "Diagnostic logs for the ChatGLM desktop client"
+    },
+    {
+      "id": "chatwise",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "ChatWise",
+      "description": "ChatWise 官方文档列出的 macOS 缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "f77f61cdd11f7ed1f9fb79b3cfa6f7814c3e39d2458786c6f87a5aac4b3dce09",
+          "bytes": 583
+        },
+        "manifest.json": {
+          "sha256": "145ae2700e12971ea22a716aaeee61610ad93bdca36841310da811bfae74b643",
+          "bytes": 1533
+        }
+      },
+      "homepage": "https://chatwise.app/",
+      "descriptionEn": "Documented macOS app cache for ChatWise"
+    },
     {
       "id": "cline",
       "kind": "client",
