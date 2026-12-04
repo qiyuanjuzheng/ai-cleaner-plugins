@@ -160,26 +160,74 @@
     },
     "brew-cask:hermes-desktop": "2026-12-04T03:49:04Z",
     "brew-cask:highlight-ai": "2026-12-04T03:49:04Z",
-    "brew-cask:hive-app": "2026-12-04T03:49:04Z",
+    "brew-cask:hive-app": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "885ddbe4bb9c",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "属于多 agent 并行编排面板类周边工具，本身不是直接与模型交互的 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:junie": "2026-12-04T03:49:04Z",
-    "brew-cask:kaku": "2026-12-04T03:49:04Z",
+    "brew-cask:kaku": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "690cdaba96d7",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "面向 AI 编程优化的终端模拟器，属于周边终端工具而非 AI 客户端本身",
+      "verdict": "none"
+    },
     "brew-cask:llamachat": "2026-12-04T03:49:04Z",
-    "brew-cask:lody": "2026-12-04T03:49:04Z",
+    "brew-cask:lody": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "db664549bbdf",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "用于跨端分享编程代理会话的配套工具，属于会话辅助周边工具而非 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:lumo": "2026-12-04T03:49:04Z",
     "brew-cask:macai": "2026-12-04T03:49:04Z",
-    "brew-cask:maestro": "2026-12-04T03:49:04Z",
+    "brew-cask:maestro": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "7a6ab822a7d3",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "属于管理多个 AI agent 的编排指挥中心周边工具，本身不是直接对话或编码的 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:manus": "2026-12-04T03:49:04Z",
     "brew-cask:manus-cue": "2026-12-04T03:49:04Z",
     "brew-cask:microsoft-copilot": "2026-12-04T03:49:04Z",
     "brew-cask:mistral-vibe-app": "2026-12-04T03:49:04Z",
-    "brew-cask:monet": "2026-12-04T03:49:04Z",
+    "brew-cask:monet": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "3e70ab5c44ac",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "属于多 coding agent 的任务控制/编排面板周边工具，本身并非直接对话或写代码的 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:muse-code": "2026-12-04T03:49:04Z",
     "brew-cask:nativ": "2026-12-04T03:49:04Z",
-    "brew-cask:nessie-app": "2026-12-04T03:49:04Z",
+    "brew-cask:nessie-app": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "510a49f60b46",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "用于整理 AI 对话记录的知识库周边工具，而非直接与模型对话或编程的 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:nod": "2026-12-04T03:49:04Z",
-    "brew-cask:nodeterm": "2026-12-04T03:49:04Z",
+    "brew-cask:nodeterm": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "e522123e35f9",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "属于终端复用器与多 coding agent 画布编排工具，是周边辅助工具而非 AI 客户端本体",
+      "verdict": "none"
+    },
     "brew-cask:onit-sidekick": "2026-12-04T03:49:04Z",
-    "brew-cask:open-island": "2026-12-04T03:49:04Z",
+    "brew-cask:open-island": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "cd413ef2a632",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "AI 编程助手的状态伴侣/灵动岛周边工具，本身不是 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:opencat": "2026-12-04T03:49:04Z",
     "brew-cask:openchamber": "2026-12-04T03:49:04Z",
     "brew-cask:opencode-desktop": "2026-12-04T03:49:04Z",
@@ -313,11 +361,29 @@
     "npm:@augmentcode/onison": "2026-12-04T00:50:55Z",
     "npm:@bastani/atomic": "2026-12-04T00:50:55Z",
     "npm:@beads/bd": "2026-12-04T00:50:55Z",
-    "npm:@betteroffice/docx": "2026-12-04T00:50:55Z",
+    "npm:@betteroffice/docx": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "e16579b07d77",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "DOCX 文档编辑器/解析器核心库，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@betteroffice/docx-react": "2026-12-04T00:50:55Z",
-    "npm:@betteroffice/pptx": "2026-12-04T00:50:55Z",
+    "npm:@betteroffice/pptx": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2bb7babe5cd5",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "PPTX 编辑器/解析器核心库，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@betteroffice/pptx-react": "2026-12-04T00:50:55Z",
-    "npm:@betteroffice/xlsx": "2026-12-04T00:50:55Z",
+    "npm:@betteroffice/xlsx": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "778a73d49933",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "XLSX 表格编辑器/解析器核心库，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@betteroffice/xlsx-react": "2026-12-04T00:50:55Z",
     "npm:@blade-ai/orca": "2026-12-04T00:50:55Z",
     "npm:@bpinternal/overwatch": "2026-12-04T00:50:55Z",
@@ -329,7 +395,13 @@
       "verdict": "none"
     },
     "npm:@burtson-labs/bandit-stealth-cli": "2026-12-04T00:50:55Z",
-    "npm:@bytebase/dbhub": "2026-12-04T00:50:55Z",
+    "npm:@bytebase/dbhub": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "b63cadc541de",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "数据库 MCP server，非终端用户直接使用的 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@cachly-dev/mcp-server": "2026-12-04T00:50:55Z",
     "npm:@capdiem/pi-todo": "2026-12-04T00:50:55Z",
     "npm:@ccpocket/bridge": "2026-12-04T00:50:55Z",
@@ -342,9 +414,21 @@
       "verdict": "none"
     },
     "npm:@chat-adapter/gchat": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/github": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/github": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "08987463bd39",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "Chat SDK 的 GitHub 平台适配器，非终端用户 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/instagram": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/linear": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/linear": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "480b3ebf2ff2",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "Chat SDK 的 Linear 平台适配器，非终端用户 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/messenger": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/notion": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/slack": {
@@ -378,7 +462,13 @@
       "verdict": "none"
     },
     "npm:@chat-adapter/x": "2026-12-04T00:50:55Z",
-    "npm:@clawdbot/lobster": "2026-12-04T00:50:55Z",
+    "npm:@clawdbot/lobster": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "b2c1971faace",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "AI agent 工作流运行时与编排库，非终端用户 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@clipboard-health/playwright-reporter-llm": "2026-12-04T00:50:55Z",
     "npm:@cloudcli-ai/cloudcli": "2026-12-04T00:50:55Z",
     "npm:@code-yeongyu/senpi": "2026-12-04T00:50:55Z",
@@ -486,7 +576,13 @@
     "npm:@michengai/dsh-im-connect": "2026-12-04T00:50:55Z",
     "npm:@michengai/dsh-skills-manager": "2026-12-04T00:50:55Z",
     "npm:@miller-tech/uap": "2026-12-04T00:50:55Z",
-    "npm:@moonshot-ai/kimi-code": "2026-12-04T00:50:55Z",
+    "npm:@moonshot-ai/kimi-code": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "3a95aa786dad",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "疑似已有客户端 Kimi 的新包名（MoonshotAI/kimi-code）",
+      "verdict": "none"
+    },
     "npm:@mozilla/firefox-devtools-mcp": "2026-12-04T00:50:55Z",
     "npm:@muggleai/works": "2026-12-04T00:50:55Z",
     "npm:@mulmoclaude/core": "2026-12-04T00:50:55Z",
@@ -498,7 +594,13 @@
     "npm:@node9/proxy": "2026-12-04T00:50:55Z",
     "npm:@oatnil/ud": "2026-12-04T00:50:55Z",
     "npm:@office-open/docx": "2026-12-04T00:50:55Z",
-    "npm:@oh-my-pi/pi-coding-agent": "2026-12-04T00:50:55Z",
+    "npm:@oh-my-pi/pi-coding-agent": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "341859f42910",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "疑似已有客户端 Pi 的新包名或衍生包（can1357/oh-my-pi）",
+      "verdict": "none"
+    },
     "npm:@onepointfour-packs/flaredeck-agent": "2026-12-04T00:50:55Z",
     "npm:@opencode/console": "2026-12-04T00:50:55Z",
     "npm:@ornexus/neocortex": "2026-12-04T00:50:55Z",
@@ -592,7 +694,13 @@
     "npm:agentcat": "2026-12-04T00:50:55Z",
     "npm:agentfootprint": "2026-12-04T00:50:55Z",
     "npm:agentic-flow": "2026-12-04T00:50:55Z",
-    "npm:agentmail": "2026-12-04T00:50:55Z",
+    "npm:agentmail": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "b06bf1cf6c72",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "面向 AI agent 的邮件收发 API/SDK 库，非终端用户 AI 客户端",
+      "verdict": "none"
+    },
     "npm:ai-hist": "2026-12-04T00:50:55Z",
     "npm:aiplug": "2026-12-04T00:50:55Z",
     "npm:aiterm-mcp": "2026-12-04T00:50:55Z",
@@ -657,7 +765,13 @@
     "npm:elite-longterm-memory": "2026-12-04T00:50:55Z",
     "npm:emdash-emit": "2026-12-04T00:50:55Z",
     "npm:eve-channel-blooio": "2026-12-04T00:50:55Z",
-    "npm:evmole": "2026-12-04T00:50:55Z",
+    "npm:evmole": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "208657f4418c",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "EVM 字节码静态分析工具，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:execbro": "2026-12-04T00:50:55Z",
     "npm:expo-thinking-orbs": "2026-12-04T00:50:55Z",
     "npm:filecat": "2026-12-04T00:50:55Z",
@@ -717,7 +831,13 @@
     "npm:pi-code": "2026-12-04T00:50:55Z",
     "npm:pi-context-view": "2026-12-04T00:50:55Z",
     "npm:pi-dent-agent": "2026-12-04T00:50:55Z",
-    "npm:pi-mcp-adapter": "2026-12-04T00:50:55Z",
+    "npm:pi-mcp-adapter": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "a2e9fdc494ec",
+      "judgedAt": "2026-12-04T06:51:51Z",
+      "reason": "Pi 编程助手的 MCP 适配器扩展，非独立 AI 客户端",
+      "verdict": "none"
+    },
     "npm:pi-mcp-extension": "2026-12-04T00:50:55Z",
     "npm:pi-pocket": "2026-12-04T02:33:37Z",
     "npm:pi-powerline-footer": "2026-12-04T00:50:55Z",
@@ -877,5 +997,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T06:21:19Z"
+  "updatedAt": "2026-12-04T06:51:51Z"
 }
