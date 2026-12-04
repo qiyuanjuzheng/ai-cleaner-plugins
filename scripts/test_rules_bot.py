@@ -372,8 +372,8 @@ class TriageResilienceTests(unittest.TestCase):
     def test_parse_empty_on_garbage(self):
         self.assertEqual(rules_bot.parse_decisions("no json at all"), [])
 
-    def _analyze(self, reply_fn):
-        signals = {"updates": [], "problems": [], "newCandidates": [{"manager": "npm", "name": f"c{i}", "description": "d"} for i in range(45)]}
+    def _analyze(self, reply_fn, count=45):
+        signals = {"updates": [], "problems": [], "newCandidates": [{"manager": "npm", "name": f"c{i}", "description": "d"} for i in range(count)]}
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "prompts").mkdir()
@@ -410,13 +410,27 @@ class TriageResilienceTests(unittest.TestCase):
         self.assertIn("HTTP 500", report["errors"][0])
         self.assertIn("部分批次判定失败", report["note"])
 
-    def test_partial_judgement_is_reported(self):
+    def test_partial_reply_is_retried_for_missing_items(self):
+        """A model that answers only 5 of 20 must be asked again for the other 15."""
+        rounds = []
         def reply(system, user, args):
             names = re.findall(r'"name": "(c\d+)"', user)
+            rounds.append(len(names))
             return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in names[:5]]})
+        report = self._analyze(reply, count=20)
+        # 20 asked -> 5 answered -> 15 asked -> 5 -> 10 asked -> 5 -> 5 asked -> 5
+        self.assertEqual(rounds, [20, 15, 10, 5])
+        self.assertEqual(len(report["decisions"]), 20)
+        self.assertEqual(report["errors"], [])
+
+    def test_retry_eventually_covers_everything(self):
+        def reply(system, user, args):
+            names = re.findall(r'"name": "(c\d+)"', user)
+            return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in names[:6]]})
         report = self._analyze(reply)
-        self.assertEqual(len(report["decisions"]), 15)
-        self.assertTrue(any("judged 5/" in e for e in report["errors"]))
+        # 45 candidates: 3 batches of 20/20/5, each needing rounds, all resolved
+        self.assertEqual(len(report["decisions"]), 45)
+        self.assertEqual(report["errors"], [])
 
 
 class LlmFailoverTests(unittest.TestCase):

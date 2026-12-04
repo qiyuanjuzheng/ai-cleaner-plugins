@@ -891,20 +891,62 @@ def parse_decisions(text: str) -> list[dict[str, Any]]:
     return [d for d in decisions if isinstance(d, dict)]
 
 
-def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str) -> tuple[list[dict[str, Any]], str]:
-    """Run one LLM call. Returns (decisions, error_message); never raises."""
+MAX_TRIAGE_ROUNDS = 6
+
+
+def triage_once(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace) -> tuple[list[dict[str, Any]], str]:
+    """One LLM round trip. Returns (decisions, error); never raises."""
     user_prompt = user_template.replace("{{SIGNALS}}", json.dumps(payload, ensure_ascii=False, indent=1))
     try:
         text = call_llm(system_prompt, user_prompt, args)
-    except Exception as error:  # noqa: BLE001 - one failed batch must not sink the run
-        return [], f"{label}: LLM call failed: {error}"
+    except Exception as error:  # noqa: BLE001 - one failed round must not sink the run
+        return [], f"LLM call failed: {error}"
     decisions = parse_decisions(text)
-    expected = sum(len(v) for v in payload.values())
     if not decisions:
-        return [], f"{label}: no parseable decisions from LLM reply"
-    if len(decisions) < expected:
-        return decisions, f"{label}: LLM judged {len(decisions)}/{expected} items"
+        return [], "no parseable decisions from LLM reply"
     return decisions, ""
+
+
+def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str) -> tuple[list[dict[str, Any]], str]:
+    """Triage a batch, re-asking for whatever the model left out.
+
+    Models routinely answer a 20-item batch with only the first handful, usually
+    because they hit an output cap. Dropping the rest silently loses most of the
+    batch, so the remaining items are sent again, up to MAX_TRIAGE_ROUNDS.
+    """
+    collected: list[dict[str, Any]] = []
+    judged: set[str] = set()
+    errors: list[str] = []
+    pending = payload
+    for round_index in range(1, MAX_TRIAGE_ROUNDS + 1):
+        remaining = sum(len(v) for v in pending.values())
+        if remaining == 0:
+            break
+        before = len(collected)
+        decisions, error = triage_once(system_prompt, user_template, pending, args)
+        if error:
+            errors.append(error)
+            break
+        for decision in decisions:
+            subject = decision.get("subject")
+            if isinstance(subject, str) and subject not in judged:
+                judged.add(subject)
+                collected.append(decision)
+        # Re-ask only for items still unjudged, across all three signal kinds.
+        missing_candidates = [c for c in pending.get("newCandidates", []) if c.get("name") not in judged]
+        missing_updates = [u for u in pending.get("updates", []) if u.get("name") not in judged]
+        missing_problems = [p for p in pending.get("problems", []) if p.get("name") not in judged]
+        if not (missing_candidates or missing_updates or missing_problems):
+            break
+        if len(collected) == before:
+            # No progress at all: the model is refusing or broken, another round will not help.
+            errors.append(f"{label}: model returned no new decisions in round {round_index}")
+            break
+        pending = {"updates": missing_updates, "problems": missing_problems, "newCandidates": missing_candidates}
+    expected = sum(len(v) for v in payload.values())
+    if expected and len(collected) < expected:
+        errors.append(f"{label}: judged {len(collected)}/{expected} items after {MAX_TRIAGE_ROUNDS} round(s)")
+    return collected, "；".join(errors)
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
