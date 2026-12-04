@@ -1,0 +1,14 @@
+{
+  "description": "Documented macOS app cache for ChatWise",
+  "protectedSummary": "Keeps conversations, the settings database, and chat attachments.",
+  "rules": {
+    "chatwise-cache": {
+      "displayName": "ChatWise App Cache",
+      "explanation": "Cache documented by ChatWise. Clearing it after quitting ChatWise resets cached app state."
+    },
+    "chatwise-protected-profile": {
+      "displayName": "ChatWise Conversations and Attachments",
+      "explanation": "Keeps app.db, its SQLite companion files, and the files directory containing chat attachments."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Diagnostic logs for the 5ire desktop assistant",
+  "protectedSummary": "Keeps the chat database, knowledge base, MCP configuration, and sign-in state.",
+  "rules": {
+    "5ire-logs": {
+      "displayName": "5ire Diagnostic Logs",
+      "explanation": "Runtime diagnostics that can be cleared after quitting 5ire."
+    },
+    "5ire-protected-profile": {
+      "displayName": "5ire App Data",
+      "explanation": "Keeps 5ire.db, the knowledge base, MCP configuration, and local settings."
+    }
+  }
+}

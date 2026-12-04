@@ -1,0 +1,38 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "chatwise",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "ChatWise",
+  "homepage": "https://chatwise.app/",
+  "description": "ChatWise 官方文档列出的 macOS 缓存",
+  "protectedSummary": "保留会话、设置数据库和聊天附件。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "chatwise-cache",
+          "displayName": "ChatWise 应用缓存",
+          "path": "{caches}/app.chatwise",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "官方文档列出的应用缓存。退出 ChatWise 后清理会重置缓存状态。",
+          "verification": "docs",
+          "evidence": "ChatWise documents ~/Library/Caches/app.chatwise separately from its database and uploaded files: https://docs.chatwise.app/backup-and-export"
+        },
+        {
+          "id": "chatwise-protected-profile",
+          "displayName": "ChatWise 会话和附件",
+          "path": "{appSupport}/app.chatwise",
+          "protected": true,
+          "explanation": "保留存有会话和设置的 app.db、SQLite 辅助文件与 files 附件目录。",
+          "verification": "docs",
+          "evidence": "ChatWise lists app.db, app.db-shm, app.db-wal and files/ under ~/Library/Application Support/app.chatwise: https://docs.chatwise.app/backup-and-export"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "atomcode",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "AtomCode",
+  "homepage": "https://atomcode.atomgit.com/",
+  "description": "AtomCode 终端编程助手的诊断日志",
+  "protectedSummary": "保留会话历史、配置、登录凭据和 OAuth 令牌。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "atomcode-logs",
+          "displayName": "AtomCode 诊断日志",
+          "path": "{home}/.atomcode/logs",
+          "category": "logs",
+          "mode": "children",
+          "allowedFileSuffixes": [".log"],
+          "explanation": "包括 daemon.log 在内的本地诊断日志。退出 AtomCode 并停止守护进程后可按需清理。",
+          "verification": "docs",
+          "evidence": "AtomCode FAQ documents ~/.atomcode/logs/ and ~/.atomcode/logs/daemon.log: https://atomcode.atomgit.com/docs/faq.html"
+        },
+        {
+          "id": "atomcode-protected-sessions",
+          "displayName": "AtomCode 会话历史",
+          "path": "{home}/.atomcode/sessions",
+          "protected": true,
+          "explanation": "保存可恢复的会话历史。",
+          "verification": "docs",
+          "evidence": "The AtomCode quickstart identifies ~/.atomcode/sessions/ as runtime state: https://atomcode.atomgit.com/docs/en/getting-started.html"
+        },
+        {
+          "id": "atomcode-protected-config",
+          "displayName": "AtomCode 配置",
+          "path": "{home}/.atomcode/config.toml",
+          "protected": true,
+          "explanation": "保存模型、提供商及其他用户设置。",
+          "verification": "docs",
+          "evidence": "AtomCode configuration documentation identifies ~/.atomcode/config.toml: https://atomcode.atomgit.com/docs/en/configuration.html"
+        },
+        {
+          "id": "atomcode-protected-auth",
+          "displayName": "AtomCode 登录凭据",
+          "path": "{home}/.atomcode/auth.toml",
+          "protected": true,
+          "explanation": "保存本地登录凭据和 OAuth 令牌。",
+          "verification": "docs",
+          "evidence": "AtomCode configuration documentation identifies ~/.atomcode/auth.toml as the OAuth token file: https://atomcode.atomgit.com/docs/en/configuration.html"
+        }
+      ]
+    }
+  }
+}

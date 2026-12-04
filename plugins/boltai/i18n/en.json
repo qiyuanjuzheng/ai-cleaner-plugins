@@ -1,0 +1,22 @@
+{
+  "description": "macOS window restoration state for BoltAI",
+  "protectedSummary": "Keeps the chat database, attachments, configuration, app container, and Keychain credentials.",
+  "rules": {
+    "boltai-window-state": {
+      "displayName": "BoltAI Window Restoration State",
+      "explanation": "macOS uses this data to restore BoltAI windows. Clearing it after quitting BoltAI resets window restoration."
+    },
+    "boltai-protected-app-data": {
+      "displayName": "BoltAI App Data",
+      "explanation": "Keeps local data in the Application Support directory."
+    },
+    "boltai-protected-container": {
+      "displayName": "BoltAI App Container",
+      "explanation": "Keeps local data and settings in the app container."
+    },
+    "boltai-protected-local-data": {
+      "displayName": "BoltAI Local Data Directory",
+      "explanation": "Keeps BoltAI local data stored under the home directory."
+    }
+  }
+}

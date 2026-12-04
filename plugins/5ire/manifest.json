@@ -1,0 +1,38 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "5ire",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "5ire",
+  "homepage": "https://5ire.app/",
+  "description": "5ire 桌面助手的诊断日志",
+  "protectedSummary": "保留聊天数据库、知识库、MCP 配置和登录状态。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "5ire-logs",
+          "displayName": "5ire 诊断日志",
+          "path": "{logs}/5ire",
+          "category": "logs",
+          "mode": "children",
+          "allowedFileSuffixes": [".log"],
+          "explanation": "可清理的运行诊断日志。退出 5ire 后可按需清理。",
+          "verification": "source",
+          "evidence": "Homebrew 5ire cask lists ~/Library/Logs/5ire. 5ire v0.15.1 src/main/logging.ts uses electron-log: https://github.com/nanbingxyz/5ire/blob/v0.15.1/src/main/logging.ts"
+        },
+        {
+          "id": "5ire-protected-profile",
+          "displayName": "5ire 应用数据",
+          "path": "{appSupport}/5ire",
+          "protected": true,
+          "explanation": "保留 5ire.db、知识库、MCP 配置和本地设置。",
+          "verification": "source",
+          "evidence": "The Homebrew 5ire cask lists ~/Library/Application Support/5ire. 5ire v0.15.1 writes 5ire.db, lancedb.db and mcp.json under Electron userData: https://github.com/nanbingxyz/5ire/tree/v0.15.1/src/main"
+        }
+      ]
+    }
+  }
+}
