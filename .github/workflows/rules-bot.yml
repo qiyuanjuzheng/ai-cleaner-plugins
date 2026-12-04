@@ -64,6 +64,7 @@ jobs:
         if: always()
         env:
           GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MAIN_REPO_ISSUE_TOKEN: ${{ secrets.MAIN_REPO_ISSUE_TOKEN }}
         run: python3 scripts/rules_bot.py open-issue
 
       - name: Upload run artifacts

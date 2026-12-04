@@ -243,8 +243,8 @@ class PendingTrackerTests(unittest.TestCase):
         }}
         body, count = rules_bot.render_issue_body(pending, {"generatedAt": "x", "model": "m"}, {}, "https://run")
         self.assertEqual(count, 2)
-        self.assertIn("需要去主仓库", body)
-        self.assertIn("建议新建 client pack", body)
+        self.assertIn("需要在本仓库修改内置规则", body)
+        self.assertIn("去 `ai-cleaner-plugins` 新建 client pack", body)
         self.assertIn("<!-- rules-bot:core-change:codex -->", body)
         self.assertIn("```json", body)
 
@@ -256,7 +256,7 @@ class PendingTrackerTests(unittest.TestCase):
             if method == "GET":
                 return {"items": []}
             return {"number": 7}
-        args = mock.Mock(github_token="t", repo="o/r")
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
         with mock.patch.object(rules_bot, "find_tracker_issue", return_value=None), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
         post = [c for c in calls if c[0] == "POST"]
@@ -274,7 +274,7 @@ class PendingTrackerTests(unittest.TestCase):
         def fake_api(method, path, token, payload=None):
             calls.append((method, path, payload))
             return {"number": 7}
-        args = mock.Mock(github_token="t", repo="o/r")
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
         with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
         remaining = rules_bot.load_pending()["items"]
@@ -290,10 +290,31 @@ class PendingTrackerTests(unittest.TestCase):
         def fake_api(method, path, token, payload=None):
             calls.append((method, path, payload))
             return {"number": 7}
-        args = mock.Mock(github_token="t", repo="o/r")
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
         with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
         self.assertEqual(calls[0][2]["state"], "closed")
+
+    def test_open_issue_falls_back_without_cross_repo_token(self):
+        """Default GITHUB_TOKEN cannot write another repo's issues; without MAIN_REPO_ISSUE_TOKEN
+        the bot must target the plugin repo instead of 403-ing on the main repo."""
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"}}})
+        args = mock.Mock(github_token="gh-token", issue_token="", repo="qiyuanjuzheng/ai-cleaner", fallback_repo="qiyuanjuzheng/ai-cleaner-plugins")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=None), mock.patch.object(rules_bot, "gh_api", return_value={"number": 9}):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(args.repo, "qiyuanjuzheng/ai-cleaner-plugins")
+
+    def test_open_issue_targets_main_repo_with_cross_repo_token(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"}}})
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 9}
+        args = mock.Mock(github_token="gh-token", issue_token="pat", repo="qiyuanjuzheng/ai-cleaner", fallback_repo="qiyuanjuzheng/ai-cleaner-plugins")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=None), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(args.repo, "qiyuanjuzheng/ai-cleaner")
+        self.assertTrue(calls[0][1].startswith("/repos/qiyuanjuzheng/ai-cleaner/issues"))
 
 
 if __name__ == "__main__":
