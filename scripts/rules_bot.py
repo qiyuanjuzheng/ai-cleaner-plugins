@@ -805,7 +805,18 @@ def call_provider(provider: dict[str, str], system_prompt: str, user_prompt: str
                 break
         except Exception as error:  # noqa: BLE001
             last_error = str(error)
-    raise RuntimeError(f"{provider['name']} ({provider['model']}): {last_error}")
+    raise RuntimeError(f"{provider['name']} [{provider['model']} @ {provider['baseUrl']}]: {last_error}")
+
+
+def startup_provider_report(args: argparse.Namespace) -> None:
+    """Log which providers will be tried, so a typo in LLM_PROVIDERS is visible up front."""
+    providers = resolve_providers(args)
+    if not providers:
+        print("::warning::no LLM provider resolved; check LLM_API_KEY / LLM_PROVIDERS")
+        return
+    print(f"LLM failover chain ({len(providers)} provider(s)):")
+    for index, provider in enumerate(providers, start=1):
+        print(f"  {index}. {provider['name']}: model={provider['model']} baseUrl={provider['baseUrl']} maxTokens={provider.get('maxTokens', DEFAULT_MAX_TOKENS)}")
 
 
 def call_llm(system_prompt: str, user_prompt: str, args: argparse.Namespace) -> str:
@@ -911,6 +922,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         print("::warning::no LLM provider configured; skipping triage. Set LLM_API_KEY (or LLM_PROVIDERS) in Settings > Secrets and variables > Actions.")
         write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "no LLM provider configured; triage skipped"})
         return 0
+    startup_provider_report(args)
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "triage-system.md").read_text(encoding="utf-8")
     user_template = (prompts_dir / "triage-user.md").read_text(encoding="utf-8")
@@ -1131,6 +1143,7 @@ def cmd_discover_llm(args: argparse.Namespace) -> int:
     if not resolve_providers(args):
         print("::warning::no LLM provider configured; skipping LLM discovery")
         return 0
+    startup_provider_report(args)
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "discover-system.md").read_text(encoding="utf-8")
     user_prompt = (prompts_dir / "discover-user.md").read_text(encoding="utf-8").replace("{{TODAY}}", utc_now()[:10])

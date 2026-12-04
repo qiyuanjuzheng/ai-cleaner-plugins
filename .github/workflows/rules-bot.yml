@@ -114,7 +114,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _watch/baseline.json _watch/pending.json _watch/llm-discovery.json
+          # llm-discovery.json only exists after a weekly LLM discovery run; adding a
+          # missing path makes `git add` exit 128 and loses the baseline update.
+          for f in _watch/baseline.json _watch/pending.json _watch/llm-discovery.json; do
+            [ -f "$f" ] && git add "$f"
+          done
           git diff --cached --quiet && exit 0
           git commit -m "chore(rules-bot): update watch baseline [skip ci]"
           # checkout uses persist-credentials: false, so push with the token explicitly

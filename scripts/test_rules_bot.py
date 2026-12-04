@@ -498,6 +498,38 @@ class LlmFailoverTests(unittest.TestCase):
         self.assertIn("backup", message)
         self.assertIn("timeout", message)
 
+    def test_failure_message_names_provider_model_and_url(self):
+        """A wrong model name should be obvious from the error, not a mystery 400."""
+        import urllib.error, io
+        os.environ["KEY_A"] = "a"
+        os.environ["LLM_PROVIDERS"] = json.dumps([
+            {"name": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-4-hydrogen", "keyEnv": "KEY_A"},
+        ])
+        def fake(request, timeout=180):
+            raise urllib.error.HTTPError(request.full_url, 400, "bad", {}, io.BytesIO(
+                b'[{"error":{"code":400,"message":"models/gemini-4-hydrogen is not found"}}]'))
+        with mock.patch.object(rules_bot.urllib.request, "urlopen", side_effect=fake):
+            with self.assertRaises(RuntimeError) as ctx:
+                rules_bot.call_llm("s", "u", mock.Mock(llm_api_key="", llm_base_url="", llm_model=""))
+        message = str(ctx.exception)
+        self.assertIn("gemini-4-hydrogen", message)
+        self.assertIn("generativelanguage.googleapis.com", message)
+        self.assertIn("is not found", message)
+
+    def test_startup_report_lists_chain(self):
+        os.environ["KEY_A"] = "a"
+        os.environ["LLM_PROVIDERS"] = json.dumps([
+            {"name": "glm", "baseUrl": "https://a/v4", "model": "m1", "keyEnv": "KEY_A"},
+            {"name": "gm", "baseUrl": "https://b/v4", "model": "m2", "keyEnv": "KEY_A", "maxTokens": 4096},
+        ])
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            rules_bot.startup_provider_report(mock.Mock(llm_api_key="", llm_base_url="", llm_model=""))
+        text = out.getvalue()
+        self.assertIn("1. glm", text)
+        self.assertIn("2. gm", text)
+        self.assertIn("maxTokens=4096", text)
+
     def test_no_provider_configured_raises(self):
         args = mock.Mock(llm_api_key="", llm_base_url="", llm_model="")
         with self.assertRaises(RuntimeError) as ctx:
