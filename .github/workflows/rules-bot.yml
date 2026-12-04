@@ -46,6 +46,7 @@ jobs:
       - name: LLM discovery (weekly, or manual opt-in)
         # Runs first on the Monday cron so the same night's collect picks the results up.
         if: (github.event_name == 'schedule' && github.event.schedule == '7 19 * * 0') || (github.event_name == 'workflow_dispatch' && github.event.inputs.run_llm_discovery == 'true')
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -59,6 +60,7 @@ jobs:
         run: python3 scripts/rules_bot.py discover-llm
 
       - name: Collect registry signals
+        id: collect
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/rules_bot.py collect
@@ -79,35 +81,17 @@ jobs:
           if [ "${{ github.event.inputs.force_llm }}" = "true" ]; then extra="--force"; fi
           python3 scripts/rules_bot.py analyze $extra
 
-      - name: Write Step Summary
-        if: always()
-        run: python3 scripts/rules_bot.py report || true
-
       - name: Remember rejected candidates
-        if: always()
+        if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         run: python3 scripts/rules_bot.py verdicts
 
       - name: Merge actionable decisions into pending tracker
-        if: always()
         run: python3 scripts/rules_bot.py pending
 
-      - name: Update tracker issue
-        if: always()
+      - name: Record checked tracker items
         env:
-          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           MAIN_REPO_ISSUE_TOKEN: ${{ secrets.MAIN_REPO_ISSUE_TOKEN }}
-        run: python3 scripts/rules_bot.py open-issue
-
-      - name: Upload run artifacts
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: rules-bot-${{ github.run_id }}
-          path: |
-            _watch/signals.json
-            _watch/report.json
-            _watch/skeletons.md
-          retention-days: 30
+        run: python3 scripts/rules_bot.py open-issue --tracker-phase acknowledge
 
       - name: Commit baseline
         env:
@@ -125,3 +109,24 @@ jobs:
           # checkout uses persist-credentials: false, so push with the token explicitly
           # instead of relying on a stored credential helper.
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+      - name: Update tracker issue
+        env:
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MAIN_REPO_ISSUE_TOKEN: ${{ secrets.MAIN_REPO_ISSUE_TOKEN }}
+        run: python3 scripts/rules_bot.py open-issue --tracker-phase publish
+
+      - name: Write Step Summary
+        if: always()
+        run: python3 scripts/rules_bot.py report || true
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: rules-bot-${{ github.run_id }}
+          path: |
+            _watch/signals.json
+            _watch/report.json
+            _watch/skeletons.md
+          retention-days: 30

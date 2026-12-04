@@ -22,7 +22,7 @@
 | Homebrew cask 目录 | 描述匹配「AI 聊天客户端 / 编程助手 / 本地模型运行器」的 macOS 桌面应用 | 是否是未被支持的 AI 客户端（桌面应用不发 npm 包，只有这里能发现） |
 | **LLM 主动发现**（每周一 03:07） | 让 LLM 回忆最近 120 天新出现的 AI 客户端，特别要求覆盖非英语市场 | 每个 homepage 实际访问验证，打不开的丢弃；活下来的再走二次筛选 |
 
-监视源列表由 [`_watch/sources.json`](../_watch/sources.json) 定义，从主仓库 `clients/*/manifest.json` 的 `uninstall.packages` 自动派生，不用手写：
+每轮 `collect` 从主仓库 `main` 的同一个提交读取客户端 manifest，并从 `uninstall.packages` 生成本轮监视列表。读取失败时，Actions 摘要会注明同步失败，本轮跳过采集并保留上次的基线和待办。可以手动刷新 [`_watch/sources.json`](sources.json) 中供查看的快照。
 
 ```bash
 python3 scripts/rules_bot.py sources   # 重新生成 sources.json
@@ -30,7 +30,7 @@ python3 scripts/rules_bot.py sources   # 重新生成 sources.json
 
 ## 判断规则
 
-采集到的信号交给 LLM 做初步分类（prompt 见 [`_watch/prompts/`](../_watch/prompts)）：
+版本更新和新客户端候选交给 LLM 分类（prompt 见 [`_watch/prompts/`](prompts)）。注册表返回的包缺失、类型错标和弃用信息直接生成内置规则待办。查询失败只在摘要中展示。Pi 的旧 npm 包继续保留在卸载规则里，指向已声明新包的既有弃用提示在摘要中单独标明。
 
 | 判定 | 含义 | 落地方式 |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Issue 里的每一项都是一个 checkbox。处理流程：
 | 去 `ai-cleaner-plugins` 追加 extension pack | 到本仓库 `plugins/<id>/` 新建 `kind: "extension"` 的 pack | 同上 |
 | 去 `ai-cleaner-plugins` 新建 client pack | 复制 Issue 里的骨架到本仓库 `plugins/<id>/`，**核实并替换所有 TODO 路径**，跑校验 | 同上 |
 
-- 勾掉的项下次巡检自动从列表移除
+- 勾掉的项下次巡检自动从列表移除。已勾选的注册表异常按包管理器、包名和异常证据记录，后续巡检发现不同的异常仍会生成待办。
 - 30 天没再出现变化的项也会自动过期
 - 全部清空后 Issue 自动关闭；下次有新项时自动重新打开
 
