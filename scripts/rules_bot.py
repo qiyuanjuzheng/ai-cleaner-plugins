@@ -19,6 +19,7 @@ human review.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -34,6 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rules_bot_common import (  # noqa: E402
+    AI_CLEANER_REPO,
     BREW_API_HOST,
     HTTP_TIMEOUT,
     md_cell,
@@ -55,11 +57,17 @@ REPORT_FILE = WATCH_DIR / "report.json"
 PENDING_FILE = WATCH_DIR / "pending.json"
 PENDING_TTL_DAYS = 30
 PLUGINS_DIR = REPO_ROOT / "plugins"
-MAIN_REPO_RAW = "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner/main"
+MAIN_REPO_RAW = f"https://raw.githubusercontent.com/{AI_CLEANER_REPO}"
 GITHUB_API = "https://api.github.com"
 NPM_REGISTRY = "https://registry.npmjs.org"
 PYPI_API = "https://pypi.org/pypi"
 WATCH_SCHEMA_VERSION = 1
+EXPECTED_NPM_DEPRECATIONS = {
+    ("pi", "@mariozechner/pi-coding-agent"): (
+        "@earendil-works/pi-coding-agent",
+        "please use @earendil-works/pi-coding-agent instead going forward",
+    ),
+}
 
 DISCOVERY_WINDOW_DAYS = 14
 NPM_SEARCH_SIZE = 250
@@ -121,25 +129,36 @@ def is_newer(candidate: str, baseline: str | None) -> bool:
 # Sources
 # ---------------------------------------------------------------------------
 
-def fetch_main_client_manifests() -> list[dict[str, Any]]:
-    order = tolerate(
-        "clients/_order.json",
-        lambda: json.loads(_get(f"{MAIN_REPO_RAW}/clients/_order.json").decode("utf-8")),
-        {"clients": []},
-    )
+def fetch_main_client_manifests(github_token: str) -> list[dict[str, Any]]:
+    ref = api_json(f"{GITHUB_API}/repos/{AI_CLEANER_REPO}/git/ref/heads/main", github_token=github_token)
+    sha = ref["object"]["sha"]
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("invalid GitHub main commit SHA")
+
+    def read_main_json(path: str) -> Any:
+        try:
+            return api_json(f"{MAIN_REPO_RAW}/{sha}/{path}")
+        except (OSError, ValueError) as error:
+            raise ValueError(f"{path}: {error}") from error
+
+    client_ids = read_main_json("clients/_order.json").get("clients")
+    if not isinstance(client_ids, list) or not client_ids:
+        raise ValueError("clients/_order.json: expected a non-empty list of client IDs")
     manifests: list[dict[str, Any]] = []
-    for client_id in order.get("clients", []):
-        manifest = tolerate(
-            f"clients/{client_id}/manifest.json",
-            lambda c=client_id: json.loads(_get(f"{MAIN_REPO_RAW}/clients/{c}/manifest.json").decode("utf-8")),
-        )
-        if manifest:
-            manifests.append(manifest)
+    for client_id in client_ids:
+        if not isinstance(client_id, str) or not re.fullmatch(r"[a-z0-9-]+", client_id):
+            raise ValueError("clients/_order.json: invalid client ID")
+        path = f"clients/{client_id}/manifest.json"
+        manifest = read_main_json(path)
+        if not isinstance(manifest, dict) or manifest.get("id") != client_id or not isinstance(manifest.get("platforms"), dict):
+            raise ValueError(f"{path}: invalid client manifest")
+        manifests.append(manifest)
     return manifests
 
 
 def build_sources(manifests: list[dict[str, Any]]) -> dict[str, Any]:
     npm: dict[str, str] = {}
+    active_npm: set[tuple[str, str]] = set()
     brew_formula: dict[str, str] = {}
     brew_cask: dict[str, str] = {}
     pypi: dict[str, str] = {}
@@ -152,13 +171,22 @@ def build_sources(manifests: list[dict[str, Any]]) -> dict[str, Any]:
                 name = package["name"]
                 if manager == "npm":
                     npm.setdefault(name, client_id)
+                    if not package.get("id", "").endswith("-legacy"):
+                        active_npm.add((client_id, name))
                 elif manager == "brew":
                     (brew_cask if package.get("kind") == "cask" else brew_formula).setdefault(name, client_id)
                 elif manager in ("pipx", "uv"):
                     pypi.setdefault(name, client_id)
+    npm_sources = []
+    for name, client_id in sorted(npm.items()):
+        source = {"name": name, "clientId": client_id}
+        expected = EXPECTED_NPM_DEPRECATIONS.get((client_id, name))
+        if expected and (client_id, name) not in active_npm and (client_id, expected[0]) in active_npm:
+            source["expectedDeprecation"] = expected[1]
+        npm_sources.append(source)
     return {
         "schemaVersion": WATCH_SCHEMA_VERSION,
-        "npm": [{"name": n, "clientId": c} for n, c in sorted(npm.items())],
+        "npm": npm_sources,
         "brewFormula": [{"name": n, "clientId": c} for n, c in sorted(brew_formula.items())],
         "brewCask": [{"name": n, "clientId": c} for n, c in sorted(brew_cask.items())],
         "pypi": [{"name": n, "clientId": c} for n, c in sorted(pypi.items())],
@@ -166,11 +194,11 @@ def build_sources(manifests: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def cmd_sources(args: argparse.Namespace) -> int:
-    manifests = fetch_main_client_manifests()
-    if not manifests:
-        warn("could not fetch any built-in client manifests; leaving sources.json untouched")
+    try:
+        sources = build_sources(fetch_main_client_manifests(args.github_token))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        warn(f"could not refresh built-in client manifests: {error}")
         return 1
-    sources = build_sources(manifests)
     write_json(SOURCES_FILE, sources)
     counts = {k: len(v) for k, v in sources.items() if isinstance(v, list)}
     print(f"wrote {SOURCES_FILE.relative_to(REPO_ROOT)}: {counts}")
@@ -197,8 +225,6 @@ def candidate_key(candidate: dict[str, Any]) -> str:
 
 def candidate_fingerprint(candidate: dict[str, Any]) -> str:
     """Cheap hash of the fields a verdict depends on. If these change, re-triage."""
-    import hashlib
-
     payload = "\x1f".join(
         str(candidate.get(k, "")) for k in ("manager", "name", "description", "homepage", "repositorySlug")
     )
@@ -290,12 +316,15 @@ def collect_npm(sources: dict[str, Any], baseline: dict[str, Any]) -> list[dict[
         repository = doc.get("repository") or {}
         repo_url = repository.get("url", "") if isinstance(repository, dict) else str(repository)
         deprecated = (doc.get("versions") or {}).get(version, {}).get("deprecated")
+        status = "ok"
+        if deprecated:
+            status = "expected-deprecation" if deprecated == source.get("expectedDeprecation") else "deprecated"
         rows.append(
             {
                 "manager": "npm",
                 "name": name,
                 "clientId": source["clientId"],
-                "status": "deprecated" if deprecated else "ok",
+                "status": status,
                 "version": version,
                 "previous": baseline["packages"].get(f"npm:{name}", {}).get("version"),
                 "publishedAt": (doc.get("time") or {}).get(version, ""),
@@ -559,15 +588,14 @@ def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_i
     return results
 
 
-def known_sets(rows: list[dict[str, Any]]) -> tuple[set[str], set[str], set[str], set[str]]:
+def known_sets(rows: list[dict[str, Any]], manifests: list[dict[str, Any]], sources: dict[str, Any]) -> tuple[set[str], set[str], set[str], set[str]]:
     """Package names, GitHub repos, Homebrew cask tokens, and client ids already covered by a built-in client or plugin."""
-    manifests = fetch_main_client_manifests()
-    sources = build_sources(manifests)
     known_names = {s["name"] for s in sources.get("npm", [])}
     known_casks = {s["name"] for s in sources.get("brewCask", [])}
-    known_ids = {m["id"] for m in manifests + local_plugin_manifests()}
+    all_manifests = manifests + local_plugin_manifests()
+    known_ids = {m["id"] for m in all_manifests}
     known_repos: set[str] = set()
-    for manifest in manifests + local_plugin_manifests():
+    for manifest in all_manifests:
         slug = normalize_github_slug(manifest.get("homepage", ""))
         if slug:
             known_repos.add(slug.lower())
@@ -596,9 +624,13 @@ def local_plugin_manifests() -> list[dict[str, Any]]:
 
 def cmd_collect(args: argparse.Namespace) -> int:
     token = args.github_token
-    if not SOURCES_FILE.is_file():
-        cmd_sources(args)
-    sources = read_json(SOURCES_FILE)
+    try:
+        manifests = fetch_main_client_manifests(token)
+        sources = build_sources(manifests)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        warn(f"could not refresh built-in client manifests: {error}")
+        write_json(SIGNALS_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "sourceError": str(error)})
+        return 1
     baseline = load_baseline()
     rows = (
         collect_npm(sources, baseline)
@@ -614,11 +646,12 @@ def cmd_collect(args: argparse.Namespace) -> int:
         # producing 24 bogus updates for the LLM to triage.
         updates = []
         print("first run: recorded baseline without reporting updates")
-    # Registry lookup problems are always worth surfacing: they mean a built-in uninstall
-    # rule points at a package that no longer exists, is deprecated, or has the wrong kind.
-    problems = [r for r in rows if r["status"] in ("missing", "mislabelled", "unreachable", "deprecated")]
+    problems = outstanding_registry_problems(
+        [r for r in rows if r["status"] in ("missing", "mislabelled", "unreachable", "deprecated")],
+        load_pending(),
+    )
 
-    known_names, known_repos, known_casks, known_ids = known_sets(rows)
+    known_names, known_repos, known_casks, known_ids = known_sets(rows, manifests, sources)
     code_candidates = discover_npm(baseline, known_names, known_repos) + discover_github(baseline, known_repos, token)
     cask_candidates = discover_brew_casks(baseline, known_casks, known_ids)
     # Candidates stay "new" for DISCOVERY_WINDOW_DAYS after first sighting so the LLM
@@ -978,10 +1011,12 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     updates = signals.get("updates", [])
     problems = signals.get("problems", [])
     candidates = [{k: v for k, v in c.items() if k != "firstSeen"} for c in signals.get("newCandidates", [])]
-    has_signals = bool(updates or candidates or problems)
+    # Registry findings are handled deterministically by pending, with their own
+    # identities. A model verdict for a same-name release must not swallow one.
+    has_signals = bool(updates or candidates)
     if not has_signals and not args.force:
-        write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "nothing changed since last run"})
-        print("no updates, problems, or new candidates; skipped LLM call")
+        write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "no version updates or new candidates to triage"})
+        print("no version updates or new candidates; skipped LLM call")
         return 0
     if not resolve_providers(args):
         print("::warning::no LLM provider configured; skipping triage. Set LLM_API_KEY (or LLM_PROVIDERS) in Settings > Secrets and variables > Actions.")
@@ -995,8 +1030,8 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     # Batch so one malformed reply cannot lose the whole run. Registry signals are few
     # and high-value, so they always get their own call; candidates go 20 at a time.
     batches: list[tuple[str, dict[str, Any]]] = []
-    if updates or problems:
-        batches.append(("updates+problems", {"updates": updates, "problems": problems, "newCandidates": []}))
+    if updates:
+        batches.append(("updates", {"updates": updates, "problems": [], "newCandidates": []}))
     for i in range(0, len(candidates), TRIAGE_BATCH_SIZE):
         batches.append((f"candidates {i + 1}-{min(i + TRIAGE_BATCH_SIZE, len(candidates))}", {"updates": [], "problems": [], "newCandidates": candidates[i : i + TRIAGE_BATCH_SIZE]}))
 
@@ -1031,14 +1066,23 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     signals = read_json(SIGNALS_FILE)
+    heading = "## 🔎 AI Cleaner rules bot"
+    if "sourceError" in signals:
+        output_report([heading, "", "> [!WARNING]", "> 主仓库 manifest 监视来源同步失败，本次跳过注册表巡检。",
+                       f"> {md_cell(signals['sourceError'], 250)}", ""])
+        return 0
     report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
     decisions = report.get("decisions", [])
+    problems = outstanding_registry_problems(signals.get("problems", []), load_pending())
 
-    lines = ["## 🔎 AI Cleaner rules bot", ""]
+    lines = [heading, ""]
     lines += ["| 检查项 | 结果 |", "| --- | --- |"]
     lines.append(f"| 监视的包 | {sum(signals.get('sources', {}).values(), 0)} |")
     lines.append(f"| 版本更新 | {len(signals.get('updates', []))} |")
-    lines.append(f"| ⚠️ 注册表查找异常 | {len(signals.get('problems', []))} |")
+    lines.append(f"| ⚠️ 注册表查找异常 | {len(problems)} |")
+    expected = [md_code(row["name"]) for row in signals.get("rows", []) if row["status"] == "expected-deprecation"]
+    if expected:
+        lines.append(f"| 兼容卸载项的已知弃用 | {', '.join(expected)} |")
     lines.append(f"| 新客户端候选 | {len(signals.get('newCandidates', []))} |")
     lines.append(f"| 建议追加规则 (extension) | {sum(1 for d in decisions if d.get('action') == 'extension')} |")
     lines.append(f"| 建议修改内置规则 (core) | {sum(1 for d in decisions if d.get('action') == 'core-change')} |")
@@ -1050,16 +1094,16 @@ def cmd_report(args: argparse.Namespace) -> int:
         lines.append("| 判定所用模型 | {0} |".format(md_cell(chain, 120)))
     lines.append("")
 
-    if signals.get("problems"):
-        lines += ["### ⚠️ 注册表查找异常", "", "内置卸载规则声明的包在注册表里找不到，说明规则本身可能过期：", ""]
+    if problems:
+        lines += ["### ⚠️ 注册表查找异常", ""]
         lines += ["| 包 | 声明的类型 | 状态 | 实际 |", "| --- | --- | --- | --- |"]
-        for row in signals["problems"]:
+        for row in problems:
             kind = "formula" if row["manager"] == "brew-formula" else ("cask" if row["manager"] == "brew-cask" else row["manager"])
             actual = row.get("actualKind", "—")
             state = {"missing": "不存在", "mislabelled": "类型标错", "unreachable": "查询失败", "deprecated": "已弃用"}.get(row["status"], row["status"])
             if row["status"] == "deprecated":
                 actual = row.get("deprecatedNotice") or actual
-            lines.append(f"| {md_code(row['name'])} | {md_cell(row.get('clientId'))} | {state} | {md_cell(actual, 160)} |")
+            lines.append(f"| {md_code(row['name'])} | {md_cell(kind)} | {state} | {md_cell(actual, 160)} |")
         lines.append("")
 
     if signals.get("updates"):
@@ -1105,10 +1149,14 @@ def cmd_report(args: argparse.Namespace) -> int:
     elif report.get("note"):
         lines += [f"> {md_cell(report['note'], 200)}", ""]
 
+    output_report(lines)
+    return 0
+
+
+def output_report(lines: list[str]) -> None:
     body = "\n".join(lines)
     print(body)
     write_step_summary(summary_path(), body)
-    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -1208,6 +1256,13 @@ def cmd_discover_llm(args: argparse.Namespace) -> int:
     if not resolve_providers(args):
         print("::warning::no LLM provider configured; skipping LLM discovery")
         return 0
+    try:
+        manifests = fetch_main_client_manifests(args.github_token)
+        sources = build_sources(manifests)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        warn(f"could not refresh built-in client manifests: {error}")
+        return 1
+    known_names, _, known_casks, known_ids = known_sets([], manifests, sources)
     startup_provider_report(args)
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "discover-system.md").read_text(encoding="utf-8")
@@ -1215,8 +1270,6 @@ def cmd_discover_llm(args: argparse.Namespace) -> int:
     raw = extract_json(call_llm(system_prompt, user_prompt, args)).get("candidates", [])
     if not isinstance(raw, list):
         raise ValueError("LLM reply field 'candidates' must be a list")
-    _, _, known_casks, known_ids = known_sets([])
-    known_names = {s["name"] for s in build_sources(fetch_main_client_manifests()).get("npm", [])}
     verified, rejected = verify_llm_candidates(raw, known_ids, known_casks, known_names, args.github_token)
     write_json(
         LLM_DISCOVERY_FILE,
@@ -1264,7 +1317,9 @@ def find_tracker_issue(token: str, repo: str) -> dict[str, Any] | None:
     query = f'repo:{repo} is:issue in:title "{ISSUE_TITLE}"'
     result = gh_api("GET", f"/search/issues?q={urllib.parse.quote(query)}", token) or {}
     items = result.get("items", [])
-    return items[0] if items else None
+    if not items:
+        return None
+    return gh_api("GET", f"/repos/{repo}/issues/{items[0]['number']}", token)
 
 
 def plugin_skeleton(decision: dict[str, Any], signals: dict[str, Any]) -> str:
@@ -1297,9 +1352,24 @@ def plugin_skeleton(decision: dict[str, Any], signals: dict[str, Any]) -> str:
     return "```json\n" + json.dumps(skeleton, ensure_ascii=False, indent=2) + "\n```"
 
 
+REGISTRY_ITEM_PREFIX = "registry:"
+
+
+def registry_problem_key(row: dict[str, Any]) -> str:
+    """Identify an anomaly independently of release versions and LLM verdicts."""
+    evidence = [row.get(field) or "" for field in ("clientId", "status", "actualKind", "deprecatedNotice")]
+    fingerprint = hashlib.sha256(json.dumps(evidence).encode()).hexdigest()[:20]
+    return f"{REGISTRY_ITEM_PREFIX}{row['manager']}:{row['name']}:{fingerprint}"
+
+
+def outstanding_registry_problems(rows: list[dict[str, Any]], pending: dict[str, Any]) -> list[dict[str, Any]]:
+    acknowledged = set(pending.get("acknowledgedRegistryProblems", []))
+    return [row for row in rows if registry_problem_key(row) not in acknowledged]
+
+
 def pending_key(decision: dict[str, Any]) -> str:
     """Stable identity for a tracker item across runs."""
-    return f"{decision.get('action')}:{decision.get('subject')}"
+    return decision.get("registryProblemKey") or f"{decision.get('action')}:{decision.get('subject')}"
 
 
 def load_pending() -> dict[str, Any]:
@@ -1320,13 +1390,13 @@ def merge_pending(pending: dict[str, Any], decisions: list[dict[str, Any]], now:
             items[key] = {**decision, "firstSeen": now}
         else:
             items[key] = {**decision, "firstSeen": items[key]["firstSeen"]}
-    return {"schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
+    return {**pending, "schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
 
 
 def checked_keys_in_issue(body: str) -> set[str]:
     """Keys whose checkbox the maintainer ticked: `- [x] <!-- rules-bot:key -->`."""
     keys: set[str] = set()
-    for match in re.finditer(r"-\s+\[x\][^\n]*?<!--\s*rules-bot:([^\s]+?)\s*-->", body):
+    for match in re.finditer(r"-\s+\[[xX]\][^\n]*?<!--\s*rules-bot:([^\s]+?)\s*-->", body):
         keys.add(match.group(1))
     return keys
 
@@ -1351,19 +1421,58 @@ def prune_pending(pending: dict[str, Any], done: set[str], now: str) -> dict[str
         if expired and item.get("action") != "new-plugin":
             continue
         items[key] = item
-    return {"schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
+    return {**pending, "schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
+
+
+def record_tracker_checks(pending: dict[str, Any], checked: set[str], now: str) -> dict[str, Any]:
+    """Persist checked registry fingerprints before removing their checkboxes."""
+    acknowledged = set(pending.get("acknowledgedRegistryProblems", []))
+    acknowledged.update(key for key in checked if key.startswith(REGISTRY_ITEM_PREFIX))
+
+    # Migrate only legacy fallback items whose evidence uniquely identifies the
+    # same registry problem. Free-text verdicts cannot identify a fingerprint.
+    items = pending["items"]
+    legacy_matches: dict[str, list[str]] = {}
+    for key, item in items.items():
+        if key.startswith(REGISTRY_ITEM_PREFIX):
+            legacy_key = f"core-change:{item['subject']}"
+            legacy = items.get(legacy_key)
+            if legacy and all(legacy.get(field) == item[field] for field in ("reason", "evidence")):
+                legacy_matches.setdefault(legacy_key, []).append(key)
+
+    migrated = set()
+    for legacy_key, matches in legacy_matches.items():
+        if len(matches) == 1:
+            migrated.add(legacy_key)
+            if legacy_key in checked:
+                acknowledged.add(matches[0])
+            else:
+                items[matches[0]]["firstSeen"] = min(items[matches[0]]["firstSeen"], items[legacy_key]["firstSeen"])
+
+    if acknowledged:
+        pending["acknowledgedRegistryProblems"] = sorted(acknowledged)
+    if checked or migrated:
+        return prune_pending(pending, checked | migrated | acknowledged, now)
+    return pending
 
 
 def cmd_pending(args: argparse.Namespace) -> int:
     """Merge today's actionable decisions into _watch/pending.json."""
     report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
     signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
+    if "sourceError" in signals:
+        return 0
+    pending = load_pending()
     decisions = list(report.get("decisions", []))
-    decided = {d.get("subject") for d in decisions}
-    for row in signals.get("problems", []):
-        if row["name"] not in decided and row["status"] != "unreachable":
-            decisions.append({"subject": row["name"], "action": "core-change", "confidence": "high", "reason": f"注册表异常：{row['status']}", "evidence": row.get("deprecatedNotice") or row.get("actualKind") or ""})
-    pending = merge_pending(load_pending(), decisions, utc_now())
+    for row in outstanding_registry_problems(signals.get("problems", []), pending):
+        if row["status"] != "unreachable":
+            decisions.append({
+                "subject": row["name"], "action": "core-change", "confidence": "high",
+                "reason": f"注册表异常：{row['status']}",
+                "evidence": row.get("deprecatedNotice") or row.get("actualKind") or "",
+                "registryProblemKey": registry_problem_key(row), "registryManager": row["manager"],
+            })
+    pending = merge_pending(pending, decisions, utc_now())
     write_json(PENDING_FILE, pending)
     print(f"pending tracker items: {len(pending['items'])}")
     return 0
@@ -1423,7 +1532,7 @@ def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: 
         lines += [
             "## ✅ Nothing pending",
             "",
-            "Every tracked package resolves cleanly and no candidate is waiting for review.",
+            "No registry findings or rule changes are awaiting review.",
             "The next scheduled check runs daily; this issue stays open as the permanent tracker.",
             "",
         ]
@@ -1434,7 +1543,10 @@ def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: 
             return
         lines.extend(["## " + title, "", intro, ""])
         for d in items:
-            head = f"**{md_cell(d.get('subject'))}** — {md_cell(d.get('reason'), 300)}"
+            subject = f"**{md_cell(d.get('subject'))}**"
+            if d.get("registryManager"):
+                subject += f" ({md_cell(d['registryManager'])})"
+            head = f"{subject} — {md_cell(d.get('reason'), 300)}"
             lines.append(tracker_item(pending_key(d), head))
             lines.append(f"  - 置信度 `{md_cell(d.get('confidence'))}` · 证据：{md_cell(d.get('evidence'), 300)} · 首次发现 {(d.get('firstSeen') or '')[:10]}")
         lines.append("")
@@ -1481,12 +1593,18 @@ def cmd_open_issue(args: argparse.Namespace) -> int:
     run_url = os.environ.get("GITHUB_RUN_URL", "")
     existing = find_tracker_issue(token, args.repo)
 
-    if existing and existing.get("state") == "open" and existing.get("body"):
-        done = checked_keys_in_issue(existing["body"])
-        if done:
-            pending = prune_pending(pending, done, utc_now())
-            write_json(PENDING_FILE, pending)
-            print(f"removed {len(done)} ticked item(s) from pending")
+    body = existing.get("body") if existing and existing.get("state") == "open" else None
+    checked = checked_keys_in_issue(body or "")
+    if args.tracker_phase == "publish":
+        acknowledged = set(pending.get("acknowledgedRegistryProblems", []))
+        if any(key in pending["items"] or (key.startswith(REGISTRY_ITEM_PREFIX) and key not in acknowledged) for key in checked):
+            warn("tracker changed since acknowledgements were saved; leaving new checkboxes for the next run")
+            return 0
+    else:
+        pending = record_tracker_checks(pending, checked, utc_now())
+        write_json(PENDING_FILE, pending)
+        if args.tracker_phase == "acknowledge":
+            return 0
 
     plugins = [d for d in pending.get("items", {}).values() if d.get("action") == "new-plugin"]
     if plugins:
@@ -1539,6 +1657,8 @@ def build_parser() -> argparse.ArgumentParser:
     issue.add_argument("--repo", default=os.environ.get("RULES_BOT_ISSUE_REPO", "qiyuanjuzheng/ai-cleaner"))
     issue.add_argument("--fallback-repo", default=os.environ.get("GITHUB_REPOSITORY", "qiyuanjuzheng/ai-cleaner-plugins"))
     issue.add_argument("--issue-token", default=os.environ.get("MAIN_REPO_ISSUE_TOKEN", ""))
+    issue.add_argument("--tracker-phase", choices=("acknowledge", "publish"),
+                       help="record checkboxes or publish a tracker from already persisted acknowledgements")
     issue.set_defaults(func=cmd_open_issue)
 
     pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json")

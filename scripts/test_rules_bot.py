@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -102,6 +103,99 @@ class BuildSourcesTests(unittest.TestCase):
         self.assertEqual([s["name"] for s in sources["brewFormula"]], ["codex"])
         self.assertEqual(sources["brewCask"], [])
         self.assertEqual([s["name"] for s in sources["pypi"]], ["aider-chat"])
+
+
+class RegistryWatchTests(unittest.TestCase):
+    old_pi = "@mariozechner/pi-coding-agent"
+    new_pi = "@earendil-works/pi-coding-agent"
+    pi_notice = "please use @earendil-works/pi-coding-agent instead going forward"
+
+    def setUp(self):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        files = {name: Path(tmp) / f"{name.lower()}.json" for name in ("SOURCES", "BASELINE", "SIGNALS", "REPORT", "PENDING")}
+        self.enterContext(mock.patch.multiple(rules_bot, **{f"{name}_FILE": path for name, path in files.items()}))
+        self.enterContext(mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary.md")}))
+        self.args = rules_bot.build_parser().parse_args(["collect"])
+
+    @staticmethod
+    def manifest(client_id, *packages):
+        return {"id": client_id, "platforms": {"macos": {"uninstall": {"packages": list(packages)}}}}
+
+    def test_collect_refreshes_existing_sources_and_only_exempts_the_known_legacy_notice(self):
+        manifests = {
+            m["id"]: m for m in (
+                self.manifest("codex", {"id": "codex-brew", "manager": "brew", "kind": "cask", "name": "codex"}),
+                self.manifest("ollama", {"id": "ollama-brew", "manager": "brew", "kind": "formula", "name": "ollama"},
+                              {"id": "ollama-brew-app", "manager": "brew", "kind": "cask", "name": "ollama-app"}),
+                self.manifest("pi", {"id": "pi-npm", "manager": "npm", "name": self.new_pi},
+                              {"id": "pi-npm-legacy", "manager": "npm", "name": self.old_pi}),
+            )
+        }
+        rules_bot.write_json(rules_bot.SOURCES_FILE, {
+            "brewFormula": [{"name": "codex", "clientId": "codex"}],
+            "brewCask": [{"name": "ollama", "clientId": "ollama"}],
+            "npm": [{"name": self.old_pi, "clientId": "pi"}],
+        })
+
+        def main_json(url, **kwargs):
+            if url.endswith("/git/ref/heads/main"):
+                return {"object": {"sha": "1" * 40}}
+            if url.endswith("/_order.json"):
+                return {"clients": list(manifests)}
+            return manifests[url.split("/")[-2]]
+
+        def npm_doc(name):
+            notice = self.pi_notice if name == self.old_pi else "unexpected active-package deprecation"
+            return {"dist-tags": {"latest": "1.0"}, "versions": {"1.0": {"deprecated": notice}}}
+
+        def brew_index(kind):
+            if kind == "formula":
+                return {"ollama": {"versions": {"stable": "1.0"}}}
+            return {name: {"version": "1.0"} for name in ("codex", "ollama-app")}
+
+        with mock.patch.multiple(rules_bot, discover_npm=mock.Mock(return_value=[]),
+                                 discover_github=mock.Mock(return_value=[]), discover_brew_casks=mock.Mock(return_value=[])), \
+             mock.patch.object(rules_bot, "api_json", side_effect=main_json), \
+             mock.patch.object(rules_bot, "npm_doc", side_effect=npm_doc), \
+             mock.patch.object(rules_bot, "brew_index", side_effect=brew_index):
+            self.assertEqual(rules_bot.cmd_collect(self.args), 0)
+        signals = rules_bot.read_json(rules_bot.SIGNALS_FILE)
+        self.assertEqual({(r["manager"], r["name"], r["status"]) for r in signals["rows"]}, {
+            ("brew-cask", "codex", "ok"), ("brew-cask", "ollama-app", "ok"),
+            ("brew-formula", "ollama", "ok"), ("npm", self.old_pi, "expected-deprecation"),
+            ("npm", self.new_pi, "deprecated"),
+        })
+        self.assertEqual([r["name"] for r in signals["problems"]], [self.new_pi])
+
+    def test_legacy_package_with_a_different_deprecation_notice_still_alerts(self):
+        source = {"clientId": "pi", "name": self.old_pi, "expectedDeprecation": self.pi_notice}
+        doc = {"dist-tags": {"latest": "1.0"}, "versions": {"1.0": {"deprecated": "package withdrawn"}}}
+        with mock.patch.object(rules_bot, "npm_doc", return_value=doc):
+            rows = rules_bot.collect_npm({"npm": [source]}, {"packages": {}})
+        self.assertEqual(rows[0]["status"], "deprecated")
+
+    def test_collect_marks_incomplete_manifests_in_summary_and_does_not_change_baseline(self):
+        baseline = {"packages": {"brew-formula:codex": {"version": "1.0"}}}
+        rules_bot.write_json(rules_bot.BASELINE_FILE, baseline)
+        rules_bot.write_json(rules_bot.SOURCES_FILE, {"brewFormula": [{"name": "codex", "clientId": "codex"}]})
+        replies = [{"object": {"sha": "1" * 40}}, {"clients": ["codex", "ollama"]},
+                   self.manifest("codex"), urllib.error.URLError("offline")]
+        with mock.patch.object(rules_bot, "api_json", side_effect=replies), redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(rules_bot.cmd_collect(self.args), 1)
+            self.assertEqual(rules_bot.cmd_report(self.args), 0)
+        self.assertEqual(rules_bot.read_json(rules_bot.BASELINE_FILE), baseline)
+        self.assertIn("监视来源同步失败", out.getvalue())
+        self.assertIn("clients/ollama/manifest.json", out.getvalue())
+
+    def test_summary_displays_the_declared_kind(self):
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [
+            {"manager": "brew-formula", "name": "codex", "clientId": "codex", "status": "mislabelled", "actualKind": "cask"},
+            {"manager": "npm", "name": self.new_pi, "clientId": "pi", "status": "deprecated"},
+        ]})
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(rules_bot.cmd_report(self.args), 0)
+        self.assertIn("| `codex` | formula | 类型标错 | cask |", out.getvalue())
+        self.assertIn(f"| `{self.new_pi}` | npm | 已弃用 |", out.getvalue())
 
 
 class ExtractJsonTests(unittest.TestCase):
@@ -224,9 +318,8 @@ class DiscoverCaskTests(unittest.TestCase):
                 {"manager": "brew", "name": "kimi-cli", "kind": "formula"},
             ]}}},
         }]
-        with mock.patch.object(rules_bot, "fetch_main_client_manifests", return_value=manifests), \
-             mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]):
-            _, _, known_casks, _ = rules_bot.known_sets([])
+        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]):
+            _, _, known_casks, _ = rules_bot.known_sets([], manifests, rules_bot.build_sources(manifests))
         self.assertIn("kimi", known_casks)
         self.assertNotIn("kimi-cli", known_casks)
 
@@ -423,8 +516,7 @@ class TriageResilienceTests(unittest.TestCase):
         self.assertEqual(len(report["decisions"]), 20)
         self.assertEqual(report["errors"], [])
 
-    def test_same_name_in_two_signal_kinds_needs_one_verdict(self):
-        """ollama appears as both an update and a registry problem; 5 verdicts completes it."""
+    def test_registry_findings_do_not_compete_with_release_verdicts(self):
         def reply(system, user, args):
             names = re.findall(r'"name": "([^"]+)"', user)
             return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in dict.fromkeys(names)]})
@@ -434,19 +526,24 @@ class TriageResilienceTests(unittest.TestCase):
             (d / "prompts" / "triage-user.md").write_text("{{SIGNALS}}", encoding="utf-8")
             signals = {
                 "updates": [{"name": "amp"}, {"name": "ollama"}],
-                "problems": [{"name": "ollama", "status": "mislabelled"}, {"name": "codex", "status": "mislabelled"}],
+                "problems": [{"name": name, "manager": "brew-cask", "status": "mislabelled", "actualKind": "formula"}
+                             for name in ("ollama", "codex")],
                 "newCandidates": [{"manager": "npm", "name": "chat"}],
             }
             with mock.patch.object(rules_bot, "SIGNALS_FILE", d / "signals.json"), \
                  mock.patch.object(rules_bot, "REPORT_FILE", d / "report.json"), \
+                 mock.patch.object(rules_bot, "PENDING_FILE", d / "pending.json"), \
                  mock.patch.object(rules_bot, "WATCH_DIR", d), \
                  mock.patch.object(rules_bot, "startup_provider_report"), \
                  mock.patch.object(rules_bot, "call_llm", side_effect=reply):
                 rules_bot.write_json(rules_bot.SIGNALS_FILE, signals)
                 rules_bot.cmd_analyze(mock.Mock(llm_api_key="k", llm_base_url="", llm_model="m", force=False))
                 report = rules_bot.read_json(rules_bot.REPORT_FILE)
-        self.assertEqual(len(report["decisions"]), 4)  # amp, ollama, codex, chat
+                rules_bot.cmd_pending(mock.Mock())
+                pending = rules_bot.load_pending()
+        self.assertEqual({d["subject"] for d in report["decisions"]}, {"amp", "ollama", "chat"})
         self.assertEqual(report["errors"], [])
+        self.assertEqual({item["subject"] for item in pending["items"].values()}, {"ollama", "codex"})
 
     def test_retry_eventually_covers_everything(self):
         def reply(system, user, args):
@@ -741,6 +838,67 @@ class PendingTrackerTests(unittest.TestCase):
         self.assertEqual(calls[0][0], "PATCH")
         self.assertNotIn("state", calls[0][2], "already open, no state change needed")
         self.assertNotIn("fresh-agent", calls[0][2]["body"])
+
+    def test_checked_registry_signal_stays_out_of_pending_across_runs(self):
+        args = rules_bot.build_parser().parse_args(["--github-token", "test", "open-issue", "--repo", "o/r", "--fallback-repo", "o/r"])
+        row = {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "mislabelled", "actualKind": "cask"}
+        existing = {"number": 7, "state": "open", "title": rules_bot.ISSUE_TITLE, "body": ""}
+
+        def patch_issue(method, path, token, payload):
+            existing.update(payload)
+            return existing
+
+        with mock.patch.multiple(rules_bot, SIGNALS_FILE=Path(self.tmp.name) / "signals.json",
+                                 REPORT_FILE=Path(self.tmp.name) / "report.json"), \
+             mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), \
+             mock.patch.object(rules_bot, "gh_api", side_effect=patch_issue):
+            rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [row]})
+            rules_bot.cmd_pending(args)
+            rules_bot.cmd_open_issue(args)
+            self.assertIn("- [ ] **codex**", existing["body"])
+            existing["body"] = existing["body"].replace("- [ ] **codex**", "- [x] **codex**")
+
+            # A new status for the same package can arrive before the tracker reads the old checkmark.
+            changed = {**row, "status": "missing", "actualKind": ""}
+            rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [row, changed]})
+            rules_bot.cmd_pending(args)
+            args.tracker_phase = "publish"
+            rules_bot.cmd_open_issue(args)
+            self.assertIn("- [x] **codex**", existing["body"])
+            args.tracker_phase = "acknowledge"
+            rules_bot.cmd_open_issue(args)
+            self.assertIn("- [x] **codex**", existing["body"])
+            with redirect_stdout(io.StringIO()) as out:
+                rules_bot.cmd_report(args)
+            self.assertNotIn("类型标错", out.getvalue())
+            self.assertIn("不存在", out.getvalue())
+            args.tracker_phase = "publish"
+            rules_bot.cmd_open_issue(args)
+            self.assertNotIn("mislabelled", existing["body"])
+            self.assertIn("missing", existing["body"])
+            for _ in range(2):
+                rules_bot.cmd_pending(args)
+                rules_bot.cmd_open_issue(args)
+                remaining = list(rules_bot.load_pending()["items"].values())
+                self.assertEqual([item["reason"] for item in remaining], ["注册表异常：missing"])
+
+    def test_legacy_fallback_checkbox_acknowledges_the_matching_finding(self):
+        with mock.patch.multiple(rules_bot, SIGNALS_FILE=Path(self.tmp.name) / "signals.json",
+                                 REPORT_FILE=Path(self.tmp.name) / "report.json"):
+            rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {
+                **self.core, "firstSeen": rules_bot.utc_now(), "reason": "注册表异常：mislabelled",
+            }}})
+            rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [
+                {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "mislabelled", "actualKind": "cask"},
+            ]})
+            rules_bot.cmd_pending(mock.Mock())
+            existing = {"number": 7, "state": "open", "body": "- [x] **codex** <!-- rules-bot:core-change:codex -->"}
+            args = rules_bot.build_parser().parse_args(["--github-token", "test", "open-issue", "--repo", "o/r",
+                                                       "--fallback-repo", "o/r", "--tracker-phase", "acknowledge"])
+            with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing):
+                rules_bot.cmd_open_issue(args)
+            rules_bot.cmd_pending(mock.Mock())
+        self.assertEqual(rules_bot.load_pending()["items"], {})
 
     def test_issue_stays_open_when_nothing_actionable(self):
         """The issue is a permanent pinned dashboard; closing it would drop the pin."""
