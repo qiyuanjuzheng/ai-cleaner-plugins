@@ -52,6 +52,8 @@ BASELINE_FILE = WATCH_DIR / "baseline.json"
 SOURCES_FILE = WATCH_DIR / "sources.json"
 SIGNALS_FILE = WATCH_DIR / "signals.json"
 REPORT_FILE = WATCH_DIR / "report.json"
+PENDING_FILE = WATCH_DIR / "pending.json"
+PENDING_TTL_DAYS = 30
 PLUGINS_DIR = REPO_ROOT / "plugins"
 MAIN_REPO_RAW = "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner/main"
 GITHUB_API = "https://api.github.com"
@@ -103,18 +105,6 @@ def tolerate(label: str, fn, default=None):
 
 def is_newer(candidate: str, baseline: str | None) -> bool:
     """True when candidate is strictly newer than baseline (first sighting counts as new)."""
-    if not candidate:
-        return False
-    if not baseline:
-        return True
-    if candidate == baseline:
-        return False
-    try:
-        return parse_version(candidate) > parse_version(baseline)
-    except (TypeError, ValueError):  # non-numeric tags fall back to "changed"
-        return True
-
-def is_newer(candidate: str, baseline: str | None) -> bool:
     if not candidate:
         return False
     if not baseline:
@@ -700,6 +690,211 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Issue (single rolling tracker)
+# ---------------------------------------------------------------------------
+
+ISSUE_TITLE = "[rules-bot] 待处理的规则变更"
+ISSUE_LABEL = "rules-bot"
+ACTION_LABELS = {
+    "core-change": ("内置规则需修改", "qiyuanjuzheng/ai-cleaner"),
+    "extension": ("追加规则 (extension)", "qiyuanjuzheng/ai-cleaner-plugins"),
+    "new-plugin": ("新插件", "qiyuanjuzheng/ai-cleaner-plugins"),
+}
+
+
+def gh_api(method: str, path: str, token: str, payload: dict[str, Any] | None = None) -> Any:
+    """Call the GitHub REST API with the token. Returns parsed JSON or None on 404."""
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = urllib.request.Request(
+        f"{GITHUB_API}{path}",
+        data=body,
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "ai-cleaner-rules-bot", "Content-Type": "application/json"},
+        method=method,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+            raw = response.read().decode("utf-8")
+            return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def find_tracker_issue(token: str, repo: str) -> dict[str, Any] | None:
+    query = f'repo:{repo} is:issue in:title "{ISSUE_TITLE}"'
+    result = gh_api("GET", f"/search/issues?q={urllib.parse.quote(query)}", token) or {}
+    items = result.get("items", [])
+    return items[0] if items else None
+
+
+def plugin_skeleton(decision: dict[str, Any], signals: dict[str, Any]) -> str:
+    """Render a Client Pack v1 skeleton for a new-plugin decision. Paths are deliberately placeholders."""
+    candidate = next((c for c in signals.get("newCandidates", []) if c["name"] == decision.get("subject")), {})
+    raw_id = candidate.get("name", decision.get("subject", "new-client")).split("/")[-1].lower()
+    pack_id = re.sub(r"[^a-z0-9-]", "-", raw_id).strip("-")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,38}", pack_id):
+        pack_id = f"{pack_id}-ai" if len(pack_id) < 2 else pack_id
+    name = candidate.get("name") or pack_id
+    homepage = candidate.get("url", "")
+    skeleton = {
+        "$schema": "../../protocol/client-pack-v1.schema.json",
+        "schemaVersion": "1.0",
+        "id": pack_id,
+        "kind": "client",
+        "version": "0.1.0",
+        "minCoreVersion": "2.0.0",
+        "name": name,
+        "homepage": homepage,
+        "description": "TODO: 一句话描述该客户端的本地数据（会话/缓存/日志）",
+        "protectedSummary": "TODO: 已保护哪些凭据/配置",
+        "accentColor": "#5B6CFF",
+        "platforms": {
+            "macos": {"rules": [{"id": f"{pack_id}-cache", "displayName": "TODO 显示名", "path": "{caches}/TODO", "category": "cache", "mode": "directory", "explanation": "TODO 说明"}]},
+            "windows": {"rules": [{"id": f"{pack_id}-cache", "displayName": "TODO 显示名", "path": "{localAppData}/TODO", "category": "cache", "mode": "directory", "explanation": "TODO 说明"}]},
+            "linux": {"rules": [{"id": f"{pack_id}-cache", "displayName": "TODO 显示名", "path": "{xdgCache}/todo", "category": "cache", "mode": "directory", "explanation": "TODO 说明"}]},
+        },
+    }
+    return "```json\n" + json.dumps(skeleton, ensure_ascii=False, indent=2) + "\n```"
+
+
+def pending_key(decision: dict[str, Any]) -> str:
+    """Stable identity for a tracker item across runs."""
+    return f"{decision.get('action')}:{decision.get('subject')}"
+
+
+def load_pending() -> dict[str, Any]:
+    if PENDING_FILE.is_file():
+        data = read_json(PENDING_FILE)
+        return data if isinstance(data, dict) and "items" in data else {"items": {}}
+    return {"items": {}}
+
+
+def merge_pending(pending: dict[str, Any], decisions: list[dict[str, Any]], now: str) -> dict[str, Any]:
+    """Add new actionable decisions; keep firstSeen for existing ones."""
+    items = pending.get("items", {})
+    for decision in decisions:
+        if decision.get("action") not in ACTION_LABELS:
+            continue
+        key = pending_key(decision)
+        if key not in items:
+            items[key] = {**decision, "firstSeen": now}
+        else:
+            items[key] = {**decision, "firstSeen": items[key]["firstSeen"]}
+    return {"schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
+
+
+def checked_keys_in_issue(body: str) -> set[str]:
+    """Keys whose checkbox the maintainer ticked: `- [x] <!-- rules-bot:key -->`."""
+    keys: set[str] = set()
+    for match in re.finditer(r"-\s+\[x\][^\n]*?<!--\s*rules-bot:([^\s]+?)\s*-->", body):
+        keys.add(match.group(1))
+    return keys
+
+
+def tracker_item(key: str, text: str) -> str:
+    return f"- [ ] {text} <!-- rules-bot:{key} -->"
+
+
+def prune_pending(pending: dict[str, Any], done: set[str], now: str) -> dict[str, Any]:
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=PENDING_TTL_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    items = {}
+    for key, item in pending.get("items", {}).items():
+        if key in done or item.get("firstSeen", "") < cutoff:
+            continue
+        items[key] = item
+    return {"schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
+
+
+def cmd_pending(args: argparse.Namespace) -> int:
+    """Merge today's actionable decisions into _watch/pending.json."""
+    report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
+    signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
+    decisions = list(report.get("decisions", []))
+    decided = {d.get("subject") for d in decisions}
+    for row in signals.get("problems", []):
+        if row["name"] not in decided and row["status"] != "unreachable":
+            decisions.append({"subject": row["name"], "action": "core-change", "confidence": "high", "reason": f"注册表异常：{row['status']}", "evidence": row.get("deprecatedNotice") or row.get("actualKind") or ""})
+    pending = merge_pending(load_pending(), decisions, utc_now())
+    write_json(PENDING_FILE, pending)
+    print(f"pending tracker items: {len(pending['items'])}")
+    return 0
+
+
+def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: dict[str, Any], run_url: str) -> tuple[str, int]:
+    decisions = list(pending.get("items", {}).values())
+    core = [d for d in decisions if d.get("action") == "core-change"]
+    extensions = [d for d in decisions if d.get("action") == "extension"]
+    plugins = [d for d in decisions if d.get("action") == "new-plugin"]
+    actionable = len(core) + len(extensions) + len(plugins)
+
+    lines = [
+        f"> 这个 Issue 由 [rules-bot]({run_url or 'https://github.com/qiyuanjuzheng/ai-cleaner-plugins/actions/workflows/rules-bot.yml'}) 每天自动更新。处理完一项就把它的 `- [ ]` 改成 `- [x]`，下次巡检会自动移除；{PENDING_TTL_DAYS} 天内没再出现变化的项也会自动消失。",
+        "",
+        f"最近一次巡检：{report.get('generatedAt', utc_now())} · 模型 `{report.get('model', '')}`",
+        "",
+    ]
+    if actionable == 0:
+        lines.append("目前没有待处理的规则变更。✅")
+        return "\n".join(lines), 0
+
+    def section(title: str, intro: str, items: list[dict[str, Any]]) -> None:
+        if not items:
+            return
+        lines.extend(["## " + title, "", intro, ""])
+        for d in items:
+            head = f"**{md_cell(d.get('subject'))}** — {md_cell(d.get('reason'), 300)}"
+            lines.append(tracker_item(pending_key(d), head))
+            lines.append(f"  - 置信度 `{md_cell(d.get('confidence'))}` · 证据：{md_cell(d.get('evidence'), 300)} · 首次发现 {(d.get('firstSeen') or '')[:10]}")
+        lines.append("")
+
+    section("需要去主仓库 `ai-cleaner` 修改内置规则", "这些改不了插件仓库，需要改 `clients/<id>/manifest.json` 并发版。", core)
+    section("可以在本仓库追加 extension pack", "只追加扫描路径，不涉及卸载和受保护路径。", extensions)
+    section("建议新建 client pack", "骨架在下方，路径全部是 TODO 占位——**必须**核实后填写，不要直接用 LLM 猜的路径。", plugins)
+    for d in plugins:
+        lines.extend([f"### `{md_cell(d.get('subject'))}`", "", plugin_skeleton(d, signals), ""])
+    return "\n".join(lines), actionable
+
+
+def cmd_open_issue(args: argparse.Namespace) -> int:
+    """Sync the single rolling tracker issue from _watch/pending.json.
+
+    Maintainer workflow: tick a `- [ ]` checkbox in the issue. The next run reads the
+    issue body, drops ticked keys from pending.json, and rewrites the body.
+    """
+    token = args.github_token
+    if not token:
+        print("::warning::no GitHub token; skipping issue update")
+        return 0
+    pending = load_pending()
+    report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {}
+    signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
+    run_url = os.environ.get("GITHUB_RUN_URL", "")
+    existing = find_tracker_issue(token, args.repo)
+
+    if existing and existing.get("state") == "open" and existing.get("body"):
+        done = checked_keys_in_issue(existing["body"])
+        if done:
+            pending = prune_pending(pending, done, utc_now())
+            write_json(PENDING_FILE, pending)
+            print(f"removed {len(done)} ticked item(s) from pending")
+
+    body, actionable = render_issue_body(pending, report, signals, run_url)
+    if existing:
+        number = existing["number"]
+        state = "open" if actionable else "closed"
+        if existing.get("state") != state or existing.get("body") != body:
+            gh_api("PATCH", f"/repos/{args.repo}/issues/{number}", token, {"body": body, "state": state})
+            print(f"{'updated' if state == 'open' else 'closed'} tracker issue #{number} ({actionable} actionable)")
+        return 0
+    if actionable == 0:
+        return 0
+    created = gh_api("POST", f"/repos/{args.repo}/issues", token, {"title": ISSUE_TITLE, "body": body, "labels": [ISSUE_LABEL]})
+    print(f"created tracker issue #{created['number']} ({actionable} actionable)")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
@@ -723,6 +918,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     report = sub.add_parser("report", help="print Markdown summary")
     report.set_defaults(func=cmd_report)
+
+    issue = sub.add_parser("open-issue", help="create or update the single rolling tracker issue")
+    issue.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "qiyuanjuzheng/ai-cleaner-plugins"))
+    issue.set_defaults(func=cmd_open_issue)
+
+    pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json")
+    pending.set_defaults(func=cmd_pending)
     return parser
 
 

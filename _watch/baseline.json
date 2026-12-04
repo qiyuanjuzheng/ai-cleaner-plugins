@@ -585,7 +585,7 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.29.3"
+      "version": "0.29.4"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
@@ -605,5 +605,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T01:26:00Z"
+  "updatedAt": "2026-12-04T01:35:35Z"
 }

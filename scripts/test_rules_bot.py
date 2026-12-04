@@ -195,5 +195,106 @@ class WriteJsonTests(unittest.TestCase):
         self.assertEqual(text, json.dumps({"a": {"c": 3, "d": 2}, "b": 1}, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
+class PendingTrackerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.patcher = mock.patch.object(rules_bot, "PENDING_FILE", Path(self.tmp.name) / "pending.json")
+        self.patcher.start()
+        self.core = {"subject": "codex", "action": "core-change", "confidence": "high", "reason": "kind", "evidence": "cask"}
+        self.plugin = {"subject": "fresh-agent", "action": "new-plugin", "confidence": "medium", "reason": "cli", "evidence": "npm"}
+        self.none = {"subject": "chat", "action": "none", "confidence": "high", "reason": "sdk", "evidence": ""}
+
+    def tearDown(self):
+        self.patcher.stop()
+        self.tmp.cleanup()
+
+    def test_merge_pending_skips_none_and_keeps_first_seen(self):
+        pending = rules_bot.merge_pending({"items": {}}, [self.core, self.plugin, self.none], "2026-12-04T00:00:00Z")
+        self.assertEqual(set(pending["items"]), {"core-change:codex", "new-plugin:fresh-agent"})
+        updated = rules_bot.merge_pending(pending, [{**self.core, "reason": "changed"}], "2026-12-05T00:00:00Z")
+        self.assertEqual(updated["items"]["core-change:codex"]["firstSeen"], "2026-12-04T00:00:00Z")
+        self.assertEqual(updated["items"]["core-change:codex"]["reason"], "changed")
+
+    def test_checked_keys_detected_from_issue_body(self):
+        body = "- [ ] **codex** — kind <!-- rules-bot:core-change:codex -->\n- [x] **fresh-agent** — cli <!-- rules-bot:new-plugin:fresh-agent -->\n"
+        self.assertEqual(rules_bot.checked_keys_in_issue(body), {"new-plugin:fresh-agent"})
+
+    def test_prune_pending_removes_done_and_expired(self):
+        pending = {"items": {
+            "core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"},
+            "new-plugin:fresh-agent": {**self.plugin, "firstSeen": "2026-12-04T00:00:00Z"},
+            "core-change:old": {**self.core, "firstSeen": "2020-01-01T00:00:00Z"},
+        }}
+        pruned = rules_bot.prune_pending(pending, {"new-plugin:fresh-agent"}, "2026-12-05T00:00:00Z")
+        self.assertEqual(set(pruned["items"]), {"core-change:codex"})
+
+    def test_plugin_skeleton_has_placeholder_paths_and_valid_id(self):
+        signals = {"newCandidates": [{"manager": "npm", "name": "@acme/Fresh_Agent", "url": "https://www.npmjs.com/package/@acme/Fresh_Agent"}]}
+        text = rules_bot.plugin_skeleton(self.plugin, signals)
+        manifest = json.loads(text.strip("`").replace("json\n", "", 1))
+        self.assertEqual(manifest["id"], "fresh-agent")
+        self.assertEqual(manifest["kind"], "client")
+        self.assertIn("TODO", manifest["platforms"]["macos"]["rules"][0]["path"])
+
+    def test_render_issue_body_sections_and_count(self):
+        pending = {"items": {
+            "core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"},
+            "new-plugin:fresh-agent": {**self.plugin, "firstSeen": "2026-12-04T00:00:00Z"},
+        }}
+        body, count = rules_bot.render_issue_body(pending, {"generatedAt": "x", "model": "m"}, {}, "https://run")
+        self.assertEqual(count, 2)
+        self.assertIn("需要去主仓库", body)
+        self.assertIn("建议新建 client pack", body)
+        self.assertIn("<!-- rules-bot:core-change:codex -->", body)
+        self.assertIn("```json", body)
+
+    def test_open_issue_creates_when_absent(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"}}})
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            if method == "GET":
+                return {"items": []}
+            return {"number": 7}
+        args = mock.Mock(github_token="t", repo="o/r")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=None), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        post = [c for c in calls if c[0] == "POST"]
+        self.assertEqual(len(post), 1)
+        self.assertEqual(post[0][2]["labels"], ["rules-bot"])
+        self.assertIn("<!-- rules-bot:core-change:codex -->", post[0][2]["body"])
+
+    def test_open_issue_respects_ticked_checkbox(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {
+            "core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"},
+            "new-plugin:fresh-agent": {**self.plugin, "firstSeen": "2026-12-04T00:00:00Z"},
+        }})
+        existing = {"number": 7, "state": "open", "body": "- [x] **fresh-agent** <!-- rules-bot:new-plugin:fresh-agent -->"}
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 7}
+        args = mock.Mock(github_token="t", repo="o/r")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        remaining = rules_bot.load_pending()["items"]
+        self.assertEqual(set(remaining), {"core-change:codex"})
+        self.assertEqual(calls[0][0], "PATCH")
+        self.assertEqual(calls[0][2]["state"], "open")
+        self.assertNotIn("fresh-agent", calls[0][2]["body"])
+
+    def test_open_issue_closes_when_nothing_actionable(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
+        existing = {"number": 7, "state": "open", "body": "old"}
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            return {"number": 7}
+        args = mock.Mock(github_token="t", repo="o/r")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        self.assertEqual(calls[0][2]["state"], "closed")
+
+
 if __name__ == "__main__":
     unittest.main()

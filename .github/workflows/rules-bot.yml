@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: rules-bot
@@ -55,6 +56,16 @@ jobs:
         if: always()
         run: python3 scripts/rules_bot.py report || true
 
+      - name: Merge actionable decisions into pending tracker
+        if: always()
+        run: python3 scripts/rules_bot.py pending
+
+      - name: Update tracker issue
+        if: always()
+        env:
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/rules_bot.py open-issue
+
       - name: Upload run artifacts
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -71,7 +82,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _watch/baseline.json
+          git add _watch/baseline.json _watch/pending.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(rules-bot): update watch baseline [skip ci]"
           # checkout uses persist-credentials: false, so push with the token explicitly
