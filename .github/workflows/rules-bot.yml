@@ -56,6 +56,10 @@ jobs:
         if: always()
         run: python3 scripts/rules_bot.py report || true
 
+      - name: Remember rejected candidates
+        if: always()
+        run: python3 scripts/rules_bot.py verdicts
+
       - name: Merge actionable decisions into pending tracker
         if: always()
         run: python3 scripts/rules_bot.py pending

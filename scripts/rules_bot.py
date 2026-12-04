@@ -187,6 +187,89 @@ def load_baseline() -> dict[str, Any]:
     return {"schemaVersion": WATCH_SCHEMA_VERSION, "packages": {}, "discovered": {}}
 
 
+# ---------------------------------------------------------------------------
+# Discovery memory: remember what the LLM already judged so we never pay for it twice
+# ---------------------------------------------------------------------------
+
+def candidate_key(candidate: dict[str, Any]) -> str:
+    return f"{candidate['manager']}:{candidate['name']}"
+
+
+def candidate_fingerprint(candidate: dict[str, Any]) -> str:
+    """Cheap hash of the fields a verdict depends on. If these change, re-triage."""
+    import hashlib
+
+    payload = "\x1f".join(
+        str(candidate.get(k, "")) for k in ("manager", "name", "description", "homepage", "repositorySlug")
+    )
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def discovered_record(baseline: dict[str, Any], key: str) -> dict[str, Any]:
+    """Read a discovered entry. Legacy format was a bare firstSeen string."""
+    raw = baseline.get("discovered", {}).get(key)
+    if raw is None:
+        return {}
+    if isinstance(raw, str):
+        return {"firstSeen": raw}
+    return dict(raw)
+
+
+def first_seen_of(baseline: dict[str, Any], candidate: dict[str, Any]) -> str:
+    return discovered_record(baseline, candidate_key(candidate)).get("firstSeen", utc_now())
+
+
+def already_rejected(baseline: dict[str, Any], candidate: dict[str, Any]) -> bool:
+    """True when the LLM judged this exact candidate 'none' and nothing about it changed."""
+    record = discovered_record(baseline, candidate_key(candidate))
+    return record.get("verdict") == "none" and record.get("fp") == candidate_fingerprint(candidate)
+
+
+def with_first_seen(baseline: dict[str, Any], candidates: list[dict[str, Any]]) -> None:
+    """Stamp firstSeen (from baseline when known, else now) onto every candidate in place."""
+    for candidate in candidates:
+        candidate["firstSeen"] = first_seen_of(baseline, candidate)
+
+
+def merge_discovered(baseline: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    """Carry forward existing records (including verdicts) and add new sightings."""
+    discovered = dict(baseline.get("discovered", {}))
+    for candidate in candidates:
+        key = candidate_key(candidate)
+        if key not in discovered:
+            discovered[key] = {"firstSeen": candidate.get("firstSeen", utc_now())}
+    return discovered
+
+
+def record_verdicts(baseline: dict[str, Any], candidates: list[dict[str, Any]], decisions: list[dict[str, Any]]) -> int:
+    """Persist 'none' verdicts into baseline.discovered so the candidate is never re-sent.
+
+    Only 'none' is sticky: actionable decisions live in pending.json until a human
+    ticks them, and re-sending those would just re-create the same item.
+    Returns the number of newly recorded verdicts.
+    """
+    by_name = {d.get("subject"): d for d in decisions}
+    discovered = baseline.setdefault("discovered", {})
+    recorded = 0
+    for candidate in candidates:
+        decision = by_name.get(candidate["name"])
+        if not decision or decision.get("action") != "none":
+            continue
+        key = candidate_key(candidate)
+        record = discovered_record(baseline, key)
+        record.update(
+            firstSeen=record.get("firstSeen", candidate.get("firstSeen", utc_now())),
+            verdict="none",
+            fp=candidate_fingerprint(candidate),
+            judgedAt=utc_now(),
+            reason=(decision.get("reason") or "")[:200],
+        )
+        if discovered.get(key) != record:
+            recorded += 1
+        discovered[key] = record
+    return recorded
+
+
 def npm_doc(name: str) -> dict[str, Any] | None:
     """Full packument (needed for time + repository); large for popular packages, so cached per run."""
     return tolerate(
@@ -362,7 +445,6 @@ def discover_npm(baseline: dict[str, Any], known_names: set[str], known_repos: s
             if name in candidates:
                 candidates[name]["queries"].append(query)
                 continue
-            key = f"npm:{name}"
             candidates[name] = {
                 "manager": "npm",
                 "name": name,
@@ -373,10 +455,10 @@ def discover_npm(baseline: dict[str, Any], known_names: set[str], known_repos: s
                 "url": links.get("npm", f"https://www.npmjs.com/package/{name}"),
                 "keywords": (package.get("keywords") or [])[:12],
                 "lastPublish": package.get("date", ""),
-                "firstSeen": baseline["discovered"].get(key, utc_now()),
                 "queries": [query],
             }
     results = sorted(candidates.values(), key=lambda c: -c["weeklyDownloads"])
+    with_first_seen(baseline, results)
     for item in results:
         item["queries"] = sorted(set(item["queries"]))
     return results
@@ -403,7 +485,6 @@ def discover_github(baseline: dict[str, Any], known_repos: set[str], token: str)
             if full_name in candidates:
                 candidates[full_name]["queries"].append(query)
                 continue
-            key = f"github:{full_name}"
             candidates[full_name] = {
                 "manager": "github",
                 "name": full_name,
@@ -412,10 +493,10 @@ def discover_github(baseline: dict[str, Any], known_repos: set[str], token: str)
                 "language": item.get("language") or "",
                 "createdAt": item.get("created_at", ""),
                 "url": item.get("html_url", f"https://github.com/{full_name}"),
-                "firstSeen": baseline["discovered"].get(key, utc_now()),
                 "queries": [query],
             }
     results = sorted(candidates.values(), key=lambda c: -c["stars"])
+    with_first_seen(baseline, results)
     for item in results:
         item["queries"] = sorted(set(item["queries"]))
     return results
@@ -464,7 +545,6 @@ def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_i
         haystack = " ".join([token, " ".join(entry.get("name") or []), entry.get("desc") or ""])
         if CASK_NOISE.search(haystack) or not CASK_STRONG.search(haystack):
             continue
-        key = f"brew-cask:{token}"
         candidates[token] = {
             "manager": "brew-cask",
             "name": token,
@@ -473,9 +553,10 @@ def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_i
             "homepage": entry.get("homepage", ""),
             "url": f"https://formulae.brew.sh/cask/{token}",
             "autoUpdates": bool(entry.get("auto_updates")),
-            "firstSeen": baseline["discovered"].get(key, utc_now()),
         }
-    return sorted(candidates.values(), key=lambda c: c["name"])
+    results = sorted(candidates.values(), key=lambda c: c["name"])
+    with_first_seen(baseline, results)
+    return results
 
 
 def known_sets(rows: list[dict[str, Any]]) -> tuple[set[str], set[str], set[str], set[str]]:
@@ -543,12 +624,12 @@ def cmd_collect(args: argparse.Namespace) -> int:
     # Candidates stay "new" for DISCOVERY_WINDOW_DAYS after first sighting so the LLM
     # sees them across runs until a decision is recorded, then drop out of the report.
     cutoff = (datetime.now(timezone.utc) - timedelta(days=DISCOVERY_WINDOW_DAYS)).strftime("%Y-%m-%d")
-    fresh = [c for c in code_candidates if c["firstSeen"][:10] >= cutoff][:MAX_CANDIDATES]
+    fresh = [c for c in code_candidates if c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)][:MAX_CANDIDATES]
     # Cask candidates arrive alphabetically and the catalogue has no "recently added" field,
     # so a plain cap would permanently hide everything after the cut. On the very first run
     # (no casks recorded yet) send the whole batch so the LLM triages each one once; after
     # that only newly sighted casks flow in and the cap just bounds the trickle.
-    fresh_casks = [c for c in cask_candidates if c["firstSeen"][:10] >= cutoff]
+    fresh_casks = [c for c in cask_candidates if c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)]
     first_cask_run = not any(k.startswith("brew-cask:") for k in baseline.get("discovered", {}))
     if not first_cask_run and len(fresh_casks) > MAX_CASK_CANDIDATES:
         fresh_casks = sorted(fresh_casks, key=lambda c: c["firstSeen"], reverse=True)[:MAX_CASK_CANDIDATES]
@@ -563,10 +644,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
             for r in rows
             if r.get("version")
         },
-        "discovered": {
-            **baseline.get("discovered", {}),
-            **{f"{c['manager']}:{c['name']}": c["firstSeen"] for c in merged},
-        },
+        "discovered": merge_discovered(baseline, merged),
     }
     write_json(BASELINE_FILE, next_baseline)
     write_json(
@@ -902,6 +980,24 @@ def cmd_pending(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verdicts(args: argparse.Namespace) -> int:
+    """Persist the LLM's 'none' verdicts into baseline.discovered so those candidates are never re-sent."""
+    report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
+    signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
+    candidates = signals.get("newCandidates", [])
+    decisions = report.get("decisions", [])
+    if not candidates or not decisions:
+        return 0
+    baseline = load_baseline()
+    recorded = record_verdicts(baseline, candidates, decisions)
+    if recorded:
+        baseline["updatedAt"] = utc_now()
+        write_json(BASELINE_FILE, baseline)
+    judged_none = sum(1 for d in decisions if d.get("action") == "none")
+    print(f"recorded {recorded} new 'none' verdict(s); {judged_none} judged none this run")
+    return 0
+
+
 def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: dict[str, Any], run_url: str) -> tuple[str, int]:
     decisions = list(pending.get("items", {}).values())
     core = [d for d in decisions if d.get("action") == "core-change"]
@@ -1013,6 +1109,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json")
     pending.set_defaults(func=cmd_pending)
+
+    verdicts = sub.add_parser("verdicts", help="remember candidates the LLM judged 'none' so they are not re-sent")
+    verdicts.set_defaults(func=cmd_verdicts)
     return parser
 
 

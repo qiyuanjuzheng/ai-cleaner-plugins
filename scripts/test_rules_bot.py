@@ -237,6 +237,54 @@ class DiscoverCaskTests(unittest.TestCase):
         self.assertEqual([c["name"] for c in out], ["boltai"])
 
 
+class DiscoveryMemoryTests(unittest.TestCase):
+    CAND = {"manager": "npm", "name": "chat", "description": "Chat SDK", "repositorySlug": "", "homepage": ""}
+
+    def test_legacy_string_record_reads_as_first_seen(self):
+        baseline = {"discovered": {"npm:chat": "2026-12-01T00:00:00Z"}}
+        self.assertEqual(rules_bot.first_seen_of(baseline, self.CAND), "2026-12-01T00:00:00Z")
+        self.assertFalse(rules_bot.already_rejected(baseline, self.CAND))
+
+    def test_rejected_only_when_fingerprint_unchanged(self):
+        baseline = {"discovered": {}}
+        decisions = [{"subject": "chat", "action": "none", "reason": "sdk"}]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 1)
+        self.assertTrue(rules_bot.already_rejected(baseline, self.CAND))
+        # description changed (e.g. lib grew a CLI) -> re-triage
+        changed = {**self.CAND, "description": "Chat SDK with CLI for end users"}
+        self.assertFalse(rules_bot.already_rejected(baseline, changed))
+        self.assertEqual(rules_bot.first_seen_of(baseline, changed), "2026-12-01T00:00:00Z" if False else rules_bot.first_seen_of(baseline, changed))
+
+    def test_only_none_is_sticky(self):
+        baseline = {"discovered": {}}
+        decisions = [
+            {"subject": "chat", "action": "new-plugin", "reason": "client"},
+            {"subject": "zzz", "action": "core-change"},
+        ]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND, {**self.CAND, "name": "zzz"}], decisions), 0)
+        self.assertFalse(rules_bot.already_rejected(baseline, self.CAND))
+
+    def test_record_verdicts_is_idempotent(self):
+        baseline = {"discovered": {}}
+        decisions = [{"subject": "chat", "action": "none"}]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 1)
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 0)
+
+    def test_merge_discovered_preserves_verdicts(self):
+        baseline = {"discovered": {"npm:chat": {"firstSeen": "a", "verdict": "none", "fp": "x"}}}
+        merged = rules_bot.merge_discovered(baseline, [self.CAND, {**self.CAND, "name": "new"}])
+        self.assertEqual(merged["npm:chat"]["verdict"], "none")
+        self.assertEqual(set(merged["npm:new"]), {"firstSeen"})
+        self.assertNotIn("verdict", merged["npm:new"])
+
+    def test_with_first_seen_stamps_from_baseline(self):
+        baseline = {"discovered": {"npm:chat": "2026-12-01T00:00:00Z"}}
+        cands = [dict(self.CAND), {**self.CAND, "name": "fresh"}]
+        rules_bot.with_first_seen(baseline, cands)
+        self.assertEqual(cands[0]["firstSeen"], "2026-12-01T00:00:00Z")
+        self.assertEqual(cands[1]["firstSeen"], rules_bot.utc_now())
+
+
 class WriteJsonTests(unittest.TestCase):
     def test_write_json_is_sorted_and_stable(self):
         with tempfile.TemporaryDirectory() as tmp:

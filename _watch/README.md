@@ -42,7 +42,13 @@ python3 scripts/rules_bot.py sources   # 重新生成 sources.json
 
 第一次运行只建立基线，不会把 24 个包全部报成「更新」。之后每天只有真正的版本变化才会触发 LLM 判定。新候选在首次发现后 14 天内持续出现在报告里，超过 14 天后不再打扰。
 
-> cask 候选首次运行时会有一批（目前约 100 个，npm/GitHub 候选只有十几个），因为 Homebrew 目录是全量扫的、没有「最近新增」字段。LLM 一次批量判定后，之后只有新出现的才进报告。
+> cask 候选首次运行时会有一批（目前约 76 个，npm/GitHub 候选只有十几个），因为 Homebrew 目录是全量扫的、没有「最近新增」字段。LLM 一次批量判定后，之后只有新出现的才进报告。
+
+## 判定记忆
+
+LLM 判为 `none` 的候选会记到 `_watch/baseline.json`（`discovered[key].verdict = "none"`），**之后不再送 LLM**。只有候选的 name / description / homepage 变了（比如一个库后来加了 CLI 变成客户端），才会重新判定。
+
+判为 `new-plugin` / `core-change` 的不记忆——它们进 pending → Issue，直到人处理完勾掉。
 
 ## 处理 Issue 里的待办
 
