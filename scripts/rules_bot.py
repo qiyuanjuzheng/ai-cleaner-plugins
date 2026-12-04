@@ -634,7 +634,8 @@ def cmd_collect(args: argparse.Namespace) -> int:
     if not first_cask_run and len(fresh_casks) > MAX_CASK_CANDIDATES:
         fresh_casks = sorted(fresh_casks, key=lambda c: c["firstSeen"], reverse=True)[:MAX_CASK_CANDIDATES]
     fresh += fresh_casks
-    merged = code_candidates + cask_candidates
+    merged = code_candidates + cask_candidates + discover_via_llm(baseline)
+    fresh += [c for c in merged if c["manager"] == "llm" and c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)]
 
     next_baseline = {
         "schemaVersion": WATCH_SCHEMA_VERSION,
@@ -775,6 +776,122 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# LLM-driven discovery (weekly): ask the model what's new, then verify every URL.
+# The model only proposes; a candidate reaches the tracker only if its homepage
+# actually resolves and it is not already a known client.
+# ---------------------------------------------------------------------------
+
+LLM_DISCOVERY_FILE = WATCH_DIR / "llm-discovery.json"
+MAX_LLM_CANDIDATES = 30
+
+
+def discover_via_llm(baseline: dict[str, Any]) -> list[dict[str, Any]]:
+    """Candidates the weekly LLM discovery verified. Empty between weekly runs or on failure."""
+    if not LLM_DISCOVERY_FILE.is_file():
+        return []
+    doc = read_json(LLM_DISCOVERY_FILE)
+    results = [dict(c) for c in doc.get("verified", [])]
+    with_first_seen(baseline, results)
+    return results
+
+
+def http_status(url: str, timeout: int = 15) -> int:
+    """Return the HTTP status for a URL, following redirects. 0 means unreachable."""
+    if not url:
+        return 0
+    if not re.match(r"^https?://", url):
+        url = "https://" + url
+    request = urllib.request.Request(url, headers={"User-Agent": "ai-cleaner-rules-bot"}, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        # Some sites reject HEAD; a GET often works. 4xx/5xx after GET is a real miss.
+        if error.code in (403, 405, 501):
+            request = urllib.request.Request(url, headers={"User-Agent": "ai-cleaner-rules-bot"})
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    return response.status
+            except urllib.error.HTTPError as second:
+                return second.code
+            except Exception:  # noqa: BLE001
+                return 0
+        return error.code
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def verify_llm_candidates(raw: list[dict[str, Any]], known_ids: set[str], known_casks: set[str], known_names: set[str], token: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Drop hallucinations: keep only candidates whose homepage resolves and which are not already covered.
+
+    Returns (verified, rejected) where rejected carries a reason for the Step Summary.
+    """
+    verified: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw:
+        name = str(item.get("name") or "").strip()
+        homepage = str(item.get("homepage") or "").strip()
+        repo_slug = normalize_github_slug(str(item.get("github") or ""))
+        slug = name.lower()
+        slug = re.sub(r"[^a-z0-9-]", "-", slug).strip("-")
+        if not name or slug in seen:
+            continue
+        seen.add(slug)
+        if slug in known_ids or slug in known_casks or slug in known_names or CASK_TOKEN_ALIASES.get(slug) in known_ids:
+            rejected.append({**item, "reason": "already supported"})
+            continue
+        status = http_status(homepage)
+        if status == 0 or status >= 400:
+            rejected.append({**item, "reason": f"homepage unreachable (HTTP {status or 'n/a'})"})
+            continue
+        stars, created = 0, ""
+        if repo_slug:
+            repo = tolerate(f"github repo {repo_slug}", lambda s=repo_slug: api_json(f"{GITHUB_API}/repos/{s}", github_token=token))
+            if repo and "id" in repo:
+                stars = repo.get("stargazers_count", 0)
+                created = repo.get("created_at", "")
+        verified.append(
+            {
+                "manager": "llm",
+                "name": name,
+                "description": str(item.get("description") or "").strip(),
+                "homepage": homepage,
+                "repositorySlug": repo_slug,
+                "url": homepage or (f"https://github.com/{repo_slug}" if repo_slug else ""),
+                "stars": stars,
+                "createdAt": created,
+                "category": str(item.get("category") or "").strip(),
+                "claimedRelease": str(item.get("released") or "").strip(),
+            }
+        )
+    return verified, rejected
+
+
+def cmd_discover_llm(args: argparse.Namespace) -> int:
+    if not args.llm_api_key:
+        print("::warning::LLM_API_KEY is not configured; skipping LLM discovery")
+        return 0
+    prompts_dir = WATCH_DIR / "prompts"
+    system_prompt = (prompts_dir / "discover-system.md").read_text(encoding="utf-8")
+    user_prompt = (prompts_dir / "discover-user.md").read_text(encoding="utf-8").replace("{{TODAY}}", utc_now()[:10])
+    raw = extract_json(call_llm(system_prompt, user_prompt, args)).get("candidates", [])
+    if not isinstance(raw, list):
+        raise ValueError("LLM reply field 'candidates' must be a list")
+    _, _, known_casks, known_ids = known_sets([])
+    known_names = {s["name"] for s in build_sources(fetch_main_client_manifests()).get("npm", [])}
+    verified, rejected = verify_llm_candidates(raw, known_ids, known_casks, known_names, args.github_token)
+    write_json(
+        LLM_DISCOVERY_FILE,
+        {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "verified": verified, "rejected": rejected},
+    )
+    print(f"LLM proposed {len(raw)}; verified {len(verified)}; rejected {len(rejected)}")
+    for item in rejected:
+        print(f"  - {item.get('name')}: {item['reason']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -834,6 +951,8 @@ def cmd_report(args: argparse.Namespace) -> int:
                 heat = f"★{item['stars']}"
             elif item["manager"] == "brew-cask":
                 heat = "v" + item.get("version", "").split(",")[0][:16]
+            elif item["manager"] == "llm":
+                heat = f"★{item.get('stars', 0)}" if item.get("stars") else "LLM"
             else:
                 heat = f"{item['weeklyDownloads']:,}/周"
             lines.append(f"| {md_cell(item['name'])} | {md_cell(item['manager'])} | {heat} | {md_cell(item.get('description'), 120)} |")
@@ -1112,6 +1231,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     verdicts = sub.add_parser("verdicts", help="remember candidates the LLM judged 'none' so they are not re-sent")
     verdicts.set_defaults(func=cmd_verdicts)
+
+    discover_llm = sub.add_parser("discover-llm", help="weekly: ask the LLM what new AI clients exist, verify URLs, save survivors")
+    discover_llm.add_argument("--llm-api-key", default=os.environ.get("LLM_API_KEY", ""))
+    discover_llm.add_argument("--llm-base-url", default=os.environ.get("LLM_BASE_URL", ""))
+    discover_llm.add_argument("--llm-model", default=os.environ.get("LLM_MODEL", "glm-4.5"))
+    discover_llm.set_defaults(func=cmd_discover_llm)
     return parser
 
 

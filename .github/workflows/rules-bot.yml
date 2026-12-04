@@ -4,10 +4,16 @@ on:
   schedule:
     # UTC 时间，对应北京时间凌晨 01:17
     - cron: '17 17 * * *'
+    # 每周一北京时间 03:07（UTC 周日 19:07）：让 LLM 主动回忆最近的新客户端
+    - cron: '7 19 * * 0'
   workflow_dispatch:
     inputs:
       force_llm:
         description: '即使没有更新也调用 LLM（调试用）'
+        type: boolean
+        default: false
+      run_llm_discovery:
+        description: '同时运行每周一次的 LLM 主动发现'
         type: boolean
         default: false
   push:
@@ -25,6 +31,7 @@ concurrency:
 
 jobs:
   watch:
+    if: github.event_name != 'schedule' || github.event.schedule != '7 19 * * 0'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,6 +42,16 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+
+      - name: LLM discovery (weekly, or manual opt-in)
+        # Runs first on the Monday cron so the same night's collect picks the results up.
+        if: (github.event_name == 'schedule' && github.event.schedule == '7 19 * * 0') || (github.event_name == 'workflow_dispatch' && github.event.inputs.run_llm_discovery == 'true')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: python3 scripts/rules_bot.py discover-llm
 
       - name: Collect registry signals
         env:
@@ -87,7 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _watch/baseline.json _watch/pending.json
+          git add _watch/baseline.json _watch/pending.json _watch/llm-discovery.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(rules-bot): update watch baseline [skip ci]"
           # checkout uses persist-credentials: false, so push with the token explicitly

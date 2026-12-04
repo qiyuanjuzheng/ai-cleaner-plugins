@@ -2,7 +2,9 @@
 
 定时巡检各 AI 客户端的发版情况与新出现的客户端，把需要更新规则的地方汇总到**一个常驻 Issue** 里。**只读、只出报告和 Issue，不会自动改规则、不会自动开 PR。**
 
-- 运行时间：每天北京时间凌晨 01:17（UTC 17:17），见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
+- 运行时间：
+  - 每天北京时间凌晨 01:17（UTC 17:17）巡检，见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
+  - 每周一北京时间凌晨 03:07（UTC 周日 19:07）额外跑一次 **LLM 主动发现**，结果写进 `_watch/llm-discovery.json`，紧接着的巡检会把它纳入
 - 结果查看：
   - Issue：**主仓库 `ai-cleaner` 的 Issues** 里标题为 **「[rules-bot] 待处理的规则变更」** 的那一个，有东西要处理时自动打开，清空后自动关闭
   - Actions → Rules bot → 最新运行 → 页面底部的 **Summary**（当天的原始报告）
@@ -18,6 +20,7 @@
 | GitHub Releases | 上述包对应的上游仓库 | 最新 release notes（作为版本更新的上下文，不单独触发） |
 | npm 搜索 + GitHub 搜索 | 高下载量的 npm 包、近 14 天新建且有一定 star 的仓库 | 是否是未被支持的 AI 客户端 |
 | Homebrew cask 目录 | 描述匹配「AI 聊天客户端 / 编程助手 / 本地模型运行器」的 macOS 桌面应用 | 是否是未被支持的 AI 客户端（桌面应用不发 npm 包，只有这里能发现） |
+| **LLM 主动发现**（每周一 03:07） | 让 LLM 回忆最近 120 天新出现的 AI 客户端，特别要求覆盖非英语市场 | 每个 homepage 实际访问验证，打不开的丢弃；活下来的再走二次筛选 |
 
 监视源列表由 [`_watch/sources.json`](../_watch/sources.json) 定义，从主仓库 `clients/*/manifest.json` 的 `uninstall.packages` 自动派生，不用手写：
 

@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -283,6 +284,68 @@ class DiscoveryMemoryTests(unittest.TestCase):
         rules_bot.with_first_seen(baseline, cands)
         self.assertEqual(cands[0]["firstSeen"], "2026-12-01T00:00:00Z")
         self.assertEqual(cands[1]["firstSeen"], rules_bot.utc_now())
+
+
+class LlmDiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.patcher = mock.patch.object(rules_bot, "LLM_DISCOVERY_FILE", Path(self.tmp.name) / "llm-discovery.json")
+        self.patcher.start()
+
+    def tearDown(self):
+        self.patcher.stop()
+        self.tmp.cleanup()
+
+    def test_verify_drops_unreachable_and_known(self):
+        raw = [
+            {"name": "BoltAI", "homepage": "https://boltai.com", "github": "https://github.com/x/y", "description": "chat"},
+            {"name": "Ghost App", "homepage": "https://ghost.invalid.example", "description": "made up"},
+            {"name": "kimi", "homepage": "https://kimi.com", "description": "already built in"},
+            {"name": "Dup", "homepage": "https://dup.com"},
+            {"name": "dup", "homepage": "https://dup.com"},
+        ]
+        statuses = {"https://boltai.com": 200, "https://ghost.invalid.example": 0, "https://kimi.com": 200, "https://dup.com": 200}
+        repo = {"id": 1, "stargazers_count": 42, "created_at": "2026-11-01T00:00:00Z"}
+
+        def fake_status(url, timeout=15):
+            return statuses.get(url, 0)
+
+        with mock.patch.object(rules_bot, "http_status", side_effect=fake_status), \
+             mock.patch.object(rules_bot, "api_json", return_value=repo):
+            verified, rejected = rules_bot.verify_llm_candidates(raw, {"kimi"}, set(), set(), "t")
+        self.assertEqual([v["name"] for v in verified], ["BoltAI", "Dup"])
+        self.assertEqual(verified[0]["stars"], 42)
+        self.assertEqual(verified[0]["repositorySlug"], "x/y")
+        reasons = {r["name"]: r["reason"] for r in rejected}
+        self.assertIn("unreachable", reasons["Ghost App"])
+        self.assertEqual(reasons["kimi"], "already supported")
+        self.assertNotIn("dup", reasons)  # duplicate silently dropped
+
+    def test_http_status_head_fallback_to_get(self):
+        class Resp:
+            def __init__(self, code): self.status = code
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        calls = []
+        def fake_urlopen(request, timeout=15):
+            calls.append(request.get_method())
+            if request.get_method() == "HEAD":
+                raise urllib.error.HTTPError(request.full_url, 405, "nope", {}, None)
+            return Resp(200)
+        with mock.patch.object(rules_bot.urllib.request, "urlopen", side_effect=fake_urlopen):
+            self.assertEqual(rules_bot.http_status("https://example.com"), 200)
+        self.assertEqual(calls, ["HEAD", "GET"])
+
+    def test_discover_via_llm_reads_file_and_stamps_first_seen(self):
+        rules_bot.write_json(rules_bot.LLM_DISCOVERY_FILE, {"verified": [{"manager": "llm", "name": "BoltAI", "description": "d", "homepage": "https://b"}]})
+        baseline = {"discovered": {"llm:BoltAI": {"firstSeen": "2026-11-30T00:00:00Z"}}}
+        out = rules_bot.discover_via_llm(baseline)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["firstSeen"], "2026-11-30T00:00:00Z")
+        self.assertTrue(rules_bot.candidate_key(out[0]).startswith("llm:"))
+
+    def test_discover_via_llm_empty_without_file(self):
+        self.assertEqual(rules_bot.discover_via_llm({"discovered": {}}), [])
 
 
 class WriteJsonTests(unittest.TestCase):
