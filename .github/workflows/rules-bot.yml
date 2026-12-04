@@ -1,0 +1,75 @@
+name: Rules bot
+
+on:
+  schedule:
+    # UTC 时间，对应北京时间 09:17
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+    inputs:
+      force_llm:
+        description: '即使没有更新也调用 LLM（调试用）'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '_watch/prompts/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rules-bot
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Collect registry signals
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/rules_bot.py collect
+
+      - name: LLM triage
+        continue-on-error: true
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: |
+          extra=""
+          if [ "${{ github.event.inputs.force_llm }}" = "true" ]; then extra="--force"; fi
+          python3 scripts/rules_bot.py analyze $extra
+
+      - name: Write Step Summary
+        if: always()
+        run: python3 scripts/rules_bot.py report || true
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rules-bot-${{ github.run_id }}
+          path: |
+            _watch/signals.json
+            _watch/report.json
+          retention-days: 30
+
+      - name: Commit baseline
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _watch/baseline.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(rules-bot): update watch baseline [skip ci]"
+          git push origin HEAD:main
