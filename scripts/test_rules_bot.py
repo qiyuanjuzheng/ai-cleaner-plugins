@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import tempfile
@@ -415,6 +416,92 @@ class TriageResilienceTests(unittest.TestCase):
         report = self._analyze(reply)
         self.assertEqual(len(report["decisions"]), 15)
         self.assertTrue(any("judged 5/" in e for e in report["errors"]))
+
+
+class LlmFailoverTests(unittest.TestCase):
+    def setUp(self):
+        rules_bot.PREFERRED_PROVIDER.clear()
+        rules_bot.PROVIDER_USAGE.clear()
+        self.env = mock.patch.dict(os.environ, {}, clear=False)
+        self.env.start()
+        for k in ("LLM_PROVIDERS", "LLM_API_KEY", "KEY_A", "KEY_B"):
+            os.environ.pop(k, None)
+
+    def tearDown(self):
+        self.env.stop()
+        rules_bot.PREFERRED_PROVIDER.clear()
+        rules_bot.PROVIDER_USAGE.clear()
+
+    def test_legacy_single_provider_when_no_list(self):
+        args = mock.Mock(llm_api_key="k", llm_base_url="", llm_model="glm-5.4")
+        providers = rules_bot.resolve_providers(args)
+        self.assertEqual(len(providers), 1)
+        self.assertEqual(providers[0]["model"], "glm-5.4")
+        self.assertEqual(providers[0]["keyEnv"], "LLM_API_KEY")
+
+    def test_providers_json_order_and_missing_keys(self):
+        os.environ["KEY_A"] = "a"
+        os.environ["LLM_PROVIDERS"] = json.dumps([
+            {"name": "primary", "baseUrl": "https://a/v4", "model": "m1", "keyEnv": "MISSING"},
+            {"name": "backup", "baseUrl": "https://b/v4", "model": "m2", "keyEnv": "KEY_A"},
+        ])
+        args = mock.Mock(llm_api_key="", llm_base_url="", llm_model="")
+        names = [p["name"] for p in rules_bot.resolve_providers(args)]
+        self.assertEqual(names, ["backup"])
+
+    def test_invalid_json_is_ignored(self):
+        os.environ["LLM_PROVIDERS"] = "{not json"
+        args = mock.Mock(llm_api_key="k", llm_base_url="", llm_model="m")
+        self.assertEqual([p["name"] for p in rules_bot.resolve_providers(args)], ["primary"])
+
+    def _with_providers(self, providers, replies):
+        os.environ["KEY_A"] = "a"
+        os.environ["KEY_B"] = "b"
+        os.environ["LLM_PROVIDERS"] = json.dumps(providers)
+        def fake(provider, system, user):
+            outcome = replies[provider["name"]]
+            if isinstance(outcome, Exception):
+                raise RuntimeError(f"{provider['name']}: {outcome}")
+            return outcome
+        with mock.patch.object(rules_bot, "call_provider", side_effect=fake):
+            return rules_bot.call_llm("sys", "user", mock.Mock())
+
+    PROVIDERS = [
+        {"name": "primary", "baseUrl": "https://a/v4", "model": "m1", "keyEnv": "KEY_A"},
+        {"name": "backup", "baseUrl": "https://b/v4", "model": "m2", "keyEnv": "KEY_B"},
+    ]
+
+    def test_falls_back_when_primary_quota_exhausted(self):
+        out = self._with_providers(self.PROVIDERS, {"primary": Exception("HTTP 429: quota"), "backup": "ok"})
+        self.assertEqual(out, "ok")
+        self.assertEqual(rules_bot.PREFERRED_PROVIDER["name"], "backup")
+        self.assertEqual([u["provider"] for u in rules_bot.PROVIDER_USAGE], ["backup"])
+
+    def test_preferred_provider_is_tried_first_next_call(self):
+        self._with_providers(self.PROVIDERS, {"primary": Exception("HTTP 402"), "backup": "ok"})
+        calls = []
+        def fake(provider, system, user):
+            calls.append(provider["name"])
+            return "ok"
+        os.environ["KEY_A"] = "a"; os.environ["KEY_B"] = "b"
+        os.environ["LLM_PROVIDERS"] = json.dumps(self.PROVIDERS)
+        with mock.patch.object(rules_bot, "call_provider", side_effect=fake):
+            rules_bot.call_llm("sys", "user", mock.Mock())
+        self.assertEqual(calls, ["backup"])
+
+    def test_all_providers_failing_raises_with_each_reason(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            self._with_providers(self.PROVIDERS, {"primary": Exception("HTTP 429"), "backup": Exception("timeout")})
+        message = str(ctx.exception)
+        self.assertIn("primary", message)
+        self.assertIn("backup", message)
+        self.assertIn("timeout", message)
+
+    def test_no_provider_configured_raises(self):
+        args = mock.Mock(llm_api_key="", llm_base_url="", llm_model="")
+        with self.assertRaises(RuntimeError) as ctx:
+            rules_bot.call_llm("sys", "user", args)
+        self.assertIn("no LLM provider configured", str(ctx.exception))
 
 
 class WriteJsonTests(unittest.TestCase):

@@ -51,6 +51,11 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_PROVIDERS: ${{ vars.LLM_PROVIDERS }}
+          # Slots referenced by keyEnv in LLM_PROVIDERS. Add more secrets/vars if needed.
+          LLM_KEY_PRIMARY: ${{ secrets.LLM_KEY_PRIMARY }}
+          LLM_KEY_BACKUP: ${{ secrets.LLM_KEY_BACKUP }}
+          LLM_KEY_BACKUP2: ${{ secrets.LLM_KEY_BACKUP2 }}
         run: python3 scripts/rules_bot.py discover-llm
 
       - name: Collect registry signals
@@ -64,6 +69,11 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_PROVIDERS: ${{ vars.LLM_PROVIDERS }}
+          # Slots referenced by keyEnv in LLM_PROVIDERS. Add more secrets/vars if needed.
+          LLM_KEY_PRIMARY: ${{ secrets.LLM_KEY_PRIMARY }}
+          LLM_KEY_BACKUP: ${{ secrets.LLM_KEY_BACKUP }}
+          LLM_KEY_BACKUP2: ${{ secrets.LLM_KEY_BACKUP2 }}
         run: |
           extra=""
           if [ "${{ github.event.inputs.force_llm }}" = "true" ]; then extra="--force"; fi
