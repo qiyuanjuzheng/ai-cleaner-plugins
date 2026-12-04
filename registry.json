@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-04T08:19:54Z",
+  "generatedAt": "2026-12-04T14:02:55Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -199,6 +199,30 @@
       "author": "qiyuanjuzheng",
       "homepage": "https://github.com/qiyuanjuzheng/ai-cleaner-plugins",
       "descriptionEn": "Adds VS Code GitHub Copilot Chat debug log and command cache rules to the built-in Copilot client"
+    },
+    {
+      "id": "deepchat",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "DeepChat",
+      "description": "DeepChat 主进程的诊断日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "bffc80a47595f0dc4889f493b475036c704bc978188f98eec0b505c436e7659a",
+          "bytes": 636
+        },
+        "manifest.json": {
+          "sha256": "ab499cff26d50e1a33faa303139c1f9957abeee605ffea997ee264d718ebfb06",
+          "bytes": 1972
+        }
+      },
+      "homepage": "https://deepchat.thinkinai.xyz/",
+      "descriptionEn": "DeepChat main-process diagnostic logs"
     },
     {
       "id": "roo-code",
