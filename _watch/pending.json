@@ -1,0 +1,29 @@
+{
+  "items": {
+    "core-change:@mariozechner/pi-coding-agent": {
+      "action": "core-change",
+      "confidence": "high",
+      "evidence": "please use @earendil-works/pi-coding-agent instead going forward",
+      "firstSeen": "2026-12-04T01:35:36Z",
+      "reason": "注册表异常：deprecated",
+      "subject": "@mariozechner/pi-coding-agent"
+    },
+    "core-change:codex": {
+      "action": "core-change",
+      "confidence": "high",
+      "evidence": "cask",
+      "firstSeen": "2026-12-04T01:35:36Z",
+      "reason": "注册表异常：mislabelled",
+      "subject": "codex"
+    },
+    "core-change:ollama": {
+      "action": "core-change",
+      "confidence": "high",
+      "evidence": "formula",
+      "firstSeen": "2026-12-04T01:35:36Z",
+      "reason": "注册表异常：mislabelled",
+      "subject": "ollama"
+    }
+  },
+  "schemaVersion": 1
+}

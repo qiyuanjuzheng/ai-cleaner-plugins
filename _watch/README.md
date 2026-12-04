@@ -1,10 +1,12 @@
 # Rules Bot / 规则巡检机器人
 
-定时巡检各 AI 客户端的发版情况与新出现的客户端，把需要更新规则的地方汇总成报告。**只读、只出报告，不会自动改规则、不会自动开 PR。**
+定时巡检各 AI 客户端的发版情况与新出现的客户端，把需要更新规则的地方汇总到**一个常驻 Issue** 里。**只读、只出报告和 Issue，不会自动改规则、不会自动开 PR。**
 
 - 运行时间：每天北京时间凌晨 01:17（UTC 17:17），见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
-- 结果查看：Actions → Rules bot → 最新一次运行 → 页面底部的 **Summary**
-- 巡检数据：[`_watch/`](../_watch) 目录（基线、信号、报告，由机器人自动提交）
+- 结果查看：
+  - Issue：仓库 Issues 里标题为 **「[rules-bot] 待处理的规则变更」** 的那一个，有东西要处理时自动打开，清空后自动关闭
+  - Actions → Rules bot → 最新运行 → 页面底部的 **Summary**（当天的原始报告）
+- 巡检数据：[`_watch/`](.) 目录（基线、待处理项由机器人自动提交；信号和报告只作为 artifact 保留 30 天）
 
 ## 巡检什么
 
@@ -39,6 +41,22 @@ python3 scripts/rules_bot.py sources   # 重新生成 sources.json
 
 第一次运行只建立基线，不会把 24 个包全部报成「更新」。之后每天只有真正的版本变化才会触发 LLM 判定。新候选在首次发现后 14 天内持续出现在报告里，超过 14 天后不再打扰。
 
+## 处理 Issue 里的待办
+
+Issue 里的每一项都是一个 checkbox。处理流程：
+
+| 区块 | 怎么处理 | 处理完 |
+| --- | --- | --- |
+| 需要去主仓库修改内置规则 | 到 `ai-cleaner` 改 `clients/<id>/manifest.json`，走正常 PR 和发版 | 回 Issue 把 `- [ ]` 改成 `- [x]` |
+| 可以追加 extension pack | 在本仓库 `plugins/<id>/` 新建 `kind: "extension"` 的 pack | 同上 |
+| 建议新建 client pack | 复制 Issue 里的骨架到 `plugins/<id>/`，**核实并替换所有 TODO 路径**，跑校验 | 同上 |
+
+- 勾掉的项下次巡检自动从列表移除
+- 30 天没再出现变化的项也会自动过期
+- 全部清空后 Issue 自动关闭；下次有新项时自动重新打开
+
+> **骨架里的路径全是 TODO 占位**。LLM 不知道真实路径，`new-plugin` 的判定只是「这个候选看起来像个值得支持的客户端」，路径必须你从源码或文档里核实后填。
+
 ## 配置
 
 在仓库 Settings → Secrets and variables → Actions 里设置：
@@ -60,7 +78,9 @@ Actions → Rules bot → Run workflow。勾选 `force_llm` 可以在没有更�
 ```bash
 python3 scripts/test_rules_bot.py          # 单元测试，不需要网络
 GITHUB_TOKEN=$(gh auth token) \
-  python3 scripts/rules_bot.py collect     # 真实采集，写 _watch/*.json
+  python3 scripts/rules_bot.py collect     # 真实采集，写 _watch/signals.json
 LLM_API_KEY=xxx python3 scripts/rules_bot.py analyze
+python3 scripts/rules_bot.py pending       # 把判定合并进 _watch/pending.json
 python3 scripts/rules_bot.py report        # 打印 Markdown 报告
+python3 scripts/rules_bot.py open-issue    # 同步 Issue（会真的调 GitHub API）
 ```
