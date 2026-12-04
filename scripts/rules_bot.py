@@ -187,6 +187,89 @@ def load_baseline() -> dict[str, Any]:
     return {"schemaVersion": WATCH_SCHEMA_VERSION, "packages": {}, "discovered": {}}
 
 
+# ---------------------------------------------------------------------------
+# Discovery memory: remember what the LLM already judged so we never pay for it twice
+# ---------------------------------------------------------------------------
+
+def candidate_key(candidate: dict[str, Any]) -> str:
+    return f"{candidate['manager']}:{candidate['name']}"
+
+
+def candidate_fingerprint(candidate: dict[str, Any]) -> str:
+    """Cheap hash of the fields a verdict depends on. If these change, re-triage."""
+    import hashlib
+
+    payload = "\x1f".join(
+        str(candidate.get(k, "")) for k in ("manager", "name", "description", "homepage", "repositorySlug")
+    )
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def discovered_record(baseline: dict[str, Any], key: str) -> dict[str, Any]:
+    """Read a discovered entry. Legacy format was a bare firstSeen string."""
+    raw = baseline.get("discovered", {}).get(key)
+    if raw is None:
+        return {}
+    if isinstance(raw, str):
+        return {"firstSeen": raw}
+    return dict(raw)
+
+
+def first_seen_of(baseline: dict[str, Any], candidate: dict[str, Any]) -> str:
+    return discovered_record(baseline, candidate_key(candidate)).get("firstSeen", utc_now())
+
+
+def already_rejected(baseline: dict[str, Any], candidate: dict[str, Any]) -> bool:
+    """True when the LLM judged this exact candidate 'none' and nothing about it changed."""
+    record = discovered_record(baseline, candidate_key(candidate))
+    return record.get("verdict") == "none" and record.get("fp") == candidate_fingerprint(candidate)
+
+
+def with_first_seen(baseline: dict[str, Any], candidates: list[dict[str, Any]]) -> None:
+    """Stamp firstSeen (from baseline when known, else now) onto every candidate in place."""
+    for candidate in candidates:
+        candidate["firstSeen"] = first_seen_of(baseline, candidate)
+
+
+def merge_discovered(baseline: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    """Carry forward existing records (including verdicts) and add new sightings."""
+    discovered = dict(baseline.get("discovered", {}))
+    for candidate in candidates:
+        key = candidate_key(candidate)
+        if key not in discovered:
+            discovered[key] = {"firstSeen": candidate.get("firstSeen", utc_now())}
+    return discovered
+
+
+def record_verdicts(baseline: dict[str, Any], candidates: list[dict[str, Any]], decisions: list[dict[str, Any]]) -> int:
+    """Persist 'none' verdicts into baseline.discovered so the candidate is never re-sent.
+
+    Only 'none' is sticky: actionable decisions live in pending.json until a human
+    ticks them, and re-sending those would just re-create the same item.
+    Returns the number of newly recorded verdicts.
+    """
+    by_name = {d.get("subject"): d for d in decisions}
+    discovered = baseline.setdefault("discovered", {})
+    recorded = 0
+    for candidate in candidates:
+        decision = by_name.get(candidate["name"])
+        if not decision or decision.get("action") != "none":
+            continue
+        key = candidate_key(candidate)
+        record = discovered_record(baseline, key)
+        record.update(
+            firstSeen=record.get("firstSeen", candidate.get("firstSeen", utc_now())),
+            verdict="none",
+            fp=candidate_fingerprint(candidate),
+            judgedAt=utc_now(),
+            reason=(decision.get("reason") or "")[:200],
+        )
+        if discovered.get(key) != record:
+            recorded += 1
+        discovered[key] = record
+    return recorded
+
+
 def npm_doc(name: str) -> dict[str, Any] | None:
     """Full packument (needed for time + repository); large for popular packages, so cached per run."""
     return tolerate(
@@ -362,7 +445,6 @@ def discover_npm(baseline: dict[str, Any], known_names: set[str], known_repos: s
             if name in candidates:
                 candidates[name]["queries"].append(query)
                 continue
-            key = f"npm:{name}"
             candidates[name] = {
                 "manager": "npm",
                 "name": name,
@@ -373,10 +455,10 @@ def discover_npm(baseline: dict[str, Any], known_names: set[str], known_repos: s
                 "url": links.get("npm", f"https://www.npmjs.com/package/{name}"),
                 "keywords": (package.get("keywords") or [])[:12],
                 "lastPublish": package.get("date", ""),
-                "firstSeen": baseline["discovered"].get(key, utc_now()),
                 "queries": [query],
             }
     results = sorted(candidates.values(), key=lambda c: -c["weeklyDownloads"])
+    with_first_seen(baseline, results)
     for item in results:
         item["queries"] = sorted(set(item["queries"]))
     return results
@@ -403,7 +485,6 @@ def discover_github(baseline: dict[str, Any], known_repos: set[str], token: str)
             if full_name in candidates:
                 candidates[full_name]["queries"].append(query)
                 continue
-            key = f"github:{full_name}"
             candidates[full_name] = {
                 "manager": "github",
                 "name": full_name,
@@ -412,10 +493,10 @@ def discover_github(baseline: dict[str, Any], known_repos: set[str], token: str)
                 "language": item.get("language") or "",
                 "createdAt": item.get("created_at", ""),
                 "url": item.get("html_url", f"https://github.com/{full_name}"),
-                "firstSeen": baseline["discovered"].get(key, utc_now()),
                 "queries": [query],
             }
     results = sorted(candidates.values(), key=lambda c: -c["stars"])
+    with_first_seen(baseline, results)
     for item in results:
         item["queries"] = sorted(set(item["queries"]))
     return results
@@ -464,7 +545,6 @@ def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_i
         haystack = " ".join([token, " ".join(entry.get("name") or []), entry.get("desc") or ""])
         if CASK_NOISE.search(haystack) or not CASK_STRONG.search(haystack):
             continue
-        key = f"brew-cask:{token}"
         candidates[token] = {
             "manager": "brew-cask",
             "name": token,
@@ -473,9 +553,10 @@ def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_i
             "homepage": entry.get("homepage", ""),
             "url": f"https://formulae.brew.sh/cask/{token}",
             "autoUpdates": bool(entry.get("auto_updates")),
-            "firstSeen": baseline["discovered"].get(key, utc_now()),
         }
-    return sorted(candidates.values(), key=lambda c: c["name"])
+    results = sorted(candidates.values(), key=lambda c: c["name"])
+    with_first_seen(baseline, results)
+    return results
 
 
 def known_sets(rows: list[dict[str, Any]]) -> tuple[set[str], set[str], set[str], set[str]]:
@@ -543,17 +624,18 @@ def cmd_collect(args: argparse.Namespace) -> int:
     # Candidates stay "new" for DISCOVERY_WINDOW_DAYS after first sighting so the LLM
     # sees them across runs until a decision is recorded, then drop out of the report.
     cutoff = (datetime.now(timezone.utc) - timedelta(days=DISCOVERY_WINDOW_DAYS)).strftime("%Y-%m-%d")
-    fresh = [c for c in code_candidates if c["firstSeen"][:10] >= cutoff][:MAX_CANDIDATES]
+    fresh = [c for c in code_candidates if c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)][:MAX_CANDIDATES]
     # Cask candidates arrive alphabetically and the catalogue has no "recently added" field,
     # so a plain cap would permanently hide everything after the cut. On the very first run
     # (no casks recorded yet) send the whole batch so the LLM triages each one once; after
     # that only newly sighted casks flow in and the cap just bounds the trickle.
-    fresh_casks = [c for c in cask_candidates if c["firstSeen"][:10] >= cutoff]
+    fresh_casks = [c for c in cask_candidates if c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)]
     first_cask_run = not any(k.startswith("brew-cask:") for k in baseline.get("discovered", {}))
     if not first_cask_run and len(fresh_casks) > MAX_CASK_CANDIDATES:
         fresh_casks = sorted(fresh_casks, key=lambda c: c["firstSeen"], reverse=True)[:MAX_CASK_CANDIDATES]
     fresh += fresh_casks
-    merged = code_candidates + cask_candidates
+    merged = code_candidates + cask_candidates + discover_via_llm(baseline)
+    fresh += [c for c in merged if c["manager"] == "llm" and c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)]
 
     next_baseline = {
         "schemaVersion": WATCH_SCHEMA_VERSION,
@@ -563,10 +645,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
             for r in rows
             if r.get("version")
         },
-        "discovered": {
-            **baseline.get("discovered", {}),
-            **{f"{c['manager']}:{c['name']}": c["firstSeen"] for c in merged},
-        },
+        "discovered": merge_discovered(baseline, merged),
     }
     write_json(BASELINE_FILE, next_baseline)
     write_json(
@@ -647,10 +726,57 @@ def enrich_updates_with_release_notes(signals: dict[str, Any]) -> None:
             update["releaseNotes"] = release
 
 
+TRIAGE_BATCH_SIZE = 20
+
+
+def salvage_decisions(text: str) -> list[dict[str, Any]]:
+    """Best-effort recovery when the model emits malformed JSON: pull out every
+    complete decision object individually."""
+    recovered: list[dict[str, Any]] = []
+    for match in re.finditer(r"\{\s*\"subject\"\s*:.*?\}", text, flags=re.DOTALL):
+        try:
+            obj = json.loads(match.group(0))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and "subject" in obj and "action" in obj:
+            recovered.append(obj)
+    return recovered
+
+
+def parse_decisions(text: str) -> list[dict[str, Any]]:
+    try:
+        reply = extract_json(text)
+    except (ValueError, json.JSONDecodeError):
+        return salvage_decisions(text)
+    decisions = reply.get("decisions") if isinstance(reply, dict) else None
+    if not isinstance(decisions, list):
+        return salvage_decisions(text)
+    return [d for d in decisions if isinstance(d, dict)]
+
+
+def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str) -> tuple[list[dict[str, Any]], str]:
+    """Run one LLM call. Returns (decisions, error_message); never raises."""
+    user_prompt = user_template.replace("{{SIGNALS}}", json.dumps(payload, ensure_ascii=False, indent=1))
+    try:
+        text = call_llm(system_prompt, user_prompt, args)
+    except Exception as error:  # noqa: BLE001 - one failed batch must not sink the run
+        return [], f"{label}: LLM call failed: {error}"
+    decisions = parse_decisions(text)
+    expected = sum(len(v) for v in payload.values())
+    if not decisions:
+        return [], f"{label}: no parseable decisions from LLM reply"
+    if len(decisions) < expected:
+        return decisions, f"{label}: LLM judged {len(decisions)}/{expected} items"
+    return decisions, ""
+
+
 def cmd_analyze(args: argparse.Namespace) -> int:
     signals = read_json(SIGNALS_FILE)
     enrich_updates_with_release_notes(signals)
-    has_signals = bool(signals.get("updates") or signals.get("newCandidates") or signals.get("problems"))
+    updates = signals.get("updates", [])
+    problems = signals.get("problems", [])
+    candidates = [{k: v for k, v in c.items() if k != "firstSeen"} for c in signals.get("newCandidates", [])]
+    has_signals = bool(updates or candidates or problems)
     if not has_signals and not args.force:
         write_json(REPORT_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "decisions": [], "note": "nothing changed since last run"})
         print("no updates, problems, or new candidates; skipped LLM call")
@@ -662,24 +788,25 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "triage-system.md").read_text(encoding="utf-8")
     user_template = (prompts_dir / "triage-user.md").read_text(encoding="utf-8")
-    user_prompt = user_template.replace(
-        "{{SIGNALS}}",
-        json.dumps(
-            {
-                "updates": signals.get("updates", []),
-                "problems": signals.get("problems", []),
-                "newCandidates": [
-                    {k: v for k, v in c.items() if k != "firstSeen"} for c in signals.get("newCandidates", [])
-                ],
-            },
-            ensure_ascii=False,
-            indent=1,
-        ),
-    )
-    reply = extract_json(call_llm(system_prompt, user_prompt, args))
-    decisions = reply.get("decisions")
-    if not isinstance(decisions, list):
-        raise ValueError("LLM reply field 'decisions' must be a list")
+
+    # Batch so one malformed reply cannot lose the whole run. Registry signals are few
+    # and high-value, so they always get their own call; candidates go 20 at a time.
+    batches: list[tuple[str, dict[str, Any]]] = []
+    if updates or problems:
+        batches.append(("updates+problems", {"updates": updates, "problems": problems, "newCandidates": []}))
+    for i in range(0, len(candidates), TRIAGE_BATCH_SIZE):
+        batches.append((f"candidates {i + 1}-{min(i + TRIAGE_BATCH_SIZE, len(candidates))}", {"updates": [], "problems": [], "newCandidates": candidates[i : i + TRIAGE_BATCH_SIZE]}))
+
+    decisions: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for label, payload in batches:
+        found, error = triage_batch(system_prompt, user_template, payload, args, label)
+        decisions.extend(found)
+        if error:
+            errors.append(error)
+            print(f"::warning::{error}")
+
+    note = "" if not errors else "部分批次判定失败：" + "；".join(errors)
     write_json(
         REPORT_FILE,
         {
@@ -687,18 +814,16 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             "generatedAt": utc_now(),
             "model": args.llm_model,
             "decisions": decisions,
-            "updatesCount": len(signals.get("updates", [])),
-            "problemsCount": len(signals.get("problems", [])),
-            "newCandidatesCount": len(signals.get("newCandidates", [])),
+            "errors": errors,
+            "note": note,
+            "updatesCount": len(updates),
+            "problemsCount": len(problems),
+            "newCandidatesCount": len(candidates),
         },
     )
-    print(f"wrote {REPORT_FILE.relative_to(REPO_ROOT)} with {len(decisions)} decisions")
+    print(f"wrote {REPORT_FILE.name} with {len(decisions)} decisions from {len(batches)} batch(es); {len(errors)} error(s)")
     return 0
 
-
-# ---------------------------------------------------------------------------
-# Report
-# ---------------------------------------------------------------------------
 
 def cmd_report(args: argparse.Namespace) -> int:
     signals = read_json(SIGNALS_FILE)
@@ -756,17 +881,140 @@ def cmd_report(args: argparse.Namespace) -> int:
                 heat = f"★{item['stars']}"
             elif item["manager"] == "brew-cask":
                 heat = "v" + item.get("version", "").split(",")[0][:16]
+            elif item["manager"] == "llm":
+                heat = f"★{item.get('stars', 0)}" if item.get("stars") else "LLM"
             else:
                 heat = f"{item['weeklyDownloads']:,}/周"
             lines.append(f"| {md_cell(item['name'])} | {md_cell(item['manager'])} | {heat} | {md_cell(item.get('description'), 120)} |")
         lines += ["", "</details>", ""]
 
+    if report.get("errors"):
+        lines += ["> [!WARNING]", f"> {len(report['errors'])} 个判定批次失败，结果不完整（失败的候选下次巡检会重试）：", ">"]
+        for error in report["errors"]:
+            lines.append(f"> - {md_cell(error, 200)}")
+        lines.append("")
+    elif report.get("note"):
+        lines += [f"> {md_cell(report['note'], 200)}", ""]
+
     body = "\n".join(lines)
-    if report.get("note"):
-        lines.append(f"\n> {md_cell(report['note'], 200)}")
-        body = "\n".join(lines)
     print(body)
     write_step_summary(summary_path(), body)
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# LLM-driven discovery (weekly): ask the model what's new, then verify every URL.
+# The model only proposes; a candidate reaches the tracker only if its homepage
+# actually resolves and it is not already a known client.
+# ---------------------------------------------------------------------------
+
+LLM_DISCOVERY_FILE = WATCH_DIR / "llm-discovery.json"
+MAX_LLM_CANDIDATES = 30
+
+
+def discover_via_llm(baseline: dict[str, Any]) -> list[dict[str, Any]]:
+    """Candidates the weekly LLM discovery verified. Empty between weekly runs or on failure."""
+    if not LLM_DISCOVERY_FILE.is_file():
+        return []
+    doc = read_json(LLM_DISCOVERY_FILE)
+    results = [dict(c) for c in doc.get("verified", [])]
+    with_first_seen(baseline, results)
+    return results
+
+
+def http_status(url: str, timeout: int = 15) -> int:
+    """Return the HTTP status for a URL, following redirects. 0 means unreachable."""
+    if not url:
+        return 0
+    if not re.match(r"^https?://", url):
+        url = "https://" + url
+    request = urllib.request.Request(url, headers={"User-Agent": "ai-cleaner-rules-bot"}, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        # Some sites reject HEAD; a GET often works. 4xx/5xx after GET is a real miss.
+        if error.code in (403, 405, 501):
+            request = urllib.request.Request(url, headers={"User-Agent": "ai-cleaner-rules-bot"})
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    return response.status
+            except urllib.error.HTTPError as second:
+                return second.code
+            except Exception:  # noqa: BLE001
+                return 0
+        return error.code
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def verify_llm_candidates(raw: list[dict[str, Any]], known_ids: set[str], known_casks: set[str], known_names: set[str], token: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Drop hallucinations: keep only candidates whose homepage resolves and which are not already covered.
+
+    Returns (verified, rejected) where rejected carries a reason for the Step Summary.
+    """
+    verified: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw:
+        name = str(item.get("name") or "").strip()
+        homepage = str(item.get("homepage") or "").strip()
+        repo_slug = normalize_github_slug(str(item.get("github") or ""))
+        slug = name.lower()
+        slug = re.sub(r"[^a-z0-9-]", "-", slug).strip("-")
+        if not name or slug in seen:
+            continue
+        seen.add(slug)
+        if slug in known_ids or slug in known_casks or slug in known_names or CASK_TOKEN_ALIASES.get(slug) in known_ids:
+            rejected.append({**item, "reason": "already supported"})
+            continue
+        status = http_status(homepage)
+        if status == 0 or status >= 400:
+            rejected.append({**item, "reason": f"homepage unreachable (HTTP {status or 'n/a'})"})
+            continue
+        stars, created = 0, ""
+        if repo_slug:
+            repo = tolerate(f"github repo {repo_slug}", lambda s=repo_slug: api_json(f"{GITHUB_API}/repos/{s}", github_token=token))
+            if repo and "id" in repo:
+                stars = repo.get("stargazers_count", 0)
+                created = repo.get("created_at", "")
+        verified.append(
+            {
+                "manager": "llm",
+                "name": name,
+                "description": str(item.get("description") or "").strip(),
+                "homepage": homepage,
+                "repositorySlug": repo_slug,
+                "url": homepage or (f"https://github.com/{repo_slug}" if repo_slug else ""),
+                "stars": stars,
+                "createdAt": created,
+                "category": str(item.get("category") or "").strip(),
+                "claimedRelease": str(item.get("released") or "").strip(),
+            }
+        )
+    return verified, rejected
+
+
+def cmd_discover_llm(args: argparse.Namespace) -> int:
+    if not args.llm_api_key:
+        print("::warning::LLM_API_KEY is not configured; skipping LLM discovery")
+        return 0
+    prompts_dir = WATCH_DIR / "prompts"
+    system_prompt = (prompts_dir / "discover-system.md").read_text(encoding="utf-8")
+    user_prompt = (prompts_dir / "discover-user.md").read_text(encoding="utf-8").replace("{{TODAY}}", utc_now()[:10])
+    raw = extract_json(call_llm(system_prompt, user_prompt, args)).get("candidates", [])
+    if not isinstance(raw, list):
+        raise ValueError("LLM reply field 'candidates' must be a list")
+    _, _, known_casks, known_ids = known_sets([])
+    known_names = {s["name"] for s in build_sources(fetch_main_client_manifests()).get("npm", [])}
+    verified, rejected = verify_llm_candidates(raw, known_ids, known_casks, known_names, args.github_token)
+    write_json(
+        LLM_DISCOVERY_FILE,
+        {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "model": args.llm_model, "verified": verified, "rejected": rejected},
+    )
+    print(f"LLM proposed {len(raw)}; verified {len(verified)}; rejected {len(rejected)}")
+    for item in rejected:
+        print(f"  - {item.get('name')}: {item['reason']}")
     return 0
 
 
@@ -902,6 +1150,24 @@ def cmd_pending(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verdicts(args: argparse.Namespace) -> int:
+    """Persist the LLM's 'none' verdicts into baseline.discovered so those candidates are never re-sent."""
+    report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
+    signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
+    candidates = signals.get("newCandidates", [])
+    decisions = report.get("decisions", [])
+    if not candidates or not decisions:
+        return 0
+    baseline = load_baseline()
+    recorded = record_verdicts(baseline, candidates, decisions)
+    if recorded:
+        baseline["updatedAt"] = utc_now()
+        write_json(BASELINE_FILE, baseline)
+    judged_none = sum(1 for d in decisions if d.get("action") == "none")
+    print(f"recorded {recorded} new 'none' verdict(s); {judged_none} judged none this run")
+    return 0
+
+
 def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: dict[str, Any], run_url: str) -> tuple[str, int]:
     decisions = list(pending.get("items", {}).values())
     core = [d for d in decisions if d.get("action") == "core-change"]
@@ -1013,6 +1279,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json")
     pending.set_defaults(func=cmd_pending)
+
+    verdicts = sub.add_parser("verdicts", help="remember candidates the LLM judged 'none' so they are not re-sent")
+    verdicts.set_defaults(func=cmd_verdicts)
+
+    discover_llm = sub.add_parser("discover-llm", help="weekly: ask the LLM what new AI clients exist, verify URLs, save survivors")
+    discover_llm.add_argument("--llm-api-key", default=os.environ.get("LLM_API_KEY", ""))
+    discover_llm.add_argument("--llm-base-url", default=os.environ.get("LLM_BASE_URL", ""))
+    discover_llm.add_argument("--llm-model", default=os.environ.get("LLM_MODEL", "glm-4.5"))
+    discover_llm.set_defaults(func=cmd_discover_llm)
     return parser
 
 

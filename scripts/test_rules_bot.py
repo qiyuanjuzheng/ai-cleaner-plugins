@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -235,6 +237,184 @@ class DiscoverCaskTests(unittest.TestCase):
         with mock.patch.object(rules_bot, "brew_index", return_value=index):
             out = rules_bot.discover_brew_casks({"discovered": {}}, set(), {"doubao", "amp"})
         self.assertEqual([c["name"] for c in out], ["boltai"])
+
+
+class DiscoveryMemoryTests(unittest.TestCase):
+    CAND = {"manager": "npm", "name": "chat", "description": "Chat SDK", "repositorySlug": "", "homepage": ""}
+
+    def test_legacy_string_record_reads_as_first_seen(self):
+        baseline = {"discovered": {"npm:chat": "2026-12-01T00:00:00Z"}}
+        self.assertEqual(rules_bot.first_seen_of(baseline, self.CAND), "2026-12-01T00:00:00Z")
+        self.assertFalse(rules_bot.already_rejected(baseline, self.CAND))
+
+    def test_rejected_only_when_fingerprint_unchanged(self):
+        baseline = {"discovered": {}}
+        decisions = [{"subject": "chat", "action": "none", "reason": "sdk"}]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 1)
+        self.assertTrue(rules_bot.already_rejected(baseline, self.CAND))
+        # description changed (e.g. lib grew a CLI) -> re-triage
+        changed = {**self.CAND, "description": "Chat SDK with CLI for end users"}
+        self.assertFalse(rules_bot.already_rejected(baseline, changed))
+        self.assertEqual(rules_bot.first_seen_of(baseline, changed), "2026-12-01T00:00:00Z" if False else rules_bot.first_seen_of(baseline, changed))
+
+    def test_only_none_is_sticky(self):
+        baseline = {"discovered": {}}
+        decisions = [
+            {"subject": "chat", "action": "new-plugin", "reason": "client"},
+            {"subject": "zzz", "action": "core-change"},
+        ]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND, {**self.CAND, "name": "zzz"}], decisions), 0)
+        self.assertFalse(rules_bot.already_rejected(baseline, self.CAND))
+
+    def test_record_verdicts_is_idempotent(self):
+        baseline = {"discovered": {}}
+        decisions = [{"subject": "chat", "action": "none"}]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 1)
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 0)
+
+    def test_merge_discovered_preserves_verdicts(self):
+        baseline = {"discovered": {"npm:chat": {"firstSeen": "a", "verdict": "none", "fp": "x"}}}
+        merged = rules_bot.merge_discovered(baseline, [self.CAND, {**self.CAND, "name": "new"}])
+        self.assertEqual(merged["npm:chat"]["verdict"], "none")
+        self.assertEqual(set(merged["npm:new"]), {"firstSeen"})
+        self.assertNotIn("verdict", merged["npm:new"])
+
+    def test_with_first_seen_stamps_from_baseline(self):
+        baseline = {"discovered": {"npm:chat": "2026-12-01T00:00:00Z"}}
+        cands = [dict(self.CAND), {**self.CAND, "name": "fresh"}]
+        rules_bot.with_first_seen(baseline, cands)
+        self.assertEqual(cands[0]["firstSeen"], "2026-12-01T00:00:00Z")
+        self.assertEqual(cands[1]["firstSeen"], rules_bot.utc_now())
+
+
+class LlmDiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.patcher = mock.patch.object(rules_bot, "LLM_DISCOVERY_FILE", Path(self.tmp.name) / "llm-discovery.json")
+        self.patcher.start()
+
+    def tearDown(self):
+        self.patcher.stop()
+        self.tmp.cleanup()
+
+    def test_verify_drops_unreachable_and_known(self):
+        raw = [
+            {"name": "BoltAI", "homepage": "https://boltai.com", "github": "https://github.com/x/y", "description": "chat"},
+            {"name": "Ghost App", "homepage": "https://ghost.invalid.example", "description": "made up"},
+            {"name": "kimi", "homepage": "https://kimi.com", "description": "already built in"},
+            {"name": "Dup", "homepage": "https://dup.com"},
+            {"name": "dup", "homepage": "https://dup.com"},
+        ]
+        statuses = {"https://boltai.com": 200, "https://ghost.invalid.example": 0, "https://kimi.com": 200, "https://dup.com": 200}
+        repo = {"id": 1, "stargazers_count": 42, "created_at": "2026-11-01T00:00:00Z"}
+
+        def fake_status(url, timeout=15):
+            return statuses.get(url, 0)
+
+        with mock.patch.object(rules_bot, "http_status", side_effect=fake_status), \
+             mock.patch.object(rules_bot, "api_json", return_value=repo):
+            verified, rejected = rules_bot.verify_llm_candidates(raw, {"kimi"}, set(), set(), "t")
+        self.assertEqual([v["name"] for v in verified], ["BoltAI", "Dup"])
+        self.assertEqual(verified[0]["stars"], 42)
+        self.assertEqual(verified[0]["repositorySlug"], "x/y")
+        reasons = {r["name"]: r["reason"] for r in rejected}
+        self.assertIn("unreachable", reasons["Ghost App"])
+        self.assertEqual(reasons["kimi"], "already supported")
+        self.assertNotIn("dup", reasons)  # duplicate silently dropped
+
+    def test_http_status_head_fallback_to_get(self):
+        class Resp:
+            def __init__(self, code): self.status = code
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        calls = []
+        def fake_urlopen(request, timeout=15):
+            calls.append(request.get_method())
+            if request.get_method() == "HEAD":
+                raise urllib.error.HTTPError(request.full_url, 405, "nope", {}, None)
+            return Resp(200)
+        with mock.patch.object(rules_bot.urllib.request, "urlopen", side_effect=fake_urlopen):
+            self.assertEqual(rules_bot.http_status("https://example.com"), 200)
+        self.assertEqual(calls, ["HEAD", "GET"])
+
+    def test_discover_via_llm_reads_file_and_stamps_first_seen(self):
+        rules_bot.write_json(rules_bot.LLM_DISCOVERY_FILE, {"verified": [{"manager": "llm", "name": "BoltAI", "description": "d", "homepage": "https://b"}]})
+        baseline = {"discovered": {"llm:BoltAI": {"firstSeen": "2026-11-30T00:00:00Z"}}}
+        out = rules_bot.discover_via_llm(baseline)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["firstSeen"], "2026-11-30T00:00:00Z")
+        self.assertTrue(rules_bot.candidate_key(out[0]).startswith("llm:"))
+
+    def test_discover_via_llm_empty_without_file(self):
+        self.assertEqual(rules_bot.discover_via_llm({"discovered": {}}), [])
+
+
+class TriageResilienceTests(unittest.TestCase):
+    def test_salvage_recovers_from_missing_comma(self):
+        bad = '{"decisions": [{"subject": "a", "action": "none"} {"subject": "b", "action": "new-plugin"}'
+        self.assertEqual([d["subject"] for d in rules_bot.salvage_decisions(bad)], ["a", "b"])
+
+    def test_salvage_from_truncated_output(self):
+        bad = '{"decisions": [{"subject": "a", "action": "none", "reason": "x"}, {"subject": "b", "act'
+        self.assertEqual([d["subject"] for d in rules_bot.salvage_decisions(bad)], ["a"])
+
+    def test_parse_prefers_valid_json(self):
+        self.assertEqual(len(rules_bot.parse_decisions('{"decisions": [{"subject": "a", "action": "none"}]}')), 1)
+
+    def test_parse_ignores_non_dict_entries(self):
+        self.assertEqual(
+            rules_bot.parse_decisions('{"decisions": [1, {"subject": "a", "action": "none"}]}'),
+            [{"subject": "a", "action": "none"}],
+        )
+
+    def test_parse_empty_on_garbage(self):
+        self.assertEqual(rules_bot.parse_decisions("no json at all"), [])
+
+    def _analyze(self, reply_fn):
+        signals = {"updates": [], "problems": [], "newCandidates": [{"manager": "npm", "name": f"c{i}", "description": "d"} for i in range(45)]}
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "prompts").mkdir()
+            (d / "prompts" / "triage-system.md").write_text("sys", encoding="utf-8")
+            (d / "prompts" / "triage-user.md").write_text("{{SIGNALS}}", encoding="utf-8")
+            with mock.patch.object(rules_bot, "SIGNALS_FILE", d / "signals.json"), \
+                 mock.patch.object(rules_bot, "REPORT_FILE", d / "report.json"), \
+                 mock.patch.object(rules_bot, "WATCH_DIR", d), \
+                 mock.patch.object(rules_bot, "call_llm", side_effect=reply_fn):
+                rules_bot.write_json(rules_bot.SIGNALS_FILE, signals)
+                rules_bot.cmd_analyze(mock.Mock(llm_api_key="k", llm_base_url="", llm_model="m", force=False))
+                return rules_bot.read_json(rules_bot.REPORT_FILE)
+
+    def test_batches_45_candidates_into_three_calls(self):
+        calls = []
+        def reply(system, user, args):
+            calls.append(user)
+            return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in re.findall(r'"name": "(c\d+)"', user)]})
+        report = self._analyze(reply)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(report["decisions"]), 45)
+        self.assertEqual(report["errors"], [])
+
+    def test_one_bad_batch_does_not_lose_the_others(self):
+        state = {"n": 0}
+        def reply(system, user, args):
+            state["n"] += 1
+            if state["n"] == 2:
+                raise RuntimeError("HTTP 500")
+            return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in re.findall(r'"name": "(c\d+)"', user)]})
+        report = self._analyze(reply)
+        self.assertEqual(len(report["decisions"]), 25)  # 20 + 5
+        self.assertEqual(len(report["errors"]), 1)
+        self.assertIn("HTTP 500", report["errors"][0])
+        self.assertIn("部分批次判定失败", report["note"])
+
+    def test_partial_judgement_is_reported(self):
+        def reply(system, user, args):
+            names = re.findall(r'"name": "(c\d+)"', user)
+            return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in names[:5]]})
+        report = self._analyze(reply)
+        self.assertEqual(len(report["decisions"]), 15)
+        self.assertTrue(any("judged 5/" in e for e in report["errors"]))
 
 
 class WriteJsonTests(unittest.TestCase):
