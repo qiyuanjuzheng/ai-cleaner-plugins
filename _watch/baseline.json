@@ -1,43 +1,163 @@
 {
   "discovered": {
     "brew-cask:5ire": "2026-12-04T03:49:04Z",
-    "brew-cask:agentsview": "2026-12-04T03:49:04Z",
-    "brew-cask:aionui": "2026-12-04T03:49:04Z",
-    "brew-cask:airbuild": "2026-12-04T03:49:04Z",
+    "brew-cask:agentsview": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "1001c210f1a9",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "属于历史 AI 编码会话浏览器等周边工具，用于浏览分析已有客户端的会话，本身不是 AI 客户端。",
+      "verdict": "none"
+    },
+    "brew-cask:aionui": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "330d181c2ca7",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向命令行 AI agent 的统一 GUI 编排界面，属于服务已有 CLI 客户端的周边工具而非独立 AI 客户端。",
+      "verdict": "none"
+    },
+    "brew-cask:airbuild": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "a3200743fb20",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向 iOS 构建与 App Store 审核的专用工作流工具，无法确认其是否属于标准桌面 AI 客户端并在本机产生大量会话或缓存数据，保守不予新增。",
+      "verdict": "none"
+    },
     "brew-cask:alma": "2026-12-04T03:49:04Z",
-    "brew-cask:android-cli": "2026-12-04T03:49:04Z",
+    "brew-cask:android-cli": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "941df544294f",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "供 AI agent 调用的 Android 开发命令行工具，无法确认其本身为直接面向终端用户的 AI 编程或聊天客户端，保守排除。",
+      "verdict": "none"
+    },
     "brew-cask:atomcode": "2026-12-04T03:49:04Z",
-    "brew-cask:auto-claude": "2026-12-04T03:49:04Z",
-    "brew-cask:bb": "2026-12-04T03:49:04Z",
-    "brew-cask:block-buzz": "2026-12-04T03:49:04Z",
+    "brew-cask:auto-claude": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "ab74935fa5b0",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向已有编程客户端（如 Claude）的多会话自主编码编排工具，属于周边工具而非独立 AI 客户端。",
+      "verdict": "none"
+    },
+    "brew-cask:bb": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "2bc92ebc72fe",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "定位偏向多 agent 编排且缺乏明确使用量与存储特征，保守忽略",
+      "verdict": "none"
+    },
+    "brew-cask:block-buzz": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "4b8f7d0b3237",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "描述为人类与 AI agent 的工作区，无法确认是否为终端直接对话/编码的 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:boltai": "2026-12-04T03:49:04Z",
-    "brew-cask:calyx": "2026-12-04T03:49:04Z",
+    "brew-cask:calyx": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "6c14f9dca816",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "属于运行和监管 coding agents 的终端周边工具，并非 AI 客户端本身",
+      "verdict": "none"
+    },
     "brew-cask:chatglm": "2026-12-04T03:49:04Z",
     "brew-cask:chatwise": "2026-12-04T03:49:04Z",
-    "brew-cask:cline-app": "2026-12-04T03:49:04Z",
+    "brew-cask:cline-app": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "ad891783538c",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "疑似已有客户端 Cline 的新包名",
+      "verdict": "none"
+    },
     "brew-cask:cmd": "2026-12-04T03:49:04Z",
-    "brew-cask:cmux": "2026-12-04T03:49:04Z",
-    "brew-cask:commander": "2026-12-04T03:49:04Z",
-    "brew-cask:context": "2026-12-04T03:49:04Z",
+    "brew-cask:cmux": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "c55ab0ec938f",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "基于 Ghostty 的终端复用器，属于服务 coding agents 的周边终端工具",
+      "verdict": "none"
+    },
+    "brew-cask:commander": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "446e5ed2d3d0",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "描述为 AI agent operator，疑似多 agent 编排/调度工具而非直接对话或编程客户端，且缺乏本机持久化路径证据",
+      "verdict": "none"
+    },
+    "brew-cask:context": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "6cf4ef49d65c",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "MCP 客户端与调试检查工具，属于开发调试周边工具而非终端用户 AI 对话或编程客户端",
+      "verdict": "none"
+    },
     "brew-cask:craft-agents": "2026-12-04T03:49:04Z",
-    "brew-cask:cuadriver": "2026-12-04T03:49:04Z",
+    "brew-cask:cuadriver": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "16e2ca8d2a23",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向 AI agent 的后台桌面自动化驱动程序，属于运行时/自动化工具而非终端用户 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:deepchat": "2026-12-04T03:49:04Z",
     "brew-cask:deepseek-harness": "2026-12-04T03:49:04Z",
     "brew-cask:deutschlandgpt": "2026-12-04T03:49:04Z",
     "brew-cask:devin-cli": "2026-12-04T03:49:04Z",
     "brew-cask:devin-desktop": "2026-12-04T03:49:04Z",
-    "brew-cask:diri": "2026-12-04T03:49:04Z",
-    "brew-cask:douyin-chat": "2026-12-04T03:49:04Z",
+    "brew-cask:diri": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "85af2eec6759",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "用于并行运行编程 agent 的终端工作区，属于终端复用器/多 agent 编排类周边工具，并非 AI 客户端本身",
+      "verdict": "none"
+    },
+    "brew-cask:douyin-chat": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "4e7883b95446",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "抖音社交聊天桌面客户端，并非 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:eigent": "2026-12-04T03:49:04Z",
-    "brew-cask:emdash": "2026-12-04T03:49:04Z",
-    "brew-cask:executor": "2026-12-04T03:49:04Z",
-    "brew-cask:exo": "2026-12-04T03:49:04Z",
+    "brew-cask:emdash": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "c2a5e996d1f2",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "属于多 agent 并行编排面板，是服务于其他编码客户端的周边工具",
+      "verdict": "none"
+    },
+    "brew-cask:executor": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "88b36b6af90b",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向 AI agent 的工具发现与执行中间件，并非终端用户直接对话或编程的客户端",
+      "verdict": "none"
+    },
+    "brew-cask:exo": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "98f168412dad",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "多设备分布式本地模型推理运行器，而非直接用于对话或编程的客户端应用",
+      "verdict": "none"
+    },
     "brew-cask:factory": "2026-12-04T03:49:04Z",
     "brew-cask:flowdown": "2026-12-04T03:49:04Z",
-    "brew-cask:ghostex": "2026-12-04T03:49:04Z",
+    "brew-cask:ghostex": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "fbb4d24a7249",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "用于运行与审阅多个 CLI 编码 agent 的工作区，属于多 agent 编排面板周边工具",
+      "verdict": "none"
+    },
     "brew-cask:glean": "2026-12-04T03:49:04Z",
     "brew-cask:grok-build": "2026-12-04T03:49:04Z",
-    "brew-cask:herdr-app": "2026-12-04T03:49:04Z",
+    "brew-cask:herdr-app": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "7a2882d37024",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向终端与编码 agent 的桌面复用/编排工具，属于周边辅助工具而非独立 AI 客户端",
+      "verdict": "none"
+    },
     "brew-cask:hermes-desktop": "2026-12-04T03:49:04Z",
     "brew-cask:highlight-ai": "2026-12-04T03:49:04Z",
     "brew-cask:hive-app": "2026-12-04T03:49:04Z",
@@ -201,26 +321,62 @@
     "npm:@betteroffice/xlsx-react": "2026-12-04T00:50:55Z",
     "npm:@blade-ai/orca": "2026-12-04T00:50:55Z",
     "npm:@bpinternal/overwatch": "2026-12-04T00:50:55Z",
-    "npm:@browserbasehq/stagehand": "2026-12-04T00:50:55Z",
+    "npm:@browserbasehq/stagehand": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "84b8e65f775f",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "用于构建浏览器 agent 的 SDK / 浏览器自动化库，不是终端 AI 客户端。",
+      "verdict": "none"
+    },
     "npm:@burtson-labs/bandit-stealth-cli": "2026-12-04T00:50:55Z",
     "npm:@bytebase/dbhub": "2026-12-04T00:50:55Z",
     "npm:@cachly-dev/mcp-server": "2026-12-04T00:50:55Z",
     "npm:@capdiem/pi-todo": "2026-12-04T00:50:55Z",
     "npm:@ccpocket/bridge": "2026-12-04T00:50:55Z",
     "npm:@chankov/agent-fleet": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/discord": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/discord": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "8d3999150050",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "Chat SDK 的 Discord 平台适配器库，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/gchat": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/github": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/instagram": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/linear": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/messenger": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/notion": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/slack": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/teams": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/telegram": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/slack": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "06bea6dd6c8e",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "Chat SDK 的 Slack 平台适配器库，不是终端 AI 客户端。",
+      "verdict": "none"
+    },
+    "npm:@chat-adapter/teams": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "199617407f12",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "Chat SDK 的 Microsoft Teams 平台适配器库，非 AI 客户端",
+      "verdict": "none"
+    },
+    "npm:@chat-adapter/telegram": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "e2e13467d49c",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "Chat SDK 的 Telegram 平台适配器库，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/twilio": "2026-12-04T00:50:55Z",
     "npm:@chat-adapter/web": "2026-12-04T00:50:55Z",
-    "npm:@chat-adapter/whatsapp": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/whatsapp": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "05470ef893be",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "Chat SDK 的 WhatsApp 平台适配器库，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/x": "2026-12-04T00:50:55Z",
     "npm:@clawdbot/lobster": "2026-12-04T00:50:55Z",
     "npm:@clipboard-health/playwright-reporter-llm": "2026-12-04T00:50:55Z",
@@ -229,7 +385,13 @@
     "npm:@composio/experimental": "2026-12-04T00:50:55Z",
     "npm:@computesdk/gcp": "2026-12-04T00:50:55Z",
     "npm:@computesdk/isorun": "2026-12-04T00:50:55Z",
-    "npm:@convex-dev/agent": "2026-12-04T00:50:55Z",
+    "npm:@convex-dev/agent": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "47f3142a079b",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "Convex 后端的 AI agent 组件/SDK，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@copylee/dsh-computer-use": "2026-12-04T00:50:55Z",
     "npm:@cyanheads/git-mcp-server": "2026-12-04T00:50:55Z",
     "npm:@cyanheads/mcp-ts-core": "2026-12-04T00:50:55Z",
@@ -305,6 +467,9 @@
     "npm:@legioncli/cli-linux-x64-musl": "2026-12-04T00:50:55Z",
     "npm:@lizard-build/cli": "2026-12-04T00:50:55Z",
     "npm:@lotics/cli": "2026-12-04T00:50:55Z",
+    "npm:@maiaos/agent": {
+      "firstSeen": "2026-12-04T06:19:20Z"
+    },
     "npm:@mastra/brightdata": "2026-12-04T00:50:55Z",
     "npm:@mastra/connect": "2026-12-04T00:50:55Z",
     "npm:@mastra/github-signals": "2026-12-04T00:50:55Z",
@@ -388,7 +553,13 @@
     "npm:@tradecanvas/mcp": "2026-12-04T00:50:55Z",
     "npm:@trusty-squire/mcp": "2026-12-04T00:50:55Z",
     "npm:@upstash/box": "2026-12-04T00:50:55Z",
-    "npm:@vercel/detect-agent": "2026-12-04T00:50:55Z",
+    "npm:@vercel/detect-agent": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "0536cc51da87",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "用于检测代码是否运行在 AI agent 环境中的工具库，不是终端 AI 客户端。",
+      "verdict": "none"
+    },
     "npm:@visa/cli": "2026-12-04T00:50:55Z",
     "npm:@vshulcz/deja-vu": "2026-12-04T00:50:55Z",
     "npm:@weppy/roblox-mcp": "2026-12-04T00:50:55Z",
@@ -399,11 +570,23 @@
     "npm:@zereight/mcp-gitlab": "2026-12-04T00:50:55Z",
     "npm:@zergai/ztc": "2026-12-04T00:50:55Z",
     "npm:a2a-exposed": "2026-12-04T00:50:55Z",
-    "npm:acpx": "2026-12-04T00:50:55Z",
+    "npm:acpx": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "5c4d010d0ea7",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "ACP 协议的无头 CLI 客户端，主要用于调用或桥接现有编程助手，无法确认其为独立产生本地会话缓存的终端客户端",
+      "verdict": "none"
+    },
     "npm:adhdev": "2026-12-04T00:50:55Z",
     "npm:adminforth": "2026-12-04T00:50:55Z",
     "npm:agent-afk": "2026-12-04T00:50:55Z",
-    "npm:agent-device": "2026-12-04T00:50:55Z",
+    "npm:agent-device": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "1bf1924cc7f8",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "面向 AI agent 的设备控制层、MCP server 和自动化库，非终端用户直接使用的 AI 客户端",
+      "verdict": "none"
+    },
     "npm:agent-reviews": "2026-12-04T00:50:55Z",
     "npm:agent-ui-annotation": "2026-12-04T00:50:55Z",
     "npm:agentcat": "2026-12-04T00:50:55Z",
@@ -425,7 +608,13 @@
     "npm:browse": "2026-12-04T00:50:55Z",
     "npm:bunqueue": "2026-12-04T00:50:55Z",
     "npm:burgee": "2026-12-04T00:50:55Z",
-    "npm:chat": "2026-12-04T00:50:55Z",
+    "npm:chat": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2814ba1068f8",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "用于构建聊天机器人与 AI agent 的多平台 TypeScript SDK，不是终端 AI 客户端。",
+      "verdict": "none"
+    },
     "npm:chat-adapter-zaileys": "2026-12-04T00:50:55Z",
     "npm:chat-agent-toolkit": "2026-12-04T00:50:55Z",
     "npm:claude-all-config": "2026-12-04T00:50:55Z",
@@ -457,7 +646,13 @@
     "npm:dsh-qq-onebot": "2026-12-04T00:50:55Z",
     "npm:dsh-remotion": "2026-12-04T00:50:55Z",
     "npm:dsh-voice": "2026-12-04T00:50:55Z",
-    "npm:e2e": "2026-12-04T00:50:55Z",
+    "npm:e2e": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "1c16105a036a",
+      "judgedAt": "2026-12-04T06:21:19Z",
+      "reason": "端到端测试 SDK 与测试运行器，不是终端 AI 客户端。",
+      "verdict": "none"
+    },
     "npm:ecc-agentshield": "2026-12-04T00:50:55Z",
     "npm:elite-longterm-memory": "2026-12-04T00:50:55Z",
     "npm:emdash-emit": "2026-12-04T00:50:55Z",
@@ -582,7 +777,7 @@
     },
     "brew-cask:ollama-app": {
       "clientId": "ollama",
-      "version": "0.40.19"
+      "version": "0.40.20"
     },
     "brew-cask:warp": {
       "clientId": "warp",
@@ -606,7 +801,7 @@
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
-      "version": "0.40.19"
+      "version": "0.40.20"
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
@@ -666,7 +861,7 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1796342490-g55dd2c"
+      "version": "0.0.1796356840-gef8b1b"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -682,5 +877,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T03:53:30Z"
+  "updatedAt": "2026-12-04T06:21:19Z"
 }
