@@ -423,6 +423,31 @@ class TriageResilienceTests(unittest.TestCase):
         self.assertEqual(len(report["decisions"]), 20)
         self.assertEqual(report["errors"], [])
 
+    def test_same_name_in_two_signal_kinds_needs_one_verdict(self):
+        """ollama appears as both an update and a registry problem; 5 verdicts completes it."""
+        def reply(system, user, args):
+            names = re.findall(r'"name": "([^"]+)"', user)
+            return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in dict.fromkeys(names)]})
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp); (d / "prompts").mkdir()
+            (d / "prompts" / "triage-system.md").write_text("sys", encoding="utf-8")
+            (d / "prompts" / "triage-user.md").write_text("{{SIGNALS}}", encoding="utf-8")
+            signals = {
+                "updates": [{"name": "amp"}, {"name": "ollama"}],
+                "problems": [{"name": "ollama", "status": "mislabelled"}, {"name": "codex", "status": "mislabelled"}],
+                "newCandidates": [{"manager": "npm", "name": "chat"}],
+            }
+            with mock.patch.object(rules_bot, "SIGNALS_FILE", d / "signals.json"), \
+                 mock.patch.object(rules_bot, "REPORT_FILE", d / "report.json"), \
+                 mock.patch.object(rules_bot, "WATCH_DIR", d), \
+                 mock.patch.object(rules_bot, "startup_provider_report"), \
+                 mock.patch.object(rules_bot, "call_llm", side_effect=reply):
+                rules_bot.write_json(rules_bot.SIGNALS_FILE, signals)
+                rules_bot.cmd_analyze(mock.Mock(llm_api_key="k", llm_base_url="", llm_model="m", force=False))
+                report = rules_bot.read_json(rules_bot.REPORT_FILE)
+        self.assertEqual(len(report["decisions"]), 4)  # amp, ollama, codex, chat
+        self.assertEqual(report["errors"], [])
+
     def test_retry_eventually_covers_everything(self):
         def reply(system, user, args):
             names = re.findall(r'"name": "(c\d+)"', user)
