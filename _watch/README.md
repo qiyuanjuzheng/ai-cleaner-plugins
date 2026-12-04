@@ -4,7 +4,7 @@
 
 - 运行时间：每天北京时间凌晨 01:17（UTC 17:17），见 [`.github/workflows/rules-bot.yml`](.github/workflows/rules-bot.yml)
 - 结果查看：
-  - Issue：仓库 Issues 里标题为 **「[rules-bot] 待处理的规则变更」** 的那一个，有东西要处理时自动打开，清空后自动关闭
+  - Issue：**主仓库 `ai-cleaner` 的 Issues** 里标题为 **「[rules-bot] 待处理的规则变更」** 的那一个，有东西要处理时自动打开，清空后自动关闭
   - Actions → Rules bot → 最新运行 → 页面底部的 **Summary**（当天的原始报告）
 - 巡检数据：[`_watch/`](.) 目录（基线、待处理项由机器人自动提交；信号和报告只作为 artifact 保留 30 天）
 
@@ -47,9 +47,9 @@ Issue 里的每一项都是一个 checkbox。处理流程：
 
 | 区块 | 怎么处理 | 处理完 |
 | --- | --- | --- |
-| 需要去主仓库修改内置规则 | 到 `ai-cleaner` 改 `clients/<id>/manifest.json`，走正常 PR 和发版 | 回 Issue 把 `- [ ]` 改成 `- [x]` |
-| 可以追加 extension pack | 在本仓库 `plugins/<id>/` 新建 `kind: "extension"` 的 pack | 同上 |
-| 建议新建 client pack | 复制 Issue 里的骨架到 `plugins/<id>/`，**核实并替换所有 TODO 路径**，跑校验 | 同上 |
+| 需要在本仓库修改内置规则 | Issue 就开在 `ai-cleaner`，直接改 `clients/<id>/manifest.json`，走正常 PR 和发版 | 回 Issue 把 `- [ ]` 改成 `- [x]` |
+| 去 `ai-cleaner-plugins` 追加 extension pack | 到本仓库 `plugins/<id>/` 新建 `kind: "extension"` 的 pack | 同上 |
+| 去 `ai-cleaner-plugins` 新建 client pack | 复制 Issue 里的骨架到本仓库 `plugins/<id>/`，**核实并替换所有 TODO 路径**，跑校验 | 同上 |
 
 - 勾掉的项下次巡检自动从列表移除
 - 30 天没再出现变化的项也会自动过期
@@ -66,8 +66,11 @@ Issue 里的每一项都是一个 checkbox。处理流程：
 | `LLM_API_KEY` | Secret | LLM 服务的 API key |
 | `LLM_BASE_URL` | Variable | OpenAI 兼容接口的 base URL，默认 `https://open.bigmodel.cn/api/paas/v4` |
 | `LLM_MODEL` | Variable | 模型名，默认 `glm-4.5` |
+| `MAIN_REPO_ISSUE_TOKEN` | Secret | 跨仓库开 Issue 用的 fine-grained PAT（Resource owner 选组织，仅 `ai-cleaner`，仅 Issues 读写）。不配则退回在本仓库开 Issue |
 
 接口协议是 OpenAI 兼容的 `/chat/completions`，所以几个月后换供应商只需要改 `LLM_BASE_URL` 和 `LLM_MODEL`，不用改代码。
+
+> `MAIN_REPO_ISSUE_TOKEN` 到期后（创建时选的 90 天），bot 会在日志里报 401/403 并退回本仓库开 Issue。到 https://github.com/settings/personal-access-tokens 重新生成一个换上即可。
 
 ## 手动触发
 

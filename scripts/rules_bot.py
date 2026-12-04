@@ -848,9 +848,9 @@ def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: 
             lines.append(f"  - 置信度 `{md_cell(d.get('confidence'))}` · 证据：{md_cell(d.get('evidence'), 300)} · 首次发现 {(d.get('firstSeen') or '')[:10]}")
         lines.append("")
 
-    section("需要去主仓库 `ai-cleaner` 修改内置规则", "这些改不了插件仓库，需要改 `clients/<id>/manifest.json` 并发版。", core)
-    section("可以在本仓库追加 extension pack", "只追加扫描路径，不涉及卸载和受保护路径。", extensions)
-    section("建议新建 client pack", "骨架在下方，路径全部是 TODO 占位——**必须**核实后填写，不要直接用 LLM 猜的路径。", plugins)
+    section("需要在本仓库修改内置规则", "改 `clients/<id>/manifest.json`，走正常 PR 与发版。改完回这里勾掉。", core)
+    section("去 `ai-cleaner-plugins` 追加 extension pack", "只追加扫描路径，不涉及卸载和受保护路径。", extensions)
+    section("去 `ai-cleaner-plugins` 新建 client pack", "骨架在下方，路径全部是 TODO 占位——**必须**核实后填写，不要直接用 LLM 猜的路径。", plugins)
     for d in plugins:
         lines.extend([f"### `{md_cell(d.get('subject'))}`", "", plugin_skeleton(d, signals), ""])
     return "\n".join(lines), actionable
@@ -862,10 +862,15 @@ def cmd_open_issue(args: argparse.Namespace) -> int:
     Maintainer workflow: tick a `- [ ]` checkbox in the issue. The next run reads the
     issue body, drops ticked keys from pending.json, and rewrites the body.
     """
-    token = args.github_token
+    token = args.issue_token or args.github_token
     if not token:
         print("::warning::no GitHub token; skipping issue update")
         return 0
+    if args.repo != args.fallback_repo and not args.issue_token:
+        # The default GITHUB_TOKEN cannot write issues in another repository. Say so
+        # instead of failing with an opaque 403 later.
+        print(f"::warning::MAIN_REPO_ISSUE_TOKEN is not configured; falling back to the plugin repo for the tracker issue")
+        args.repo = args.fallback_repo
     pending = load_pending()
     report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {}
     signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
@@ -920,7 +925,9 @@ def build_parser() -> argparse.ArgumentParser:
     report.set_defaults(func=cmd_report)
 
     issue = sub.add_parser("open-issue", help="create or update the single rolling tracker issue")
-    issue.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "qiyuanjuzheng/ai-cleaner-plugins"))
+    issue.add_argument("--repo", default=os.environ.get("RULES_BOT_ISSUE_REPO", "qiyuanjuzheng/ai-cleaner"))
+    issue.add_argument("--fallback-repo", default=os.environ.get("GITHUB_REPOSITORY", "qiyuanjuzheng/ai-cleaner-plugins"))
+    issue.add_argument("--issue-token", default=os.environ.get("MAIN_REPO_ISSUE_TOKEN", ""))
     issue.set_defaults(func=cmd_open_issue)
 
     pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json")
