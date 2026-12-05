@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-04T14:19:11Z",
+  "generatedAt": "2026-12-05T06:59:33Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -227,6 +227,78 @@
       },
       "homepage": "https://deepchat.thinkinai.xyz/",
       "descriptionEn": "DeepChat main-process diagnostic logs"
+    },
+    {
+      "id": "factory-desktop",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Factory Desktop",
+      "description": "Factory Desktop 的 macOS 预加载脚本编译缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "01bfffeed3e3a4bd9e48037e49b6c4c34ef4c172024a886abbb28d5b1826ebee",
+          "bytes": 450
+        },
+        "manifest.json": {
+          "sha256": "0cc52ebb0cde26eb5fbb969c0500875f2029f9fb62ff2041921a8f353d868a25",
+          "bytes": 1378
+        }
+      },
+      "homepage": "https://factory.com/product/desktop",
+      "descriptionEn": "Factory Desktop preload script compilation cache on macOS"
+    },
+    {
+      "id": "grok-build",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Grok Build",
+      "description": "Grok Build 默认数据目录中的版本检查缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "1282d9b5c8d3bb3b42603be1a420587c36f258ab44770f0277bba7e27e524b95",
+          "bytes": 487
+        },
+        "manifest.json": {
+          "sha256": "f9ae3a330c39a2cf7e7c2ec324b99addcdf2c01ff974b4c2a0e36981c5d8f7f1",
+          "bytes": 1498
+        }
+      },
+      "homepage": "https://x.ai/build",
+      "descriptionEn": "Grok Build update-check cache in the default data directory"
+    },
+    {
+      "id": "manus-desktop",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Manus Desktop",
+      "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "a74253dd75a722fffb762205ec455df59fa98fbe0fc0a8005c28dc2659c78e41",
+          "bytes": 676
+        },
+        "manifest.json": {
+          "sha256": "f48c7cbc9a8fa135f5619a3e2f175d33169be90fc25277de2303db7a90e6e399",
+          "bytes": 2263
+        }
+      },
+      "homepage": "https://manus.im/desktop",
+      "descriptionEn": "Manus Desktop preload script cache and previous main process log on macOS"
     },
     {
       "id": "roo-code",
