@@ -458,7 +458,13 @@
       "reason": "DOCX 文档编辑器/解析器核心库，非 AI 客户端",
       "verdict": "none"
     },
-    "npm:@betteroffice/docx-react": "2026-12-04T00:50:55Z",
+    "npm:@betteroffice/docx-react": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "24643c0cc3c7",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "React DOCX 编辑器/查看器组件库，不是 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@betteroffice/pptx": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "2bb7babe5cd5",
@@ -537,7 +543,13 @@
       "reason": "Chat SDK 的 Linear 平台适配器，非终端用户 AI 客户端",
       "verdict": "none"
     },
-    "npm:@chat-adapter/messenger": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/messenger": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "9137cec99a0b",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "Chat SDK 的 Messenger 平台适配器，明确属于排除类别（@chat-adapter/*）",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/notion": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "d138808c9f9b",
@@ -699,8 +711,20 @@
     "npm:@kilocode/cli": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-darwin-arm64": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-linux-arm64": "2026-12-04T00:50:55Z",
-    "npm:@kilocode/cli-linux-x64": "2026-12-04T00:50:55Z",
-    "npm:@kilocode/cli-linux-x64-baseline": "2026-12-04T00:50:55Z",
+    "npm:@kilocode/cli-linux-x64": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "4ebd10dbb40c",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "@kilocode/cli 的 linux-x64 平台二进制分发包，不是独立客户端，应随主包一并处理",
+      "verdict": "none"
+    },
+    "npm:@kilocode/cli-linux-x64-baseline": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "87b3d5554fc3",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "@kilocode/cli 的另一平台二进制分发包，不是独立客户端",
+      "verdict": "none"
+    },
     "npm:@kilocode/cli-linux-x64-baseline-musl": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-linux-x64-musl": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-windows-x64": "2026-12-04T00:50:55Z",
@@ -797,13 +821,22 @@
     "npm:@muggleai/works": "2026-12-04T00:50:55Z",
     "npm:@mulmoclaude/core": "2026-12-04T00:50:55Z",
     "npm:@nanmicoder/dsh-agent-teams": "2026-12-04T00:50:55Z",
+    "npm:@nano-step/nano-brain": {
+      "firstSeen": "2026-12-05T23:14:31Z"
+    },
     "npm:@nanobpm/nano-coder": "2026-12-04T00:50:55Z",
     "npm:@neralabs/rerail-pack-complexity": "2026-12-04T00:50:55Z",
     "npm:@nestjs/ai": "2026-12-04T00:50:55Z",
     "npm:@nizos/probity": "2026-12-04T00:50:55Z",
     "npm:@node9/proxy": "2026-12-04T00:50:55Z",
     "npm:@oatnil/ud": "2026-12-04T00:50:55Z",
-    "npm:@office-open/docx": "2026-12-04T00:50:55Z",
+    "npm:@office-open/docx": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "e0068ad2b4ef",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "docx 生成/解析的开发库（SDK），不是 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@oh-my-pi/pi-coding-agent": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "341859f42910",
@@ -817,6 +850,9 @@
     "npm:@ory/argus": "2026-12-04T00:50:55Z",
     "npm:@ory/claude-code": "2026-12-04T00:50:55Z",
     "npm:@ory/mcp-server": "2026-12-04T00:50:55Z",
+    "npm:@osfactory/har": {
+      "firstSeen": "2026-12-05T23:14:31Z"
+    },
     "npm:@otakit/cli": "2026-12-04T00:50:55Z",
     "npm:@oya-ai/browser": "2026-12-04T00:50:55Z",
     "npm:@oya-ai/cli": "2026-12-04T00:50:55Z",
@@ -853,7 +889,13 @@
     "npm:@remnic/plugin-codex": "2026-12-04T00:50:55Z",
     "npm:@remnic/plugin-pi": "2026-12-04T00:50:55Z",
     "npm:@remnic/replit": "2026-12-04T00:50:55Z",
-    "npm:@rivet-dev/pi": "2026-12-04T00:50:55Z",
+    "npm:@rivet-dev/pi": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "249ec9267a74",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "把 Pi agent 作为 Rivet Actor 运行的部署/运行时封装，不是客户端本身；Pi 已是内置客户端",
+      "verdict": "none"
+    },
     "npm:@robota-sdk/agent-framework": "2026-12-04T00:50:55Z",
     "npm:@run402/sdk": "2026-12-04T00:50:55Z",
     "npm:@sagentlab/navarch-runtime": "2026-12-04T00:50:55Z",
@@ -896,6 +938,9 @@
       "reason": "用于检测代码是否运行在 AI agent 环境中的工具库，不是终端 AI 客户端。",
       "verdict": "none"
     },
+    "npm:@vicoa/cli": {
+      "firstSeen": "2026-12-05T23:14:31Z"
+    },
     "npm:@visa/cli": "2026-12-04T00:50:55Z",
     "npm:@vshulcz/deja-vu": "2026-12-04T00:50:55Z",
     "npm:@weppy/roblox-mcp": "2026-12-04T00:50:55Z",
@@ -929,7 +974,13 @@
       "reason": "面向 AI agent 的设备控制层、MCP server 和自动化库，非终端用户直接使用的 AI 客户端",
       "verdict": "none"
     },
-    "npm:agent-reviews": "2026-12-04T00:50:55Z",
+    "npm:agent-reviews": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "b1a4a44fb14b",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "管理 GitHub PR review 评论的 CLI/agent skill，属开发工具而非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:agent-ui-annotation": "2026-12-04T00:50:55Z",
     "npm:agentcat": "2026-12-04T00:50:55Z",
     "npm:agentfootprint": "2026-12-04T00:50:55Z",
@@ -1156,7 +1207,13 @@
     "npm:pi-until-loop": "2026-12-04T00:50:55Z",
     "npm:pi-web-ui": "2026-12-04T00:50:55Z",
     "npm:pi-webapp": "2026-12-04T00:50:55Z",
-    "npm:polite-crawler": "2026-12-04T00:50:55Z",
+    "npm:polite-crawler": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "5932a9de8aec",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "网页爬虫库/MCP 相关工具，服务于 agent 但本身不是 AI 客户端",
+      "verdict": "none"
+    },
     "npm:postiz": "2026-12-04T00:50:55Z",
     "npm:ptbk": "2026-12-04T00:50:55Z",
     "npm:pushary": "2026-12-04T00:50:55Z",
@@ -1164,7 +1221,13 @@
     "npm:rattail": "2026-12-04T00:50:55Z",
     "npm:react-native-ai-devtools": "2026-12-04T00:50:55Z",
     "npm:readerly": "2026-12-04T00:50:55Z",
-    "npm:run-local-ci": "2026-12-04T00:50:55Z",
+    "npm:run-local-ci": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "f483b566dec8",
+      "judgedAt": "2026-12-05T23:17:31Z",
+      "reason": "本地运行 GitHub Actions 的 CI 开发工具，不是 AI 客户端",
+      "verdict": "none"
+    },
     "npm:run402": "2026-12-04T00:50:55Z",
     "npm:sage-mem": "2026-12-04T00:50:55Z",
     "npm:saibo-kanban": "2026-12-04T00:50:55Z",
@@ -1226,7 +1289,7 @@
     },
     "brew-formula:block-goose-cli": {
       "clientId": "goose",
-      "version": "1.61.1"
+      "version": "1.62.0"
     },
     "brew-formula:gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -1238,7 +1301,7 @@
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
-      "version": "2.4.4"
+      "version": "2.4.5"
     },
     "github-release:Aider-AI/aider": {
       "clientId": "aider",
@@ -1270,7 +1333,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.2"
+      "version": "v2026.12.3"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -1302,11 +1365,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1796414441-g59aa73"
+      "version": "0.0.1796500835-g20916d"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.2"
+      "version": "2026.12.3"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -1318,5 +1381,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T23:56:56Z"
+  "updatedAt": "2026-12-05T23:17:31Z"
 }
