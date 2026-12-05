@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-05T06:59:33Z",
+  "generatedAt": "2026-12-05T07:18:21Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -231,7 +231,7 @@
     {
       "id": "factory-desktop",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "Factory Desktop",
       "description": "Factory Desktop 的 macOS 预加载脚本编译缓存",
@@ -244,8 +244,16 @@
           "sha256": "01bfffeed3e3a4bd9e48037e49b6c4c34ef4c172024a886abbb28d5b1826ebee",
           "bytes": 450
         },
+        "logo-dark.png": {
+          "sha256": "6da6db007020510a65b26167d560656c94d7b7d2e6d2ffd67b1650e2b8f48264",
+          "bytes": 21065
+        },
+        "logo-light.png": {
+          "sha256": "7ef8f204c8d8352c33f28146934de49762fa81f07510e3d06a178ab6a6ef0d32",
+          "bytes": 21265
+        },
         "manifest.json": {
-          "sha256": "0cc52ebb0cde26eb5fbb969c0500875f2029f9fb62ff2041921a8f353d868a25",
+          "sha256": "fe57afe61602ab0ed55f03def6a2f9739eb2ba2cea9d92b2d2ad74b1a11c92b9",
           "bytes": 1378
         }
       },
@@ -255,7 +263,7 @@
     {
       "id": "grok-build",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "Grok Build",
       "description": "Grok Build 默认数据目录中的版本检查缓存",
@@ -268,8 +276,16 @@
           "sha256": "1282d9b5c8d3bb3b42603be1a420587c36f258ab44770f0277bba7e27e524b95",
           "bytes": 487
         },
+        "logo-dark.png": {
+          "sha256": "e5f2adf3867b3c93611d4483e44925b63abf515e67af61bfbdb6db9586045145",
+          "bytes": 20432
+        },
+        "logo-light.png": {
+          "sha256": "93f54312ea43f4a8762750aa36664a0f2ebe1465f9898a0de5776ebcdba93d17",
+          "bytes": 20657
+        },
         "manifest.json": {
-          "sha256": "f9ae3a330c39a2cf7e7c2ec324b99addcdf2c01ff974b4c2a0e36981c5d8f7f1",
+          "sha256": "135c153a1b5c7c31a135dd8a7d9a5b8032ec33c1015978df26c94dd03cfe5c24",
           "bytes": 1498
         }
       },
@@ -279,7 +295,7 @@
     {
       "id": "manus-desktop",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minCoreVersion": "2.0.0",
       "name": "Manus Desktop",
       "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志",
@@ -292,8 +308,16 @@
           "sha256": "a74253dd75a722fffb762205ec455df59fa98fbe0fc0a8005c28dc2659c78e41",
           "bytes": 676
         },
+        "logo-dark.png": {
+          "sha256": "98f9ee7904daf051c6a975f65bdddee9e9cd2e36b95144bb36097255939a98c0",
+          "bytes": 12163
+        },
+        "logo-light.png": {
+          "sha256": "c795af30eceaa98ac7afdc5acabf551c6237e42482a245b142ba63c4a7ab0e55",
+          "bytes": 12467
+        },
         "manifest.json": {
-          "sha256": "f48c7cbc9a8fa135f5619a3e2f175d33169be90fc25277de2303db7a90e6e399",
+          "sha256": "c307d9a0fb9507c04b6fc73d1117c0d795650b795b06d920bd78f93e9e5c04aa",
           "bytes": 2263
         }
       },
