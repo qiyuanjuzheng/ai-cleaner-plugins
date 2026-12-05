@@ -1,0 +1,10 @@
+{
+  "description": "Factory Desktop preload script compilation cache on macOS",
+  "protectedSummary": "Keeps sessions, credentials, settings, and workspaces for Factory Desktop and Droid CLI.",
+  "rules": {
+    "factory-desktop-preload-cache": {
+      "displayName": "Factory Desktop Preload Script Cache",
+      "explanation": "Quit Factory Desktop before clearing these compiled caches. The app recreates them the next time it starts."
+    }
+  }
+}

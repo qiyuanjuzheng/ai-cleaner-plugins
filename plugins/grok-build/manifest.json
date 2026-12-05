@@ -1,0 +1,29 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "grok-build",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Grok Build",
+  "homepage": "https://x.ai/build",
+  "description": "Grok Build 默认数据目录中的版本检查缓存",
+  "protectedSummary": "保留会话、记忆、凭据、配置、工作树和诊断日志。扫描限于默认数据目录，规则不会读取 GROK_HOME 指定的路径。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "grok-build-version-cache",
+          "displayName": "Grok Build 版本检查缓存",
+          "path": "{home}/.grok/version.json",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "记录上次检查的版本和时间。再次运行 grok update --check 时会重新生成。",
+          "verification": "source",
+          "evidence": "Grok Build 1.0.100 arm64, run from the Homebrew cask binary in an isolated macOS 26.5.2 home. Running grok update --check --json generated version.json at the default and overridden GROK_HOME roots. Moving the default cache aside and running the check again recreated it. The upstream check writes the cache via a temporary file and rename: https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-update/src/version.rs#L377-L419"
+        }
+      ]
+    }
+  }
+}
