@@ -1,0 +1,41 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "manus-desktop",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Manus Desktop",
+  "homepage": "https://manus.im/desktop",
+  "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志",
+  "protectedSummary": "保留任务、会话、浏览器数据、凭据、配置和当前日志。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "manus-desktop-preload-cache",
+          "displayName": "Manus Desktop 预加载脚本缓存",
+          "path": "{appSupport}/Manus/Code Cache/electron-preload",
+          "category": "cache",
+          "mode": "recursiveFiles",
+          "allowedFileSuffixes": [".cache"],
+          "recommendation": "reviewSuggested",
+          "explanation": "Manus Desktop 退出后可按需清理这些编译缓存，下次启动时会重新生成。",
+          "verification": "source",
+          "evidence": "Manus Studio 2.1.10 arm64 vendor DMG (https://github.com/Homebrew/homebrew-cask/blob/5a9aa12d5b89ea69cbabcd0b1e23622f0614423b/Casks/m/manus.rb). On macOS 26.5.2, an offline launch in a fresh home wrote a .cache file in Manus/Code Cache/electron-preload. Moving that file aside after exit and relaunching recreated it."
+        },
+        {
+          "id": "manus-desktop-previous-main-log",
+          "displayName": "Manus Desktop 上一份主进程日志",
+          "path": "{logs}/Manus Studio/main.old.log",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "主进程日志轮转时保留的上一份诊断日志。退出 Manus Desktop 后可按需清理。",
+          "verification": "source",
+          "evidence": "Manus Studio 2.1.10 arm64 vendor DMG. On macOS 26.5.2, launch in an isolated home generated Library/Logs/Manus Studio/main.log. After exit, growing it to 16 MiB and relaunching caused the app to archive it as main.old.log and start a new main.log. The cask lists both current and legacy log roots: https://github.com/Homebrew/homebrew-cask/blob/5a9aa12d5b89ea69cbabcd0b1e23622f0614423b/Casks/m/manus.rb"
+        }
+      ]
+    }
+  }
+}

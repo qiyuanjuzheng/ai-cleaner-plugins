@@ -1,0 +1,14 @@
+{
+  "description": "Manus Desktop preload script cache and previous main process log on macOS",
+  "protectedSummary": "Keeps tasks, sessions, browser data, credentials, settings, and the current log.",
+  "rules": {
+    "manus-desktop-preload-cache": {
+      "displayName": "Manus Desktop Preload Script Cache",
+      "explanation": "Quit Manus Desktop before clearing these compiled caches. The app recreates them the next time it starts."
+    },
+    "manus-desktop-previous-main-log": {
+      "displayName": "Manus Desktop Previous Main Process Log",
+      "explanation": "The previous diagnostic log kept during rotation. Quit Manus Desktop before clearing it."
+    }
+  }
+}

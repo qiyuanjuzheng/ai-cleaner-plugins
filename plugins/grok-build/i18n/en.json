@@ -1,0 +1,10 @@
+{
+  "description": "Grok Build update-check cache in the default data directory",
+  "protectedSummary": "Keeps sessions, memory, credentials, settings, worktrees, and diagnostic logs. The rule scans the default path and does not resolve GROK_HOME overrides.",
+  "rules": {
+    "grok-build-version-cache": {
+      "displayName": "Grok Build Update Check Cache",
+      "explanation": "Stores the last version check and its timestamp. Running grok update --check recreates it."
+    }
+  }
+}

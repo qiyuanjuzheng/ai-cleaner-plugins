@@ -1,0 +1,30 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "factory-desktop",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Factory Desktop",
+  "homepage": "https://factory.com/product/desktop",
+  "description": "Factory Desktop 的 macOS 预加载脚本编译缓存",
+  "protectedSummary": "保留桌面端和 Droid CLI 的会话、凭据、配置及工作区。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "factory-desktop-preload-cache",
+          "displayName": "Factory Desktop 预加载脚本缓存",
+          "path": "{appSupport}/Factory/Code Cache/electron-preload",
+          "category": "cache",
+          "mode": "recursiveFiles",
+          "allowedFileSuffixes": [".cache"],
+          "recommendation": "reviewSuggested",
+          "explanation": "Factory Desktop 退出后可按需清理这些编译缓存，下次启动时会重新生成。",
+          "verification": "source",
+          "evidence": "Factory Desktop 1.28.0 arm64 vendor DMG (https://github.com/Homebrew/homebrew-cask/blob/8a6d4d77d0e79c4664c1623a2df111ea18e397cc/Casks/f/factory.rb). On macOS 26.5.2, an offline launch in a fresh home wrote a .cache file in Factory/Code Cache/electron-preload. Moving that file aside after exit and relaunching recreated it."
+        }
+      ]
+    }
+  }
+}
