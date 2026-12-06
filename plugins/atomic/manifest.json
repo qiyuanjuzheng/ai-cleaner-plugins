@@ -1,0 +1,40 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "atomic",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Atomic",
+  "homepage": "https://github.com/bastani-inc/atomic",
+  "description": "Atomic 默认数据目录中的调试日志与扩展转译缓存",
+  "protectedSummary": "保留会话、历史数据库、凭据、配置、扩展源码和工作区。此插件仅扫描默认数据目录下的指定路径。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "atomic-debug-log",
+          "displayName": "Atomic 调试日志",
+          "path": "{home}/.atomic/agent/atomic-debug.log",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "包含调试事件和 /debug 生成的诊断信息。请退出所有 Atomic 实例后按需清理。",
+          "verification": "source",
+          "evidence": "Verified with npm @bastani/atomic 0.10.31 on macOS 26.5.2 arm64. An interactive run with --debug and /debug wrote atomic-debug.log under the default agent directory and under ATOMIC_CODING_AGENT_DIR when overridden. https://github.com/bastani-inc/atomic/blob/813fb7895c72f98ef01dc16226521368ac467595/packages/coding-agent/src/config.ts#L608-L614"
+        },
+        {
+          "id": "atomic-extension-transpile-cache",
+          "displayName": "Atomic 扩展转译缓存",
+          "path": "{home}/.atomic/agent/cache/transpile",
+          "category": "cache",
+          "mode": "children",
+          "recommendation": "reviewSuggested",
+          "explanation": "按版本保存由 TypeScript 扩展生成的转译产物。退出 Atomic 后可按需清理，下一次加载扩展时会重新生成。",
+          "verification": "source",
+          "evidence": "Verified with npm @bastani/atomic 0.10.31 on macOS 26.5.2 arm64. Loading a local TypeScript extension with -e generated a .mjs file in cache/transpile/0.10.31+ts-source-specifiers. After exit, moving the cache aside and restarting recreated the file and the extension loaded again. https://github.com/bastani-inc/atomic/blob/813fb7895c72f98ef01dc16226521368ac467595/packages/coding-agent/src/config.ts#L595-L599"
+        }
+      ]
+    }
+  }
+}

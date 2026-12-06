@@ -1,0 +1,29 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "senpi",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Senpi",
+  "homepage": "https://github.com/code-yeongyu/senpi",
+  "description": "Senpi 默认数据目录中的调试日志",
+  "protectedSummary": "保留会话、历史数据库、凭据、配置、扩展和工作区。此插件仅扫描 Senpi 默认数据目录中的指定日志。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "senpi-debug-log",
+          "displayName": "Senpi 调试日志",
+          "path": "{home}/.senpi/agent/senpi-debug.log",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "包含 /debug 生成的终端和消息诊断信息。请退出所有 Senpi 实例后按需清理，包括通过 Senpi 的 pi 别名启动的实例。",
+          "verification": "source",
+          "evidence": "Verified with npm @code-yeongyu/senpi 2026.12.5 on macOS 26.5.2 arm64. Interactive /debug wrote senpi-debug.log in the default agent directory and recreated it after the previous log was moved aside. The same package's pi bin wrote the same filename in both the default directory and the SENPI_CODING_AGENT_DIR override. https://github.com/code-yeongyu/senpi/blob/v2026.12.5/packages/coding-agent/src/config.ts#L575-L748"
+        }
+      ]
+    }
+  }
+}
