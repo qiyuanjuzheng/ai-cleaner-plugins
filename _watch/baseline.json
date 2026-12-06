@@ -322,11 +322,23 @@
       "verdict": "none"
     },
     "brew-cask:witsy": "2026-12-04T03:49:04Z",
+    "github:441777523/gemini-local-master-hub": {
+      "firstSeen": "2026-12-06T23:20:17Z"
+    },
     "github:AetherLabsAI/GameAnything": "2026-12-04T00:50:57Z",
     "github:Krocean/PPHTML-BD": "2026-12-04T00:50:57Z",
     "github:Larusajs/Handoff-Check": "2026-12-04T00:50:57Z",
+    "github:Papeliz/Papeliz-App": {
+      "firstSeen": "2026-12-06T23:20:17Z"
+    },
     "github:Roberts-wei-60/continue-dev-pro-2026": "2026-12-04T00:50:57Z",
     "github:ScienceGradient/shoal": "2026-12-04T00:50:57Z",
+    "github:Tommyd01we/GemPro-AI": {
+      "firstSeen": "2026-12-06T23:20:17Z"
+    },
+    "github:agnogad/ohmyrust": {
+      "firstSeen": "2026-12-06T23:20:17Z"
+    },
     "github:andrewngcanton-gif/MCP-SuperAssistant-G": "2026-12-04T00:50:57Z",
     "github:dohocanis673-source/coregold-usdt-vcc-gemini-4-hydrogen-agentic-coding-billing-guide": {
       "firstSeen": "2026-12-04T13:35:51Z"
@@ -340,6 +352,9 @@
     "github:mibgb65-cloud/OmniMail-APP": "2026-12-04T00:50:58Z",
     "github:mocasus/unprompted": "2026-12-04T00:50:57Z",
     "github:narmi924/slipwing": "2026-12-04T00:50:58Z",
+    "github:neumyor/OpenSwarm": {
+      "firstSeen": "2026-12-06T23:20:17Z"
+    },
     "github:ozanazhuang-eng/coregold-usdt-vcc-mcp-cli-developer-toolchain-subscriptions-guide": "2026-12-04T00:50:57Z",
     "github:sherwinvishesh/clara": "2026-12-04T00:50:57Z",
     "npm:100xprompt-cli": {
@@ -403,6 +418,9 @@
     "npm:@agimon-ai/po-profile": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-prompt": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-read": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-remote": {
+      "firstSeen": "2026-12-06T23:20:15Z"
+    },
     "npm:@agimon-ai/po-runner": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-runner-rmux-darwin-arm64": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-runner-rmux-darwin-x64": "2026-12-04T00:50:55Z",
@@ -435,7 +453,13 @@
     "npm:@agimon-ai/po-web-security": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-workflow": "2026-12-04T00:50:55Z",
     "npm:@ai-matrx/coding-sessions": "2026-12-04T00:50:55Z",
-    "npm:@aifinpay/skill": "2026-12-04T00:50:55Z",
+    "npm:@aifinpay/skill": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "9d2dd9c7296d",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "agent 支付 skill/工具包，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@aiiware/aii": "2026-12-04T00:50:55Z",
     "npm:@alicloud/autowonder": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -535,7 +559,13 @@
       "reason": "Chat SDK 的 GitHub 平台适配器，非终端用户 AI 客户端",
       "verdict": "none"
     },
-    "npm:@chat-adapter/instagram": "2026-12-04T00:50:55Z",
+    "npm:@chat-adapter/instagram": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "cf86c31fa86b",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "Chat SDK 的消息渠道适配器，属 SDK/平台适配器，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@chat-adapter/linear": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "480b3ebf2ff2",
@@ -772,12 +802,36 @@
       "reason": "Mastra 框架的平台集成适配器/SDK，供开发者构建 agent，不是终端用户直接使用的 AI 客户端",
       "verdict": "none"
     },
-    "npm:@mastra/github-signals": "2026-12-04T00:50:55Z",
+    "npm:@mastra/github-signals": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2731c817ae35",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "Mastra 框架的通知信号组件，非客户端",
+      "verdict": "none"
+    },
     "npm:@mastra/json-render": "2026-12-04T00:50:55Z",
-    "npm:@mastra/livekit": "2026-12-04T00:50:55Z",
-    "npm:@mastra/parallel": "2026-12-04T00:50:55Z",
+    "npm:@mastra/livekit": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "a60bc4849b30",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "Mastra 框架的语音集成组件，非客户端",
+      "verdict": "none"
+    },
+    "npm:@mastra/parallel": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "657939f7c322",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "Mastra 框架的搜索工具包，非客户端",
+      "verdict": "none"
+    },
     "npm:@mastra/perplexity": "2026-12-04T00:50:55Z",
-    "npm:@mastra/tavily": "2026-12-04T00:50:55Z",
+    "npm:@mastra/tavily": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "fae3a0913367",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "Mastra agent 框架的搜索工具包，属编排库组件，非客户端",
+      "verdict": "none"
+    },
     "npm:@metaharness/darwin": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "253d1b5f2776",
@@ -829,6 +883,9 @@
     "npm:@nestjs/ai": "2026-12-04T00:50:55Z",
     "npm:@nizos/probity": "2026-12-04T00:50:55Z",
     "npm:@node9/proxy": "2026-12-04T00:50:55Z",
+    "npm:@nomad-e/bluma-cli": {
+      "firstSeen": "2026-12-06T23:20:15Z"
+    },
     "npm:@oatnil/ud": "2026-12-04T00:50:55Z",
     "npm:@office-open/docx": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -845,6 +902,9 @@
       "verdict": "none"
     },
     "npm:@onepointfour-packs/flaredeck-agent": "2026-12-04T00:50:55Z",
+    "npm:@open-dy/interest-card-cli": {
+      "firstSeen": "2026-12-06T23:20:15Z"
+    },
     "npm:@opencode/console": "2026-12-04T00:50:55Z",
     "npm:@ornexus/neocortex": "2026-12-04T00:50:55Z",
     "npm:@ory/argus": "2026-12-04T00:50:55Z",
@@ -875,6 +935,9 @@
       "verdict": "none"
     },
     "npm:@pontia/claude-client": "2026-12-04T00:50:55Z",
+    "npm:@pontia/cli": {
+      "firstSeen": "2026-12-06T23:20:15Z"
+    },
     "npm:@pontia/pi-client-plugin": "2026-12-04T00:50:55Z",
     "npm:@prevalentware/opencode-goal-plugin": "2026-12-04T00:50:55Z",
     "npm:@pushary/agent-hooks": "2026-12-04T00:50:55Z",
@@ -904,7 +967,13 @@
     "npm:@seanhogg/builderforce-memory": "2026-12-04T00:50:55Z",
     "npm:@selesai/code": "2026-12-04T00:50:55Z",
     "npm:@slopus/happy-terminal": "2026-12-04T00:50:55Z",
-    "npm:@sma1lboy/rove": "2026-12-04T00:50:55Z",
+    "npm:@sma1lboy/rove": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "cdd046bdaa06",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "多 agent 复用器/编排环境，并列管理 Claude Code、Codex 等已有客户端，本身不是对话客户端",
+      "verdict": "none"
+    },
     "npm:@stardustlc/dsh-dream": "2026-12-04T00:50:55Z",
     "npm:@stardustlc/dsh-suite": "2026-12-04T00:50:55Z",
     "npm:@stateforge-labs/harness-adapters": "2026-12-04T00:50:55Z",
@@ -1007,7 +1076,13 @@
     "npm:atris": "2026-12-04T00:50:55Z",
     "npm:autopilot-ai": "2026-12-04T00:50:55Z",
     "npm:bandit-stealth-cli": "2026-12-04T00:50:55Z",
-    "npm:bb-app": "2026-12-04T00:50:55Z",
+    "npm:bb-app": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "b390b82cf61d",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "面向 codex/claude-code 的 npx 启动器/工作区包装，服务已有客户端而非客户端本身，描述不足以确认其自身为客户端",
+      "verdict": "none"
+    },
     "npm:bellpull": "2026-12-04T00:50:55Z",
     "npm:brilliant-directories-mcp": "2026-12-04T00:50:55Z",
     "npm:browse": "2026-12-04T00:50:55Z",
@@ -1167,7 +1242,13 @@
     "npm:omnius": "2026-12-04T00:50:55Z",
     "npm:omowright": "2026-12-04T00:50:55Z",
     "npm:oonacode": "2026-12-04T00:50:55Z",
-    "npm:open-tag-staging": "2026-12-04T00:50:55Z",
+    "npm:open-tag-staging": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "4289d243da7a",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "团队消息与 coding agent 的连接器 CLI，且为 staging 预发布包，非客户端",
+      "verdict": "none"
+    },
     "npm:open-walnut": "2026-12-04T00:50:55Z",
     "npm:opencode-mem": "2026-12-04T00:50:55Z",
     "npm:opencode-self-improvement": "2026-12-04T00:50:55Z",
@@ -1181,6 +1262,9 @@
       "firstSeen": "2026-12-04T13:35:50Z"
     },
     "npm:pi-background-tasks": "2026-12-04T00:50:55Z",
+    "npm:pi-better-harness": {
+      "firstSeen": "2026-12-06T23:20:15Z"
+    },
     "npm:pi-braid": "2026-12-04T00:50:55Z",
     "npm:pi-code": "2026-12-04T00:50:55Z",
     "npm:pi-context-view": "2026-12-04T00:50:55Z",
@@ -1192,7 +1276,13 @@
       "reason": "Pi 编程助手的 MCP 适配器扩展，非独立 AI 客户端",
       "verdict": "none"
     },
-    "npm:pi-mcp-extension": "2026-12-04T00:50:55Z",
+    "npm:pi-mcp-extension": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "7d1b41a6e546",
+      "judgedAt": "2026-12-06T23:22:26Z",
+      "reason": "已有客户端 Pi 的 MCP 扩展，属 MCP/插件类，非客户端",
+      "verdict": "none"
+    },
     "npm:pi-pocket": "2026-12-04T02:33:37Z",
     "npm:pi-powerline-footer": "2026-12-04T00:50:55Z",
     "npm:pi-rtk-optimizer": {
@@ -1309,7 +1399,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.45"
+      "version": "sdk-typescript-v0.1.46"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -1361,11 +1451,11 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.29.4"
+      "version": "0.29.5"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1796500835-g20916d"
+      "version": "0.0.1796587248-g270894"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -1381,5 +1471,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05T23:17:31Z"
+  "updatedAt": "2026-12-06T23:22:26Z"
 }
