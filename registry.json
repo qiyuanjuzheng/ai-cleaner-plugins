@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-05T07:18:21Z",
+  "generatedAt": "2026-12-06T03:56:01Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -54,6 +54,38 @@
       },
       "homepage": "https://atomcode.atomgit.com/",
       "descriptionEn": "Diagnostic logs for the AtomCode terminal coding assistant"
+    },
+    {
+      "id": "atomic",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Atomic",
+      "description": "Atomic 默认数据目录中的调试日志与扩展转译缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "05ea31042f5d5283e6dc7b61357e185cb23577495b483edf4c7d378a4039b860",
+          "bytes": 786
+        },
+        "logo-dark.png": {
+          "sha256": "fe59fa8b2c2f5e19ad9466dc30c94d83fe4caa66117a32efd0716ab4426739e9",
+          "bytes": 16532
+        },
+        "logo-light.png": {
+          "sha256": "b13fb33cf3133c408e1c42a1f9b5391e0852297520b3021d8ae20e2aadc87806",
+          "bytes": 14344
+        },
+        "manifest.json": {
+          "sha256": "81f74afbb40046f3cfc6435eb14ea86b044eea90eb6dbf1aebb0282eea2c53b6",
+          "bytes": 2302
+        }
+      },
+      "homepage": "https://github.com/bastani-inc/atomic",
+      "descriptionEn": "Debug log and extension transpilation cache in Atomic's default data directory"
     },
     {
       "id": "boltai",
@@ -355,6 +387,38 @@
       "homepage": "https://github.com/RooCodeInc/Roo-Code",
       "accentColor": "#7C3AED",
       "descriptionEn": "Task history, extension cache, and /tmp artifacts for the Roo Code VS Code AI agent"
+    },
+    {
+      "id": "senpi",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Senpi",
+      "description": "Senpi 默认数据目录中的调试日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "ab23482f3e604b1928a7ec48716d08d6104c4114c41066bd9bcf3c17b484ca9f",
+          "bytes": 523
+        },
+        "logo-dark.png": {
+          "sha256": "0442d9b6a54f9380a1f89e041d9ae92d7f317ac33bea3f0408a7271414da397f",
+          "bytes": 12480
+        },
+        "logo-light.png": {
+          "sha256": "4bfed6a623ae85231d0149774c7be02157c4f4ee78a200face4661f1f540dfef",
+          "bytes": 12072
+        },
+        "manifest.json": {
+          "sha256": "7c36d4cbbfb3adb4f317f0d81ed7d9578055c35708fd80f9a010c4bc869163f1",
+          "bytes": 1468
+        }
+      },
+      "homepage": "https://github.com/code-yeongyu/senpi",
+      "descriptionEn": "Debug log in Senpi's default data directory"
     },
     {
       "id": "workdaddy",
