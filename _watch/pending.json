@@ -80,14 +80,6 @@
       "reason": "独立桌面 AI agent 应用，用户直接在其中向 agent 下任务对话，非既有客户端的编排面板",
       "subject": "eigent"
     },
-    "new-plugin:factory": {
-      "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "描述 'Native AI agent interface to build, manage, and ship software by Factory'；官网 https://www.factory.ai/；作为桌面应用会在 ~/Library/Application Support 下产生会话与缓存（具体路径待实机确认）",
-      "firstSeen": "2026-12-06T23:22:26Z",
-      "reason": "Factory 出品的原生 AI 编程 agent 桌面客户端，用户直接在其中构建/管理软件，属于终端用户 AI 客户端",
-      "subject": "factory"
-    },
     "new-plugin:flowdown": {
       "action": "new-plugin",
       "confidence": "medium",

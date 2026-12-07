@@ -560,6 +560,9 @@ CASK_TOKEN_ALIASES = {
     "workbuddy-ai": "workbuddy",
     "workbuddy-cn": "workbuddy",
     "qianwen": "qwen-code",
+    # AICL-63: cask `factory` is Factory Desktop, shipped as pack `factory-desktop`
+    # (AICL-60) — verified against the cask's 1.28.0 DMG cited in the pack's evidence.
+    "factory": "factory-desktop",
 }
 
 
@@ -1393,6 +1396,34 @@ def merge_pending(pending: dict[str, Any], decisions: list[dict[str, Any]], now:
     return {**pending, "schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
 
 
+def drop_covered_new_plugins(pending: dict[str, Any]) -> int:
+    """Retire queued new-plugin items whose subject is a covered client.
+
+    Discovery stops proposing covered products, but an item judged before the id/alias
+    mapping existed never expires (new-plugin items are exempt from the TTL), so it
+    would keep occupying one of the tracker issue's slots. Subjects match exactly — a
+    shipped pack id, or a curated CASK_TOKEN_ALIASES token — never by name similarity,
+    so a distinct client with a similar name stays queued.
+    Returns the number of dropped items.
+    """
+    covered_ids = {m["id"] for m in local_plugin_manifests()}
+    items = pending.get("items", {})
+    covered = set()
+    for key, item in items.items():
+        if not isinstance(item, dict):
+            continue
+        subject = item.get("subject")
+        if (
+            item.get("action") == "new-plugin"
+            and isinstance(subject, str)
+            and (subject in covered_ids or CASK_TOKEN_ALIASES.get(subject) in covered_ids)
+        ):
+            covered.add(key)
+    for key in covered:
+        del items[key]
+    return len(covered)
+
+
 def checked_keys_in_issue(body: str) -> set[str]:
     """Keys whose checkbox the maintainer ticked: `- [x] <!-- rules-bot:key -->`."""
     keys: set[str] = set()
@@ -1473,8 +1504,10 @@ def cmd_pending(args: argparse.Namespace) -> int:
                 "registryProblemKey": registry_problem_key(row), "registryManager": row["manager"],
             })
     pending = merge_pending(pending, decisions, utc_now())
+    dropped = drop_covered_new_plugins(pending)
     write_json(PENDING_FILE, pending)
-    print(f"pending tracker items: {len(pending['items'])}")
+    note = f"; dropped {dropped} already-covered item(s)" if dropped else ""
+    print(f"pending tracker items: {len(pending['items'])}{note}")
     return 0
 
 
