@@ -1,0 +1,39 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "auggie",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Auggie CLI",
+  "homepage": "https://docs.augmentcode.com/cli/",
+  "description": "Auggie CLI 在用户临时目录中的诊断日志",
+  "protectedSummary": "保留可恢复会话（sessions-v2）、登录凭据（auth.json）及 ~/.augment 其余内容；本插件仅归属临时目录中的诊断日志 augment-log.txt。",
+  "tempSignatures": [
+    { "exact": "augment-log.txt" }
+  ],
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "auggie-protected-sessions",
+          "displayName": "Auggie 可恢复会话",
+          "path": "{home}/.augment/sessions-v2",
+          "protected": true,
+          "explanation": "按工作区保存可恢复的代理会话（session.jsonl），删除后无法继续历史会话。",
+          "verification": "source",
+          "evidence": "Verified with npm @augmentcode/auggie 1.2.3 on macOS 26.5.2 arm64 (2026-12-07). First launch created ~/.augment with auth.json, sessions-v2/<munged-workspace-path>/ and subagent-schedules/; the shipped help cites ~/.augment/sessions-v2/--path--/session.jsonl for --export. https://docs.augmentcode.com/cli/reference and https://www.augmentcode.com/blog/using-the-auggie-cli-for-automated-code-review document resumable sessions under ~/.augment/sessions/."
+        },
+        {
+          "id": "auggie-protected-auth",
+          "displayName": "Auggie 登录凭据",
+          "path": "{home}/.augment/auth.json",
+          "protected": true,
+          "explanation": "保存本地登录凭据，删除后需要重新登录。",
+          "verification": "source",
+          "evidence": "Verified with npm @augmentcode/auggie 1.2.3 on macOS 26.5.2 arm64 (2026-12-07): ~/.augment/auth.json is created on first launch and `auggie auth login/logout` manages this platform session file."
+        }
+      ]
+    }
+  }
+}

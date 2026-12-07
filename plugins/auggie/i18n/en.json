@@ -1,0 +1,14 @@
+{
+  "description": "Diagnostic log that Auggie CLI writes to the user temp directory",
+  "protectedSummary": "Keeps resumable sessions (sessions-v2), sign-in credentials (auth.json), and everything else under ~/.augment. This pack only attributes the augment-log.txt diagnostic log in the temp directory.",
+  "rules": {
+    "auggie-protected-sessions": {
+      "displayName": "Auggie Resumable Sessions",
+      "explanation": "Stores resumable agent sessions per workspace (session.jsonl). Deleting them makes historical sessions impossible to continue."
+    },
+    "auggie-protected-auth": {
+      "displayName": "Auggie Sign-in Credentials",
+      "explanation": "Stores local sign-in credentials. Deleting it requires signing in again."
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "kilo",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Kilo Code",
+  "homepage": "https://kilo.ai/docs/code-with-ai/platforms/cli",
+  "description": "Kilo Code CLI 按运行累积的诊断日志",
+  "protectedSummary": "保留会话与历史数据库 kilo.db（含 -wal/-shm 附属）、repos、遥测标识、配置与运行状态锁；本插件仅清理已验证的日志目录。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "kilo-logs",
+          "displayName": "Kilo 诊断日志",
+          "path": "{home}/.local/share/kilo/log",
+          "category": "logs",
+          "mode": "children",
+          "allowedFileSuffixes": [".log"],
+          "recommendation": "reviewSuggested",
+          "explanation": "每次运行 kilo 都会新建一个时间戳日志（如 2026-12-07T022958.log），并持续追加 opencode.log，无上限累积。均为纯诊断信息，下次运行会重新生成。建议退出所有 kilo 实例后再清理。",
+          "verification": "source",
+          "evidence": "Verified with npm @kilocode/cli 7.8.40 (OpenCode fork) on macOS 26.5.2 arm64 (2026-12-07). `kilo debug paths` reports log under ~/.local/share/kilo, matching https://kilo.ai/docs/getting-started/troubleshooting/troubleshooting-extension. Three consecutive CLI invocations each created a new timestamped .log file plus a growing opencode.log. `kilo uninstall --dry-run` treats ~/.local/share/kilo as its data root and --keep-data protects \"session data and snapshots\". Boundary: setting XDG_DATA_HOME relocates the whole root (verified via kilo debug paths); this pack covers the default roots only, so XDG-override users are under-cleaned, never over-deleted."
+        },
+        {
+          "id": "kilo-protected-db",
+          "displayName": "Kilo 会话数据库",
+          "path": "{home}/.local/share/kilo/kilo.db",
+          "protected": true,
+          "explanation": "SQLite 数据库，保存本地会话与历史记录；其 -wal/-shm 附属文件一并保留。",
+          "verification": "source",
+          "evidence": "Verified with npm @kilocode/cli 7.8.40 on macOS 26.5.2 arm64 (2026-12-07): first launch created kilo.db with kilo.db-shm and kilo.db-wal sidecars; official docs identify ~/.local/share/kilo/kilo.db as local sessions/history storage. https://kilo.ai/docs/getting-started/troubleshooting/troubleshooting-extension"
+        },
+        {
+          "id": "kilo-protected-repos",
+          "displayName": "Kilo 仓库数据",
+          "path": "{home}/.local/share/kilo/repos",
+          "protected": true,
+          "explanation": "kilo 管理的仓库数据目录，随会话引用保留。",
+          "verification": "source",
+          "evidence": "Verified with npm @kilocode/cli 7.8.40 on macOS 26.5.2 arm64 (2026-12-07): `kilo debug paths` reports repos under ~/.local/share/kilo."
+        },
+        {
+          "id": "kilo-protected-config",
+          "displayName": "Kilo 配置",
+          "path": "{home}/.config/kilo",
+          "protected": true,
+          "explanation": "保存 kilo.jsonc 等用户配置与权限迁移标记。",
+          "verification": "source",
+          "evidence": "Verified with npm @kilocode/cli 7.8.40 on macOS 26.5.2 arm64 (2026-12-07): `kilo debug paths` reports config at ~/.config/kilo; startup logs show kilo loading kilo.jsonc/kilo.json from this directory."
+        },
+        {
+          "id": "kilo-protected-state",
+          "displayName": "Kilo 运行状态",
+          "path": "{home}/.local/state/kilo",
+          "protected": true,
+          "explanation": "保存运行锁（locks）等运行状态，删除可能影响运行中的实例。",
+          "verification": "source",
+          "evidence": "Verified with npm @kilocode/cli 7.8.40 on macOS 26.5.2 arm64 (2026-12-07): `kilo debug paths` reports state at ~/.local/state/kilo; locks/ observed after CLI invocations."
+        }
+      ]
+    }
+  }
+}
