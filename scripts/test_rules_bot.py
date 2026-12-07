@@ -333,6 +333,21 @@ class DiscoverCaskTests(unittest.TestCase):
             out = rules_bot.discover_brew_casks({"discovered": {}}, set(), {"doubao", "amp"})
         self.assertEqual([c["name"] for c in out], ["boltai"])
 
+    def test_factory_cask_recognized_as_shipped_factory_desktop_pack(self):
+        # AICL-63: cask `factory` and pack `factory-desktop` (AICL-60) are the same
+        # product; a distinct, similarly-named client must stay queued.
+        index = {
+            "factory": {
+                "token": "factory",
+                "desc": "Native AI agent interface to build, manage, and ship software by Factory",
+                "version": "1.28.0",
+            },
+            "factory-cli": {"token": "factory-cli", "desc": "AI agent interface by Factory", "version": "1"},
+        }
+        with mock.patch.object(rules_bot, "brew_index", return_value=index):
+            out = rules_bot.discover_brew_casks({"discovered": {}}, set(), {"factory-desktop"})
+        self.assertEqual([c["name"] for c in out], ["factory-cli"])
+
 
 class DiscoveryMemoryTests(unittest.TestCase):
     CAND = {"manager": "npm", "name": "chat", "description": "Chat SDK", "repositorySlug": "", "homepage": ""}
@@ -749,6 +764,46 @@ class PendingTrackerTests(unittest.TestCase):
         }}
         pruned = rules_bot.prune_pending(pending, {"new-plugin:fresh-agent"}, "2026-12-05T00:00:00Z")
         self.assertEqual(set(pruned["items"]), {"core-change:codex"})
+
+    def test_covered_new_plugin_items_are_dropped(self):
+        """AICL-63: items judged before the id/alias mapping existed must leave the queue."""
+        pending = {"items": {
+            "new-plugin:factory": {"subject": "factory", "action": "new-plugin", "confidence": "high",
+                                   "reason": "r", "evidence": "e", "firstSeen": "2026-12-06T00:00:00Z"},
+            "new-plugin:factory-desktop": {"subject": "factory-desktop", "action": "new-plugin", "confidence": "high",
+                                           "reason": "r", "evidence": "e", "firstSeen": "2026-12-06T00:00:00Z"},
+            "new-plugin:factory-cli": {"subject": "factory-cli", "action": "new-plugin", "confidence": "medium",
+                                       "reason": "r", "evidence": "e", "firstSeen": "2026-12-04T00:00:00Z"},
+        }}
+        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[{"id": "factory-desktop", "platforms": {}}]):
+            dropped = rules_bot.drop_covered_new_plugins(pending)
+        self.assertEqual(dropped, 2)
+        self.assertNotIn("new-plugin:factory", pending["items"])
+        self.assertNotIn("new-plugin:factory-desktop", pending["items"])
+        self.assertIn("new-plugin:factory-cli", pending["items"], "distinct product must stay queued")
+
+    def test_uncovered_new_plugin_items_stay(self):
+        pending = {"items": {"new-plugin:fresh-agent": {**self.plugin, "firstSeen": "2026-12-04T00:00:00Z"}}}
+        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]):
+            self.assertEqual(rules_bot.drop_covered_new_plugins(pending), 0)
+        self.assertIn("new-plugin:fresh-agent", pending["items"])
+
+    def test_cmd_pending_drops_covered_item_even_when_report_reproposes_it(self):
+        args = rules_bot.build_parser().parse_args(["--github-token", "test", "pending"])
+        with mock.patch.multiple(rules_bot, SIGNALS_FILE=Path(self.tmp.name) / "signals.json",
+                                 REPORT_FILE=Path(self.tmp.name) / "report.json"), \
+             mock.patch.object(rules_bot, "local_plugin_manifests",
+                               return_value=[{"id": "factory-desktop", "platforms": {}}]):
+            rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"new-plugin:factory": {
+                "subject": "factory", "action": "new-plugin", "confidence": "high",
+                "reason": "cask", "evidence": "e", "firstSeen": "2026-12-06T00:00:00Z"}}})
+            rules_bot.cmd_pending(args)
+            self.assertEqual(rules_bot.load_pending()["items"], {})
+            # A stale report from before the alias shipped must not re-queue it.
+            rules_bot.write_json(rules_bot.REPORT_FILE, {"decisions": [
+                {"subject": "factory", "action": "new-plugin", "confidence": "high", "reason": "r", "evidence": "e"}]})
+            rules_bot.cmd_pending(args)
+            self.assertEqual(rules_bot.load_pending()["items"], {})
 
     def test_plugin_skeleton_has_placeholder_paths_and_valid_id(self):
         signals = {"newCandidates": [{"manager": "npm", "name": "@acme/Fresh_Agent", "url": "https://www.npmjs.com/package/@acme/Fresh_Agent"}]}
