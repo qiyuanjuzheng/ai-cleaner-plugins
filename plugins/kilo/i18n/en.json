@@ -1,0 +1,26 @@
+{
+  "description": "Diagnostic logs that the Kilo Code CLI accumulates per run",
+  "protectedSummary": "Keeps the sessions/history database kilo.db (with its -wal/-shm sidecars), repos, telemetry ID, settings, and runtime state locks. This pack cleans only the verified log directory.",
+  "rules": {
+    "kilo-logs": {
+      "displayName": "Kilo Diagnostic Logs",
+      "explanation": "Every kilo run starts a new timestamped log (e.g. 2026-12-07T022958.log) and keeps appending to opencode.log, accumulating without a cap. Pure diagnostics — the next run recreates them. Quit all kilo instances before clearing."
+    },
+    "kilo-protected-db": {
+      "displayName": "Kilo Session Database",
+      "explanation": "SQLite database storing local sessions and history; its -wal/-shm sidecars are kept as well."
+    },
+    "kilo-protected-repos": {
+      "displayName": "Kilo Repository Data",
+      "explanation": "Repository data managed by kilo, kept for session references."
+    },
+    "kilo-protected-config": {
+      "displayName": "Kilo Settings",
+      "explanation": "Stores kilo.jsonc and other user settings plus permission migration markers."
+    },
+    "kilo-protected-state": {
+      "displayName": "Kilo Runtime State",
+      "explanation": "Stores runtime locks and other state; deleting it can affect running instances."
+    }
+  }
+}
