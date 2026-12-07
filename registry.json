@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-06T03:56:01Z",
+  "generatedAt": "2026-12-07T05:02:39Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -86,6 +86,38 @@
       },
       "homepage": "https://github.com/bastani-inc/atomic",
       "descriptionEn": "Debug log and extension transpilation cache in Atomic's default data directory"
+    },
+    {
+      "id": "auggie",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Auggie CLI",
+      "description": "Auggie CLI 在用户临时目录中的诊断日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "901e53d2e8965047a0d57af5394b283074c181a236e85314b85d0bcf81013dd7",
+          "bytes": 752
+        },
+        "logo-dark.png": {
+          "sha256": "2f74e5026ff610133e6b2c49aa7efc3920c8b0b1d3a2c453500edc428751a8d1",
+          "bytes": 7394
+        },
+        "logo-light.png": {
+          "sha256": "350e6682b4c33e26151995dd5f27a3b54a5cea2685fc2fc4ae782b712db2858b",
+          "bytes": 6902
+        },
+        "manifest.json": {
+          "sha256": "aa2e2ec61e10d4964bfcffc54c40277a9bc40681624cfef37d03b646680fe74d",
+          "bytes": 2009
+        }
+      },
+      "homepage": "https://docs.augmentcode.com/cli/",
+      "descriptionEn": "Diagnostic log that Auggie CLI writes to the user temp directory"
     },
     {
       "id": "boltai",
@@ -323,6 +355,38 @@
       },
       "homepage": "https://x.ai/build",
       "descriptionEn": "Grok Build update-check cache in the default data directory"
+    },
+    {
+      "id": "kilo",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Kilo Code",
+      "description": "Kilo Code CLI 按运行累积的诊断日志",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "9a9e99133f39231c682985f875c90f7a40645ed103300b3a941820be0b3cd77b",
+          "bytes": 1350
+        },
+        "logo-dark.png": {
+          "sha256": "cd9359444f1f0f187166fd70bceef98166e9d338a63f7059903667c48f30729a",
+          "bytes": 5516
+        },
+        "logo-light.png": {
+          "sha256": "74790fd56c8942583108c6bcfd6e6801d78c09393d6fa0511c5f5e69929423bf",
+          "bytes": 5724
+        },
+        "manifest.json": {
+          "sha256": "c5fa73a032e981ec6beab01704de7ec0f38040dda6144645c30fe2ac1e930f81",
+          "bytes": 4064
+        }
+      },
+      "homepage": "https://kilo.ai/docs/code-with-ai/platforms/cli",
+      "descriptionEn": "Diagnostic logs that the Kilo Code CLI accumulates per run"
     },
     {
       "id": "manus-desktop",
