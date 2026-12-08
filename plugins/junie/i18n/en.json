@@ -1,0 +1,62 @@
+{
+  "description": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie",
+  "protectedSummary": "Keeps session history (sessions), user configuration (config.json, cli-standalone/settings.json), security policies (allowlist.json, sandbox.json), extensions, skills/commands/agents/plans/MCP configuration, and the engine install under ~/.local/share/junie. On macOS, sign-in credentials live in the system Keychain, and per-project .junie/ folders (guidelines, config, ...) are never touched. This pack only attributes regenerable logs and AI caches under ~/.junie.",
+  "rules": {
+    "junie-logs": {
+      "displayName": "Junie Diagnostic Logs",
+      "explanation": "The installer and CLI append diagnostic logs to junieHome's logs directory (first install creates upgrade.log) with unbounded growth; all regenerable diagnostics. Matched file-by-file, recursively, by the .log suffix only; non-.log files never enter the cleanup scope. Quit running junie instances before cleaning."
+    },
+    "junie-ai-caches": {
+      "displayName": "Junie AI Caches",
+      "explanation": "The engine caches local LLM responses under junieHome's .caches directory to speed up and cheapen repeated tasks. Deleting them only means the next runs rebuild the cache on demand."
+    },
+    "junie-protected-sessions": {
+      "displayName": "Junie Session History",
+      "explanation": "Persisted agent sessions per session ID (events.jsonl, transcript.md, ...) backing --resume/--session-id. Deleting them makes historical sessions impossible to continue."
+    },
+    "junie-protected-config": {
+      "displayName": "Junie User Configuration",
+      "explanation": "User-level Junie configuration file; deleting it resets model choices, sharing preferences, and other settings to defaults."
+    },
+    "junie-protected-allowlist": {
+      "displayName": "Junie Command Allowlist",
+      "explanation": "The Action Allowlist: every command and command pattern the user approved. Deleting it requires re-approving previously allowed commands."
+    },
+    "junie-protected-sandbox": {
+      "displayName": "Junie Sandbox Policy",
+      "explanation": "The sandbox read/write policy file; deleting it resets sandbox restrictions to defaults and loses custom allow/deny rules."
+    },
+    "junie-protected-extensions": {
+      "displayName": "Junie Extensions",
+      "explanation": "Default directory for user-installed Junie extensions; deleting it requires reinstalling them."
+    },
+    "junie-protected-skills": {
+      "displayName": "Junie Skills",
+      "explanation": "User-level skills default directory; user-authored agent content."
+    },
+    "junie-protected-commands": {
+      "displayName": "Junie Custom Commands",
+      "explanation": "User-level custom commands default directory; user-authored agent content."
+    },
+    "junie-protected-agents": {
+      "displayName": "Junie Custom Agents",
+      "explanation": "User-level custom agents default directory; user-authored agent content."
+    },
+    "junie-protected-plans": {
+      "displayName": "Junie Plans",
+      "explanation": "Default directory for agent-generated plans; deleting it loses existing plans for review or continuation."
+    },
+    "junie-protected-mcp": {
+      "displayName": "Junie MCP Configuration",
+      "explanation": "User-level MCP server configuration (mcp/mcp.json) default directory; deleting it loses custom MCP server integrations."
+    },
+    "junie-protected-state": {
+      "displayName": "Junie CLI State",
+      "explanation": "CLI standalone state directory (settings.json and UI state); deleting it loses personalization and state."
+    },
+    "junie-protected-install": {
+      "displayName": "Junie Engine Install",
+      "explanation": "The engine install directory the junie shim points to (versions/<v> with junie.app and runtime, pending updates, current symlink); deleting it requires reinstalling the CLI."
+    }
+  }
+}

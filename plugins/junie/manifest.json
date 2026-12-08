@@ -1,0 +1,149 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "junie",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Junie CLI",
+  "homepage": "https://junie.jetbrains.com/",
+  "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存",
+  "protectedSummary": "保留会话历史（sessions）、用户配置（config.json、cli-standalone/settings.json）、安全策略（allowlist.json、sandbox.json）、扩展、技能/命令/代理/计划/MCP 配置以及 ~/.local/share/junie 的引擎安装；macOS 登录凭据存于系统钥匙串，项目内 .junie/ 目录（guidelines、config 等）一律不清理；本插件仅归属 ~/.junie 中可再生的日志与 AI 缓存。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "junie-logs",
+          "displayName": "Junie 诊断日志",
+          "path": "{home}/.junie/logs",
+          "category": "logs",
+          "mode": "recursiveFiles",
+          "allowedFileSuffixes": [".log"],
+          "recommendation": "reviewSuggested",
+          "explanation": "安装器与 CLI 在 junieHome 的 logs 目录追加诊断日志（首次安装即创建 upgrade.log），无上限累积、均为可再生诊断信息。按 .log 后缀逐文件递归匹配，目录内非 .log 文件不进入清理范围；建议退出所有 junie 实例后再清理。",
+          "verification": "source",
+          "evidence": "Verified with npm @jetbrains/junie 3110.7.0 (engine 26.9.7) on macOS 26.5.2 arm64 (2026-12-08): installing via postinstall.js and launching the CLI created ~/.junie/logs/upgrade.log under a sandboxed $HOME. The official installer pins the persistent upgrade log to \"${JUNIE_LOG_DIR:-$HOME/.junie/logs}\" (JetBrains/junie install.sh, install-eap.sh) and the engine bytecode resolves junieHome to ~/.junie (com.intellij.ml.llm.matterhorn.utils.JuniePathsKt)."
+        },
+        {
+          "id": "junie-ai-caches",
+          "displayName": "Junie AI 缓存",
+          "path": "{home}/.junie/.caches",
+          "category": "cache",
+          "mode": "children",
+          "recommendation": "recommended",
+          "explanation": "引擎把本地 LLM 应答缓存在 junieHome 下的 .caches 目录（FileLLMCaches），用于省钱加速重复任务；删除后下次运行按需重建，只影响重复任务的响应开销。",
+          "verification": "source",
+          "evidence": "Engine bytecode of junie-release-3110.7.jar (npm @jetbrains/junie 3110.7.0, 2026-12-08): com.intellij.ml.llm.matterhorn.FileLLMCaches resolves its cachesDir under junieHome (~/.junie) as \".caches\"; the junie --help option --use-local-cache and --cache-dir (\"Caching directory for Junie\") document local AI caches as optional, rebuildable state. Cache contents were not observable without an authenticated session; the path itself is pinned by bytecode."
+        },
+        {
+          "id": "junie-protected-sessions",
+          "displayName": "Junie 会话历史",
+          "path": "{home}/.junie/sessions",
+          "protected": true,
+          "explanation": "按会话 ID 持久化的代理会话（events.jsonl、transcript.md 等），支撑 --resume/--session-id 续聊；删除后历史会话无法继续。",
+          "verification": "docs",
+          "evidence": "Junie CLI docs describe per-session folders holding events.jsonl and transcript.md (https://junie.jetbrains.com/docs/junie-cli.html); engine bytecode (SessionStore, LogsCollector of junie-release-3110.7.jar) stores persisted sessions under junieHome (~/.junie) \"sessions/\". Confirmed junieHome = ~/.junie via com.intellij.ml.llm.matterhorn.utils.JuniePathsKt, npm @jetbrains/junie 3110.7.0 on macOS 26.5.2 arm64 (2026-12-08)."
+        },
+        {
+          "id": "junie-protected-config",
+          "displayName": "Junie 用户配置",
+          "path": "{home}/.junie/config.json",
+          "protected": true,
+          "explanation": "用户级 Junie 配置文件，删除后模型、共享统计等个性化设置回到默认。",
+          "verification": "docs",
+          "evidence": "junie --help (engine 26.9.7): \"Whether to load configuration from default locations (~/.junie/config.json and <project>/.junie/config.json)\"."
+        },
+        {
+          "id": "junie-protected-allowlist",
+          "displayName": "Junie 命令允许清单",
+          "path": "{home}/.junie/allowlist.json",
+          "protected": true,
+          "explanation": "Action Allowlist：用户批准过的命令与命令模式全量清单，删除后已批准命令需要重新逐条确认。",
+          "verification": "docs",
+          "evidence": "Official docs: \"The full list of allowed commands and command patterns is stored in the ~/.junie/allowlist.json file.\" https://junie.jetbrains.com/docs/junie-cli.html"
+        },
+        {
+          "id": "junie-protected-sandbox",
+          "displayName": "Junie 沙箱策略",
+          "path": "{home}/.junie/sandbox.json",
+          "protected": true,
+          "explanation": "沙箱模式的读写策略文件，删除后沙箱限制回到默认，已定制的允许/拒绝规则丢失。",
+          "verification": "docs",
+          "evidence": "Official docs: \"The policy is stored in ~/.junie/sandbox.json, which Junie creates the first time you enable sandbox mode.\" https://junie.jetbrains.com/docs/junie-cli.html"
+        },
+        {
+          "id": "junie-protected-extensions",
+          "displayName": "Junie 扩展",
+          "path": "{home}/.junie/extensions",
+          "protected": true,
+          "explanation": "用户安装的 Junie 扩展默认目录，删除后扩展需要重新安装。",
+          "verification": "docs",
+          "evidence": "junie --help (engine 26.9.7): \"Override the default extensions directory (default: ~/.junie/extensions)\"."
+        },
+        {
+          "id": "junie-protected-skills",
+          "displayName": "Junie 技能",
+          "path": "{home}/.junie/skills",
+          "protected": true,
+          "explanation": "用户级技能（skills）默认目录，属用户编写的 agent 内容。",
+          "verification": "source",
+          "evidence": "junie --help (engine 26.9.7) documents per-user/per-project default locations for skills; engine bytecode contains the corresponding \".junie/skills\" default path constant. junieHome = ~/.junie verified via JuniePathsKt."
+        },
+        {
+          "id": "junie-protected-commands",
+          "displayName": "Junie 自定义命令",
+          "path": "{home}/.junie/commands",
+          "protected": true,
+          "explanation": "用户级自定义命令（commands）默认目录，属用户编写的 agent 内容。",
+          "verification": "source",
+          "evidence": "junie --help (engine 26.9.7) documents per-user/per-project default locations for commands; engine bytecode contains \".junie/commands\". junieHome = ~/.junie verified via JuniePathsKt."
+        },
+        {
+          "id": "junie-protected-agents",
+          "displayName": "Junie 自定义代理",
+          "path": "{home}/.junie/agents",
+          "protected": true,
+          "explanation": "用户级自定义代理（custom agents）默认目录，属用户编写的 agent 内容。",
+          "verification": "source",
+          "evidence": "junie --help (engine 26.9.7) documents per-user/per-project default locations for custom agents; engine bytecode contains \".junie/agents\". junieHome = ~/.junie verified via JuniePathsKt."
+        },
+        {
+          "id": "junie-protected-plans",
+          "displayName": "Junie 计划",
+          "path": "{home}/.junie/plans",
+          "protected": true,
+          "explanation": "代理生成的计划（plans）默认目录，删除后既有计划无法回看或继续执行。",
+          "verification": "source",
+          "evidence": "Engine bytecode of junie-release-3110.7.jar contains \".junie/plans\" as a default location constant; junieHome = ~/.junie verified via JuniePathsKt (npm @jetbrains/junie 3110.7.0, 2026-12-08)."
+        },
+        {
+          "id": "junie-protected-mcp",
+          "displayName": "Junie MCP 配置",
+          "path": "{home}/.junie/mcp",
+          "protected": true,
+          "explanation": "用户级 MCP 服务器配置（mcp/mcp.json）默认目录，删除后自定义 MCP 服务器接入丢失。",
+          "verification": "source",
+          "evidence": "junie --help (engine 26.9.7) documents per-user/per-project default locations for MCP servers; engine bytecode contains \".junie/mcp/mcp.json\". junieHome = ~/.junie verified via JuniePathsKt."
+        },
+        {
+          "id": "junie-protected-state",
+          "displayName": "Junie CLI 状态",
+          "path": "{home}/.junie/cli-standalone",
+          "protected": true,
+          "explanation": "CLI 独立运行状态目录（含 settings.json 等设置与界面状态），删除后个性化设置与状态丢失。",
+          "verification": "source",
+          "evidence": "Engine bytecode of junie-release-3110.7.jar: com.intellij.ml.llm.matterhorn.ej.app.cli.standalone.settings.JunieSettings resolves \"cli-standalone/settings.json\" under junieHome (~/.junie) (npm @jetbrains/junie 3110.7.0, 2026-12-08)."
+        },
+        {
+          "id": "junie-protected-install",
+          "displayName": "Junie 引擎安装",
+          "path": "{home}/.local/share/junie",
+          "protected": true,
+          "explanation": "junie 可执行 shim 所指向的引擎安装目录（versions/<版本> 含 junie.app 与运行时、updates 待更新状态、current 软链）；删除后 CLI 需重新下载安装。",
+          "verification": "source",
+          "evidence": "Verified with npm @jetbrains/junie 3110.7.0 on macOS 26.5.2 arm64 (2026-12-08): postinstall.js downloads the release bundle to ~/.local/share/junie/{versions,updates,current} and ~/.local/bin/junie; the same layout is pinned in JetBrains/junie install.sh (JUNIE_DATA=\"${JUNIE_DATA:-$HOME/.local/share/junie}\"). macOS sign-in credentials are kept in the system Keychain (engine MacOSKeychainStorage); the file fallback (credentials.json) applies to non-macOS platforms and is not covered by this macOS-only pack."
+        }
+      ]
+    }
+  }
+}
