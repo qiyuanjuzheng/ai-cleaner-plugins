@@ -1,10 +1,10 @@
 {
   "description": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie",
-  "protectedSummary": "Keeps session history (sessions), user configuration (config.json, cli-standalone/settings.json), security policies (allowlist.json, sandbox.json), extensions, skills/commands/agents/plans/MCP configuration, and the engine install under ~/.local/share/junie. On macOS, sign-in credentials live in the system Keychain, and per-project .junie/ folders (guidelines, config, ...) are never touched. This pack only attributes regenerable logs and AI caches under ~/.junie.",
+  "protectedSummary": "Keeps session history (sessions, history.jsonl), user configuration (config.json, settings.json, cli-standalone), security policies (allowlist.json, sandbox.json, project-trust markers and the credentials fallback), extensions, skills/commands/agents/plans/MCP configuration, and the engine install under ~/.local/share/junie. On macOS, sign-in credentials live in the system Keychain, and per-project .junie/ folders (guidelines, config, ...) are never touched. This pack only attributes regenerable logs and AI caches under ~/.junie.",
   "rules": {
     "junie-logs": {
       "displayName": "Junie Diagnostic Logs",
-      "explanation": "The installer and CLI append diagnostic logs to junieHome's logs directory (first install creates upgrade.log) with unbounded growth; all regenerable diagnostics. Matched file-by-file, recursively, by the .log suffix only; non-.log files never enter the cleanup scope. Quit running junie instances before cleaning."
+      "explanation": "The installer shim and the CLI append diagnostic logs to junieHome's logs directory (upgrade.log plus per-run timestamped log-*.log and llm-streaming-*.log files) with unbounded growth; all regenerable diagnostics. Matched file-by-file, recursively, by the .log suffix only; non-.log files never enter the cleanup scope. Quit running junie instances before cleaning."
     },
     "junie-ai-caches": {
       "displayName": "Junie AI Caches",
@@ -13,6 +13,14 @@
     "junie-protected-sessions": {
       "displayName": "Junie Session History",
       "explanation": "Persisted agent sessions per session ID (events.jsonl, transcript.md, ...) backing --resume/--session-id. Deleting them makes historical sessions impossible to continue."
+    },
+    "junie-protected-settings": {
+      "displayName": "Junie User Settings",
+      "explanation": "User-level UI/behavior settings (brave mode, effort, subagents mode, ...); a channel separate from config.json. Deleting it resets personal settings to defaults."
+    },
+    "junie-protected-history": {
+      "displayName": "Junie Prompt History",
+      "explanation": "Prompt history kept across sessions and application runs (searchable with Ctrl+R). Deleting it loses the searchable history."
     },
     "junie-protected-config": {
       "displayName": "Junie User Configuration",
@@ -25,6 +33,14 @@
     "junie-protected-sandbox": {
       "displayName": "Junie Sandbox Policy",
       "explanation": "The sandbox read/write policy file; deleting it resets sandbox restrictions to defaults and loses custom allow/deny rules."
+    },
+    "junie-protected-trust": {
+      "displayName": "Junie Project Trust Markers",
+      "explanation": "Authenticated markers for project trust decisions, including the owner-only authentication-key fallback. Deleting them revokes the granted trust for the matching projects."
+    },
+    "junie-protected-credentials": {
+      "displayName": "Junie Credentials Fallback",
+      "explanation": "Plaintext credentials fallback for when native secure storage (macOS Keychain) is unavailable. Deleting it requires signing in again."
     },
     "junie-protected-extensions": {
       "displayName": "Junie Extensions",

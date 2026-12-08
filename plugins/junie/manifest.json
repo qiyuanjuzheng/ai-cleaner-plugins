@@ -8,7 +8,7 @@
   "name": "Junie CLI",
   "homepage": "https://junie.jetbrains.com/",
   "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存",
-  "protectedSummary": "保留会话历史（sessions）、用户配置（config.json、cli-standalone/settings.json）、安全策略（allowlist.json、sandbox.json）、扩展、技能/命令/代理/计划/MCP 配置以及 ~/.local/share/junie 的引擎安装；macOS 登录凭据存于系统钥匙串，项目内 .junie/ 目录（guidelines、config 等）一律不清理；本插件仅归属 ~/.junie 中可再生的日志与 AI 缓存。",
+  "protectedSummary": "保留会话历史（sessions、history.jsonl）、用户配置（config.json、settings.json、cli-standalone）、安全策略（allowlist.json、sandbox.json、trust 信任标记与凭据回退）、扩展/技能/命令/代理/计划/MCP 以及 ~/.local/share/junie 的引擎安装；macOS 登录凭据存于系统钥匙串，项目内 .junie/ 目录（guidelines、config 等）一律不清理；本插件仅归属 ~/.junie 中可再生的日志与 AI 缓存。",
   "platforms": {
     "macos": {
       "rules": [
@@ -20,9 +20,9 @@
           "mode": "recursiveFiles",
           "allowedFileSuffixes": [".log"],
           "recommendation": "reviewSuggested",
-          "explanation": "安装器与 CLI 在 junieHome 的 logs 目录追加诊断日志（首次安装即创建 upgrade.log），无上限累积、均为可再生诊断信息。按 .log 后缀逐文件递归匹配，目录内非 .log 文件不进入清理范围；建议退出所有 junie 实例后再清理。",
+          "explanation": "安装器 shim 与 CLI 在 junieHome 的 logs 目录追加诊断日志（安装器追加的 upgrade.log 与逐次运行产生的 log-*.log、llm-streaming-*.log），无上限累积、均为可再生诊断信息。按 .log 后缀逐文件递归匹配，目录内非 .log 文件不进入清理范围；建议退出所有 junie 实例后再清理。",
           "verification": "source",
-          "evidence": "Verified with npm @jetbrains/junie 3110.7.0 (engine 26.9.7) on macOS 26.5.2 arm64 (2026-12-08): installing via postinstall.js and launching the CLI created ~/.junie/logs/upgrade.log under a sandboxed $HOME. The official installer pins the persistent upgrade log to \"${JUNIE_LOG_DIR:-$HOME/.junie/logs}\" (JetBrains/junie install.sh, install-eap.sh) and the engine bytecode resolves junieHome to ~/.junie (com.intellij.ml.llm.matterhorn.utils.JuniePathsKt)."
+          "evidence": "Verified with the official Junie CLI 3110.7 install (engine 26.9.7, junie --version) on macOS 27.2.1 arm64 (2026-12-08): repeated CLI launches each produced a paired timestamped log-<ts>-<pid>.log and llm-streaming-<ts>-<pid>.log under ~/.junie/logs (16 files across 8 process launches observed). The installed shim (~/.local/bin/junie, JUNIE_MANAGED_SHIM) pins the persistent upgrade log to \"${JUNIE_LOG_DIR:-$HOME/.junie/logs}/upgrade.log\" and only appends to it. Engine bytecode resolves junieHome to ~/.junie (com.intellij.ml.llm.matterhorn.utils.JuniePathsKt, junie-release-3110.7.jar)."
         },
         {
           "id": "junie-ai-caches",
@@ -33,7 +33,7 @@
           "recommendation": "recommended",
           "explanation": "引擎把本地 LLM 应答缓存在 junieHome 下的 .caches 目录（FileLLMCaches），用于省钱加速重复任务；删除后下次运行按需重建，只影响重复任务的响应开销。",
           "verification": "source",
-          "evidence": "Engine bytecode of junie-release-3110.7.jar (npm @jetbrains/junie 3110.7.0, 2026-12-08): com.intellij.ml.llm.matterhorn.FileLLMCaches resolves its cachesDir under junieHome (~/.junie) as \".caches\"; the junie --help option --use-local-cache and --cache-dir (\"Caching directory for Junie\") document local AI caches as optional, rebuildable state. Cache contents were not observable without an authenticated session; the path itself is pinned by bytecode."
+          "evidence": "Engine bytecode of junie-release-3110.7.jar (engine 26.9.7 verified via junie --version on macOS 27.2.1 arm64, 2026-12-08): com.intellij.ml.llm.matterhorn.FileLLMCaches resolves its cachesDir under junieHome (~/.junie) as \".caches\"; the junie --help options --use-local-cache and --cache-dir (\"Caching directory for Junie\") document local AI caches as optional, rebuildable state. Cache contents were not observable without an authenticated session; the path itself is pinned by bytecode."
         },
         {
           "id": "junie-protected-sessions",
@@ -42,7 +42,25 @@
           "protected": true,
           "explanation": "按会话 ID 持久化的代理会话（events.jsonl、transcript.md 等），支撑 --resume/--session-id 续聊；删除后历史会话无法继续。",
           "verification": "docs",
-          "evidence": "Junie CLI docs describe per-session folders holding events.jsonl and transcript.md (https://junie.jetbrains.com/docs/junie-cli.html); engine bytecode (SessionStore, LogsCollector of junie-release-3110.7.jar) stores persisted sessions under junieHome (~/.junie) \"sessions/\". Confirmed junieHome = ~/.junie via com.intellij.ml.llm.matterhorn.utils.JuniePathsKt, npm @jetbrains/junie 3110.7.0 on macOS 26.5.2 arm64 (2026-12-08)."
+          "evidence": "Junie CLI docs describe per-session folders holding events.jsonl and transcript.md (https://junie.jetbrains.com/docs/junie-cli.html); bundled 3110.7 docs add \"Subagent transcripts are stored in the session's subagents folder\". Verified with the official Junie CLI 3110.7 install (engine 26.9.7) on macOS 27.2.1 arm64 (2026-12-08): sessions/ holds session-<ts>-<id>/ folders with transcript.md after first launches. Engine bytecode (SessionStore, LogsCollector of junie-release-3110.7.jar) stores persisted sessions under junieHome (~/.junie) \"sessions/\"; junieHome = ~/.junie via JuniePathsKt."
+        },
+        {
+          "id": "junie-protected-settings",
+          "displayName": "Junie 用户设置",
+          "path": "{home}/.junie/settings.json",
+          "protected": true,
+          "explanation": "用户级 UI/行为设置（braveMode、effort、subagentsMode 等），与 config.json 属独立通道；删除后个性化设置回到默认。",
+          "verification": "source",
+          "evidence": "Verified with the official Junie CLI 3110.7 install (engine 26.9.7) on macOS 27.2.1 arm64 (2026-12-08): ~/.junie/settings.json created on first launch, observed holding braveMode/effortPerModel/subagentsMode. Bundled 3110.7 docs: \"User settings stored in ~/.junie/settings.json are a separate channel and are not part of this config.json merge.\""
+        },
+        {
+          "id": "junie-protected-history",
+          "displayName": "Junie 提示历史",
+          "path": "{home}/.junie/history.jsonl",
+          "protected": true,
+          "explanation": "跨会话与跨启动保留的提示词历史（Ctrl+R 检索），删除后历史检索内容丢失。",
+          "verification": "source",
+          "evidence": "Verified with the official Junie CLI 3110.7 install (engine 26.9.7) on macOS 27.2.1 arm64 (2026-12-08): ~/.junie/history.jsonl created on first launch. Bundled 3110.7 docs: \"Junie CLI preserves your prompt history across all sessions and application runs\"; Ctrl+R searches the prompt history."
         },
         {
           "id": "junie-protected-config",
@@ -70,6 +88,24 @@
           "explanation": "沙箱模式的读写策略文件，删除后沙箱限制回到默认，已定制的允许/拒绝规则丢失。",
           "verification": "docs",
           "evidence": "Official docs: \"The policy is stored in ~/.junie/sandbox.json, which Junie creates the first time you enable sandbox mode.\" https://junie.jetbrains.com/docs/junie-cli.html"
+        },
+        {
+          "id": "junie-protected-trust",
+          "displayName": "Junie 项目信任标记",
+          "path": "{home}/.junie/trust",
+          "protected": true,
+          "explanation": "项目信任决策的认证标记目录（含原生安全存储不可用时的 owner-only authentication-key 回退）；删除等于撤销对应项目的已授信任。",
+          "verification": "docs",
+          "evidence": "Bundled 3110.7 docs: \"Each exact-project or parent-directory scope has a separate authenticated marker under <Junie Home>/trust; the default location is ~/.junie/trust\" and \"the key is kept in an owner-only authentication-key file inside the same trust directory\". Not yet created on the verification machine (no trust decision recorded); the path is pinned by the packaged engine documentation."
+        },
+        {
+          "id": "junie-protected-credentials",
+          "displayName": "Junie 凭据回退文件",
+          "path": "{home}/.junie/secure_credentials.json",
+          "protected": true,
+          "explanation": "原生安全存储（macOS 钥匙串）不可用时的明文凭据回退文件；删除后需要重新登录。",
+          "verification": "docs",
+          "evidence": "Bundled 3110.7 docs: \"Neither the key nor trust markers are written to settings.json or the plaintext secure_credentials.json fallback\" — the fallback used when native secure storage is unavailable. Not present on the verification machine (Keychain active); the path is pinned by the packaged engine documentation."
         },
         {
           "id": "junie-protected-extensions",
@@ -114,7 +150,7 @@
           "protected": true,
           "explanation": "代理生成的计划（plans）默认目录，删除后既有计划无法回看或继续执行。",
           "verification": "source",
-          "evidence": "Engine bytecode of junie-release-3110.7.jar contains \".junie/plans\" as a default location constant; junieHome = ~/.junie verified via JuniePathsKt (npm @jetbrains/junie 3110.7.0, 2026-12-08)."
+          "evidence": "Engine bytecode of junie-release-3110.7.jar contains \".junie/plans\" as a default location constant; junieHome = ~/.junie verified via JuniePathsKt (engine 26.9.7 verified via junie --version on macOS 27.2.1 arm64, 2026-12-08)."
         },
         {
           "id": "junie-protected-mcp",
@@ -132,7 +168,7 @@
           "protected": true,
           "explanation": "CLI 独立运行状态目录（含 settings.json 等设置与界面状态），删除后个性化设置与状态丢失。",
           "verification": "source",
-          "evidence": "Engine bytecode of junie-release-3110.7.jar: com.intellij.ml.llm.matterhorn.ej.app.cli.standalone.settings.JunieSettings resolves \"cli-standalone/settings.json\" under junieHome (~/.junie) (npm @jetbrains/junie 3110.7.0, 2026-12-08)."
+          "evidence": "Engine bytecode of junie-release-3110.7.jar: com.intellij.ml.llm.matterhorn.ej.app.cli.standalone.settings.JunieSettings resolves \"cli-standalone/settings.json\" under junieHome (~/.junie) (engine 26.9.7 verified via junie --version on macOS 27.2.1 arm64, 2026-12-08)."
         },
         {
           "id": "junie-protected-install",
@@ -141,7 +177,7 @@
           "protected": true,
           "explanation": "junie 可执行 shim 所指向的引擎安装目录（versions/<版本> 含 junie.app 与运行时、updates 待更新状态、current 软链）；删除后 CLI 需重新下载安装。",
           "verification": "source",
-          "evidence": "Verified with npm @jetbrains/junie 3110.7.0 on macOS 26.5.2 arm64 (2026-12-08): postinstall.js downloads the release bundle to ~/.local/share/junie/{versions,updates,current} and ~/.local/bin/junie; the same layout is pinned in JetBrains/junie install.sh (JUNIE_DATA=\"${JUNIE_DATA:-$HOME/.local/share/junie}\"). macOS sign-in credentials are kept in the system Keychain (engine MacOSKeychainStorage); the file fallback (credentials.json) applies to non-macOS platforms and is not covered by this macOS-only pack."
+          "evidence": "Verified with the official Junie CLI 3110.7 install (engine 26.9.7, junie --version) on macOS 27.2.1 arm64 (2026-12-08): ~/.local/share/junie/{versions,updates,current} observed with versions/3110.7 holding the ~404 MB engine bundle and current symlinked to versions/3110.7; the installed shim (~/.local/bin/junie) pins JUNIE_DATA=\"${JUNIE_DATA:-$HOME/.local/share/junie}\" and hard-fails when the selected version directory is missing (\"Version $version not found in ...\", \"Please reinstall Junie\"), so deleting this tree breaks the CLI until a manual reinstall. npm @jetbrains/junie 3110.7.0 installs the same layout (verified via npm view). macOS sign-in credentials are kept in the system Keychain (engine MacOSKeychainStorage); plaintext file fallbacks are covered by the junie-protected-trust and junie-protected-credentials rules."
         }
       ]
     }
