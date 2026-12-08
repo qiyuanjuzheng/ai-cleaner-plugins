@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-07T05:02:39Z",
+  "generatedAt": "2026-12-08T01:58:19Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -355,6 +355,38 @@
       },
       "homepage": "https://x.ai/build",
       "descriptionEn": "Grok Build update-check cache in the default data directory"
+    },
+    {
+      "id": "junie",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Junie CLI",
+      "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "2da06003fab26988b29357b2a9a45e4224b91afbad4fe49997fd60d347dc6cf1",
+          "bytes": 3940
+        },
+        "logo-dark.png": {
+          "sha256": "011368e85b1c52b4bca12e218314dbeba5893a5ffa87f70e809a832aee6958a8",
+          "bytes": 4589
+        },
+        "logo-light.png": {
+          "sha256": "672d47fadd4637dcd613c110b935946676962b7e442341b94caa8a67a1bb71c3",
+          "bytes": 4303
+        },
+        "manifest.json": {
+          "sha256": "8bff323770dd7a33e37fab5ae21dc76f7ac2cf0f3902826f87f7b2c3356aa831",
+          "bytes": 10310
+        }
+      },
+      "homepage": "https://junie.jetbrains.com/",
+      "descriptionEn": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie"
     },
     {
       "id": "kilo",
