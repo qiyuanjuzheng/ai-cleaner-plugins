@@ -1,0 +1,66 @@
+{
+  "description": "Alma 桌面客户端（原生 UI + 内置 alma-server）的应用日志、画廊缓存与自更新下载缓存",
+  "protectedSummary": "保留会话历史数据库 chat_threads.db、工作区（workspaces）、线索数据（leads）、本地存储与个人偏好状态、窗口布局、设备标识与已下载的模型目录（whisper_models、embedding-models）；本插件仅归属可再生的日志、崩溃记录与缓存目录。",
+  "rules": {
+    "alma-app-support-logs": {
+      "displayName": "应用运行日志",
+      "explanation": "应用与内置 alma-server 的运行日志（native.log、mobile-relay.log 等）。清理后应用按需重新写入，不影响登录、会话与设置。建议退出 Alma 后再清理。"
+    },
+    "alma-lifecycle-log": {
+      "displayName": "生命周期日志",
+      "explanation": "应用记录的启动/退出等生命周期事件日志，持续追加。清理后按需重建，不影响任何用户数据。建议退出 Alma 后再清理。"
+    },
+    "alma-crash-log": {
+      "displayName": "崩溃记录",
+      "explanation": "主进程崩溃记录文件；无崩溃时为空文件。清理后应用在下次运行需要时重建，不影响用户数据。建议退出 Alma 后再清理。"
+    },
+    "alma-gallery-cache": {
+      "displayName": "画廊缓存",
+      "explanation": "画廊/模板内容的本地缓存。清理后应用按需重新拉取，不影响登录、会话与设置。建议退出 Alma 后再清理。"
+    },
+    "alma-dot-cache": {
+      "displayName": "主目录缓存（~/.alma/cache）",
+      "explanation": "应用在用户主目录 ~/.alma/cache 下维护的缓存目录。清理后应用按需重建，不影响登录、会话与设置。建议退出 Alma 后再清理。"
+    },
+    "alma-updater-cache": {
+      "displayName": "自更新下载缓存",
+      "explanation": "应用自更新通道（alma-native-updater）暂存的更新包下载缓存，单个 update.zip 可达数百 MB。清理后更新器在下次检查时按需重新下载，不影响已安装应用。建议退出 Alma 后再清理。"
+    },
+    "alma-protected-chat-history": {
+      "displayName": "会话历史数据库",
+      "explanation": "SQLite 会话历史数据库，保存全部聊天线程与消息记录；删除后历史对话不可恢复。"
+    },
+    "alma-protected-workspaces": {
+      "displayName": "工作区数据",
+      "explanation": "用户的 workspaces 数据目录；删除后工作区内容丢失。"
+    },
+    "alma-protected-leads": {
+      "displayName": "线索数据",
+      "explanation": "应用的 leads（线索）用户数据目录；删除后数据丢失。"
+    },
+    "alma-protected-local-storage": {
+      "displayName": "本地存储状态",
+      "explanation": "原生层的本地存储状态文件；删除后相关界面状态回到初始值。"
+    },
+    "alma-protected-personal-prefs": {
+      "displayName": "个人偏好状态",
+      "explanation": "原生层的个人偏好状态文件；删除后个性化设置回到默认值。"
+    },
+    "alma-protected-window-state": {
+      "displayName": "窗口布局",
+      "explanation": "窗口位置/大小等布局状态；删除后窗口回到默认布局。"
+    },
+    "alma-protected-device-id": {
+      "displayName": "设备标识",
+      "explanation": "首次启动时生成的设备标识（UUID 格式文本）；删除后设备身份丢失，可能触发重新注册/引导流程。"
+    },
+    "alma-protected-whisper-models": {
+      "displayName": "Whisper 模型目录",
+      "explanation": "已下载的 Whisper 语音模型存放目录；删除后需要重新下载大体积模型文件。"
+    },
+    "alma-protected-embedding-models": {
+      "displayName": "Embedding 模型目录",
+      "explanation": "已下载的 embedding 模型存放目录；删除后需要重新下载模型文件。"
+    }
+  }
+}

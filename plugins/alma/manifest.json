@@ -1,0 +1,165 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "alma",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Alma",
+  "homepage": "https://alma.now/",
+  "description": "Alma 桌面客户端（原生 UI + 内置 alma-server）的应用日志、画廊缓存与自更新下载缓存",
+  "protectedSummary": "保留会话历史数据库 chat_threads.db、工作区（workspaces）、线索数据（leads）、本地存储与个人偏好状态、窗口布局、设备标识与已下载的模型目录（whisper_models、embedding-models）；本插件仅归属可再生的日志、崩溃记录与缓存目录。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "alma-app-support-logs",
+          "displayName": "应用运行日志",
+          "path": "{appSupport}/alma/logs",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "应用与内置 alma-server 的运行日志（native.log、mobile-relay.log 等）。清理后应用按需重新写入，不影响登录、会话与设置。建议退出 Alma 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client (DMG, Homebrew cask alma, bundle ID com.yetone.alma) on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/logs holds native.log and mobile-relay.log; the directory was moved aside and confirmed recreated on relaunch on Alma 0.4.1936, and the same layout was re-confirmed on Alma 0.4.1993 after auto-update."
+        },
+        {
+          "id": "alma-lifecycle-log",
+          "displayName": "生命周期日志",
+          "path": "{appSupport}/alma/lifecycle.log",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "应用记录的启动/退出等生命周期事件日志，持续追加。清理后按需重建，不影响任何用户数据。建议退出 Alma 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/lifecycle.log is recreated by the app on relaunch after being moved aside (Alma 0.4.1936); present again with fresh content on Alma 0.4.1993."
+        },
+        {
+          "id": "alma-crash-log",
+          "displayName": "崩溃记录",
+          "path": "{appSupport}/alma/main-crash.log",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "主进程崩溃记录文件；无崩溃时为空文件。清理后应用在下次运行需要时重建，不影响用户数据。建议退出 Alma 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/main-crash.log is the app's main-process crash log target (observed as an empty 0-byte file while no crash was pending); it was recreated on relaunch after being moved aside (Alma 0.4.1936) and re-confirmed present on Alma 0.4.1993."
+        },
+        {
+          "id": "alma-gallery-cache",
+          "displayName": "画廊缓存",
+          "path": "{appSupport}/alma/gallery_cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "画廊/模板内容的本地缓存。清理后应用按需重新拉取，不影响登录、会话与设置。建议退出 Alma 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/gallery_cache was moved aside and confirmed recreated on relaunch on Alma 0.4.1936 (refilled on demand), and the directory was re-confirmed present on Alma 0.4.1993."
+        },
+        {
+          "id": "alma-dot-cache",
+          "displayName": "主目录缓存（~/.alma/cache）",
+          "path": "{home}/.alma/cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "应用在用户主目录 ~/.alma/cache 下维护的缓存目录。清理后应用按需重建，不影响登录、会话与设置。建议退出 Alma 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/.alma/cache was moved aside and confirmed recreated on relaunch on Alma 0.4.1936, and re-confirmed present on Alma 0.4.1993."
+        },
+        {
+          "id": "alma-updater-cache",
+          "displayName": "自更新下载缓存",
+          "path": "{caches}/alma-native-updater",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "应用自更新通道（alma-native-updater）暂存的更新包下载缓存，单个 update.zip 可达数百 MB。清理后更新器在下次检查时按需重新下载，不影响已安装应用。建议退出 Alma 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Caches/alma-native-updater holds staged update archives (update.zip observed at 257 MB before and 254 MB after the 0.4.1936 → 0.4.1993 auto-update); the directory was moved aside and confirmed recreated on relaunch, and the updater re-downloads on demand."
+        },
+        {
+          "id": "alma-protected-chat-history",
+          "displayName": "会话历史数据库",
+          "path": "{appSupport}/alma/chat_threads.db",
+          "protected": true,
+          "explanation": "SQLite 会话历史数据库，保存全部聊天线程与消息记录；删除后历史对话不可恢复。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/chat_threads.db is a SQLite 3 database (7.1 MB observed on Alma 0.4.1993) — the app's chat-thread store; it persisted untouched across the quit/relaunch verification and is never attributed by this pack."
+        },
+        {
+          "id": "alma-protected-workspaces",
+          "displayName": "工作区数据",
+          "path": "{appSupport}/alma/workspaces",
+          "protected": true,
+          "explanation": "用户的 workspaces 数据目录；删除后工作区内容丢失。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/workspaces exists on Alma 0.4.1936 and 0.4.1993 and holds user workspace data; it persisted untouched across the quit/relaunch verification."
+        },
+        {
+          "id": "alma-protected-leads",
+          "displayName": "线索数据",
+          "path": "{appSupport}/alma/leads",
+          "protected": true,
+          "explanation": "应用的 leads（线索）用户数据目录；删除后数据丢失。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/leads exists on Alma 0.4.1936 and 0.4.1993 and holds user leads data; it persisted untouched across the quit/relaunch verification."
+        },
+        {
+          "id": "alma-protected-local-storage",
+          "displayName": "本地存储状态",
+          "path": "{appSupport}/alma/native-local-storage.json",
+          "protected": true,
+          "explanation": "原生层的本地存储状态文件；删除后相关界面状态回到初始值。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/native-local-storage.json is app-managed local-storage state present on Alma 0.4.1993 (the successor layout of the alma-native UI-state files recorded on 0.4.1936); it persisted untouched across the quit/relaunch verification."
+        },
+        {
+          "id": "alma-protected-personal-prefs",
+          "displayName": "个人偏好状态",
+          "path": "{appSupport}/alma/native-personal-main.json",
+          "protected": true,
+          "explanation": "原生层的个人偏好状态文件；删除后个性化设置回到默认值。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/native-personal-main.json is app-managed personal-preference state present on Alma 0.4.1993 (the successor layout of the alma-native UI-state files recorded on 0.4.1936); it persisted untouched across the quit/relaunch verification."
+        },
+        {
+          "id": "alma-protected-window-state",
+          "displayName": "窗口布局",
+          "path": "{appSupport}/alma/window-state.json",
+          "protected": true,
+          "explanation": "窗口位置/大小等布局状态；删除后窗口回到默认布局。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/window-state.json is present on Alma 0.4.1936 and 0.4.1993 and stores window layout state; it persisted untouched across the quit/relaunch verification."
+        },
+        {
+          "id": "alma-protected-device-id",
+          "displayName": "设备标识",
+          "path": "{appSupport}/alma/device-id",
+          "protected": true,
+          "explanation": "首次启动时生成的设备标识（UUID 格式文本）；删除后设备身份丢失，可能触发重新注册/引导流程。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/device-id is a 36-byte ASCII UUID-format identifier created at first launch, present on Alma 0.4.1936 and 0.4.1993; it persisted untouched across the quit/relaunch verification."
+        },
+        {
+          "id": "alma-protected-whisper-models",
+          "displayName": "Whisper 模型目录",
+          "path": "{appSupport}/alma/whisper_models",
+          "protected": true,
+          "explanation": "已下载的 Whisper 语音模型存放目录；删除后需要重新下载大体积模型文件。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/whisper_models is the app's Whisper model download target, present on Alma 0.4.1936 and 0.4.1993 (empty until a model is downloaded); deleting it would force re-downloading large model files."
+        },
+        {
+          "id": "alma-protected-embedding-models",
+          "displayName": "Embedding 模型目录",
+          "path": "{appSupport}/alma/embedding-models",
+          "protected": true,
+          "explanation": "已下载的 embedding 模型存放目录；删除后需要重新下载模型文件。",
+          "verification": "source",
+          "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/embedding-models is the app's embedding-model download target, present on Alma 0.4.1936 and 0.4.1993 (empty until a model is downloaded); deleting it would force re-downloading model files."
+        }
+      ]
+    }
+  }
+}
