@@ -1,0 +1,109 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "deutschlandgpt",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "DeutschlandGPT",
+  "homepage": "https://www.deutschlandgpt.de/",
+  "description": "DeutschlandGPT 桌面客户端（Tauri 2）的 WKWebView 网络缓存与 react-query 持久缓存",
+  "protectedSummary": "保留 WKWebView 网站数据（LocalStorage、IndexedDB、搜索历史等，位于 ~/Library/WebKit/de.deutschlandgpt.desktop）、登录 Cookie（Caches 下的 .cookies 目录，删除需重新登录）、文件检查点历史（file-history，配合应用内 git-checkpoint 功能）与听写浮窗位置等 UI 状态；本插件仅归属可再生的 WebView 网络缓存与前端查询缓存。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "deutschlandgpt-webkit-network-cache",
+          "displayName": "WKWebView 网络缓存",
+          "path": "{caches}/de.deutschlandgpt.desktop/WebKit/NetworkCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "WKWebView 的 HTTP 网络缓存（macOS 按 bundle ID 归档在 ~/Library/Caches 下）。清理后浏览器内核按需重新拉取资源，不影响登录与应用数据。建议退出 DeutschlandGPT 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 (Homebrew cask deutschlandgpt, bundle ID de.deutschlandgpt.desktop, Tauri 2 + WKWebView) on macOS 27.2.1 arm64 (2026-12-09): first launch created ~/Library/Caches/de.deutschlandgpt.desktop/WebKit/NetworkCache. Moving the whole WebKit cache tree aside after quit and relaunching recreated NetworkCache (and its Version 17 layout) on the next run."
+        },
+        {
+          "id": "deutschlandgpt-webkit-cache-storage",
+          "displayName": "WKWebView CacheStorage",
+          "path": "{caches}/de.deutschlandgpt.desktop/WebKit/CacheStorage",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "网页前端通过 Cache API 存储的资源缓存（含 salt 子目录）。清理后前端按需重建，不影响登录。建议退出 DeutschlandGPT 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Caches/de.deutschlandgpt.desktop/WebKit/CacheStorage (with salt/) created on first launch; after moving it aside and relaunching, the directory including a fresh salt was recreated."
+        },
+        {
+          "id": "deutschlandgpt-webkit-hsts",
+          "displayName": "WKWebView HSTS 缓存",
+          "path": "{caches}/de.deutschlandgpt.desktop/WebKit/HSTS",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "WebKit 记录的 HSTS 强制 HTTPS 状态缓存，由服务器响应头按需重建；清理只导致首次访问回退到普通 HTTPS 探测。建议退出 DeutschlandGPT 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): WebKit/HSTS under ~/Library/Caches/de.deutschlandgpt.desktop was created on first launch and recreated after being moved aside and relaunching. HSTS is a documented WebKit network-session state store (WebKit source NetworkProcess/cocoa NetworkSessionCocoa)."
+        },
+        {
+          "id": "deutschlandgpt-webkit-altsvc",
+          "displayName": "WKWebView Alt-Svc 缓存",
+          "path": "{caches}/de.deutschlandgpt.desktop/WebKit/AlternativeServices",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "WebKit 记录的 AlternativeServices（Alt-Svc/HTTP3 升级）状态缓存，由服务器响应头按需重建；清理后首次访问回退到常规连接再重新学习。建议退出 DeutschlandGPT 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): WebKit/AlternativeServices under ~/Library/Caches/de.deutschlandgpt.desktop was created on first launch and recreated after being moved aside and relaunching. Alternative Services is a documented WebKit network-session state store (WebKit source NetworkProcess/cocoa NetworkSessionCocoa)."
+        },
+        {
+          "id": "deutschlandgpt-query-cache",
+          "displayName": "前端查询持久缓存",
+          "path": "{appSupport}/de.deutschlandgpt.desktop/query-cache.json",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "前端 react-query 的持久化查询缓存（含 buster 版本标记与时间戳）。应用每次启动都会以新时间戳重写，清理后按需重建，不影响登录与会话数据。建议退出 DeutschlandGPT 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Application Support/de.deutschlandgpt.desktop/query-cache.json holds a react-query persistence document ({react-query: {buster, clientState: {mutations, queries}, dgptShards, timestamp}}); it was rewritten with a fresh timestamp on each of two consecutive launches (1796780394834 then 1796780484620) and was recreated after being moved aside and relaunching."
+        },
+        {
+          "id": "deutschlandgpt-protected-website-data",
+          "displayName": "WKWebView 网站数据",
+          "path": "{home}/Library/WebKit/de.deutschlandgpt.desktop",
+          "protected": true,
+          "explanation": "保留 WKWebView 的网站数据：LocalStorage、IndexedDB、SearchHistory（站内搜索历史）、MediaKeys、ResourceLoadStatistics 等；前端界面状态与本地应用数据存放在这里，删除可能导致登录态、界面设置与应用内历史丢失。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/WebKit/de.deutschlandgpt.desktop/WebsiteData created on first launch with Default/, IndexedDB/, LocalStorage/, SearchHistory/, MediaKeys/, DeviceIdHashSalts/, ResourceLoadStatistics/ and more; the tree was untouched across the quit/relaunch verification and is the WKWebView per-bundle website-data home."
+        },
+        {
+          "id": "deutschlandgpt-protected-cookies",
+          "displayName": "登录 Cookie",
+          "path": "{caches}/de.deutschlandgpt.desktop/.cookies",
+          "protected": true,
+          "explanation": "WKWebView 的 Cookie 存储位于 Caches 目录下但属于登录会话状态；删除后需要重新登录 DeutschlandGPT。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Caches/de.deutschlandgpt.desktop/.cookies created on first launch and recreated (empty) by the WebView when moved aside — it is the WKWebView cookie store for the app, not a regenerable cache."
+        },
+        {
+          "id": "deutschlandgpt-protected-file-history",
+          "displayName": "文件检查点历史",
+          "path": "{appSupport}/de.deutschlandgpt.desktop/file-history",
+          "protected": true,
+          "explanation": "应用记录的文件修改检查点（配合客户端内置的 git-checkpoint/文件历史功能，可用于恢复改动）；删除后无法回溯此前的文件变更。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Application Support/de.deutschlandgpt.desktop/file-history created on first launch (populated once file edits are tracked). The client binary embeds git-checkpoint tooling (strings: \"[git-checkpoint] Checkpoints nicht umbenannt\", \"Der Commit-Hash ist ...\"), matching a file-history/checkpoint feature; the directory is user-recoverable state, not cache."
+        },
+        {
+          "id": "deutschlandgpt-protected-ui-state",
+          "displayName": "界面状态",
+          "path": "{appSupport}/de.deutschlandgpt.desktop/dictation-overlay-position.json",
+          "protected": true,
+          "explanation": "听写浮窗位置等界面个性化状态；删除后浮窗回到默认位置。",
+          "verification": "source",
+          "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Application Support/de.deutschlandgpt.desktop/dictation-overlay-position.json created on first launch alongside telemetry.json (a separate app-managed telemetry file, not cleaned or protected by this pack)."
+        }
+      ]
+    }
+  }
+}

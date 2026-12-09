@@ -1,0 +1,42 @@
+{
+  "description": "WKWebView network caches and the react-query persistence cache of the DeutschlandGPT desktop client (Tauri 2)",
+  "protectedSummary": "Keeps WKWebView website data (LocalStorage, IndexedDB, search history, ... under ~/Library/WebKit/de.deutschlandgpt.desktop), the login cookies (the .cookies directory under Caches — deleting it signs you out), the file-history checkpoints backing the client's file-change tracking, and UI state such as the dictation overlay position. This pack only attributes regenerable WebView network caches and the front-end query cache.",
+  "rules": {
+    "deutschlandgpt-webkit-network-cache": {
+      "displayName": "WKWebView Network Cache",
+      "explanation": "WKWebView's HTTP network cache (macOS archives it under ~/Library/Caches by bundle ID). The engine refetches resources on demand after cleaning; login and app data are unaffected. Quit DeutschlandGPT before cleaning."
+    },
+    "deutschlandgpt-webkit-cache-storage": {
+      "displayName": "WKWebView CacheStorage",
+      "explanation": "Resource cache stored by the web front end through the Cache API (including the salt subdirectory). The front end rebuilds it on demand; login is unaffected. Quit DeutschlandGPT before cleaning."
+    },
+    "deutschlandgpt-webkit-hsts": {
+      "displayName": "WKWebView HSTS Cache",
+      "explanation": "WebKit's HSTS force-HTTPS state cache, rebuilt from server response headers on demand; cleaning only makes the first visit fall back to a regular HTTPS probe. Quit DeutschlandGPT before cleaning."
+    },
+    "deutschlandgpt-webkit-altsvc": {
+      "displayName": "WKWebView Alt-Svc Cache",
+      "explanation": "WebKit's AlternativeServices (Alt-Svc/HTTP3 upgrade) state cache, rebuilt from server response headers on demand; after cleaning the first visit uses a regular connection and relearns the upgrade. Quit DeutschlandGPT before cleaning."
+    },
+    "deutschlandgpt-query-cache": {
+      "displayName": "Front-end Query Cache",
+      "explanation": "The front end's persisted react-query cache (with buster version marker and timestamp). The app rewrites it with a fresh timestamp on every launch; deleting it just rebuilds it on demand, without affecting login or session data. Quit DeutschlandGPT before cleaning."
+    },
+    "deutschlandgpt-protected-website-data": {
+      "displayName": "WKWebView Website Data",
+      "explanation": "Keeps WKWebView website data: LocalStorage, IndexedDB, SearchHistory (in-app search history), MediaKeys, ResourceLoadStatistics and more; front-end UI state and local app data live here. Deleting it can lose the login state, UI settings, and in-app history."
+    },
+    "deutschlandgpt-protected-cookies": {
+      "displayName": "Login Cookies",
+      "explanation": "WKWebView's cookie store lives under Caches but is login-session state; deleting it requires signing in to DeutschlandGPT again."
+    },
+    "deutschlandgpt-protected-file-history": {
+      "displayName": "File Checkpoint History",
+      "explanation": "File-modification checkpoints recorded by the app (backing the client's built-in git-checkpoint/file-history feature for reverting changes); deleting them makes earlier file changes impossible to trace."
+    },
+    "deutschlandgpt-protected-ui-state": {
+      "displayName": "UI State",
+      "explanation": "Personalized UI state such as the dictation overlay position; deleting it resets the overlay to its default position."
+    }
+  }
+}
