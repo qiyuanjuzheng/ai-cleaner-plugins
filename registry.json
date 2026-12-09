@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-09T03:30:23Z",
+  "generatedAt": "2026-12-09T12:38:26Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -178,6 +178,44 @@
       },
       "homepage": "https://boltai.com/",
       "descriptionEn": "macOS window restoration state for BoltAI"
+    },
+    {
+      "id": "cc-switch",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "CC Switch",
+      "description": "CC Switch（Tauri 2）桌面端的 WKWebView 网络缓存与应用运行日志。仅处理 cc-switch 自身数据；它托管的第三方配置（~/.claude、~/.codex 等）归 Claude Code、Codex 各自 pack 管辖，本 pack 不触碰。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "13f82a7f3f24bd176a6843039bfae78380966036404e003eb54262781383f89e",
+          "bytes": 5660
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "e97002df01b4f8e5c494c584ba768a0ddd4159db21c768eee378554b8f625875",
+          "bytes": 5421
+        },
+        "logo-dark.png": {
+          "sha256": "0d421380a9ef9fa20929b07915089d4e5d84aaa5aa434177220d13455cb585fc",
+          "bytes": 45345
+        },
+        "logo-light.png": {
+          "sha256": "0d421380a9ef9fa20929b07915089d4e5d84aaa5aa434177220d13455cb585fc",
+          "bytes": 45345
+        },
+        "manifest.json": {
+          "sha256": "dc44b73d4ac1bd67faadc169f57e45c592f3dd9085fbb0d848e999973c2c092b",
+          "bytes": 14398
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://github.com/farion1231/cc-switch",
+      "accentColor": "#F97316",
+      "descriptionEn": "WKWebView network caches and app run logs of the CC Switch desktop client (Tauri 2). Only handles CC Switch's own data; the third-party configs it manages (~/.claude, ~/.codex, ...) belong to the Claude Code / Codex packs and are left untouched by this pack."
     },
     {
       "id": "chatglm",
