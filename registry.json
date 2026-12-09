@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-08T01:58:19Z",
+  "generatedAt": "2026-12-09T00:37:57Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -369,8 +369,8 @@
       "hasUninstall": false,
       "files": {
         "i18n/en.json": {
-          "sha256": "2da06003fab26988b29357b2a9a45e4224b91afbad4fe49997fd60d347dc6cf1",
-          "bytes": 3940
+          "sha256": "939f44d39a356aa90ae1cd0ba4ad2591a04aad4c226c092fbf18c7ac8e094fef",
+          "bytes": 5100
         },
         "logo-dark.png": {
           "sha256": "011368e85b1c52b4bca12e218314dbeba5893a5ffa87f70e809a832aee6958a8",
@@ -381,8 +381,8 @@
           "bytes": 4303
         },
         "manifest.json": {
-          "sha256": "8bff323770dd7a33e37fab5ae21dc76f7ac2cf0f3902826f87f7b2c3356aa831",
-          "bytes": 10310
+          "sha256": "61ec8b281fc8bee408990efb2e1fd19aaa648549ab4bc16f0540eaade84b2caa",
+          "bytes": 14172
         }
       },
       "homepage": "https://junie.jetbrains.com/",
