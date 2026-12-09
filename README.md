@@ -19,6 +19,7 @@ The community marketplace in the desktop app reads [`registry.json`](registry.js
 | [`boltai`](plugins/boltai/) | `client` | macOS | BoltAI macOS window restoration state |
 | [`chatglm`](plugins/chatglm/) | `extension` → `zcode` | macOS | Additional ChatGLM desktop diagnostic logs for the built-in ZCode / ChatGLM client |
 | [`chatwise`](plugins/chatwise/) | `client` | macOS | ChatWise documented app cache |
+| [`deutschlandgpt`](plugins/deutschlandgpt/) | `client` | macOS | DeutschlandGPT desktop client (Tauri 2) WKWebView network caches & react-query persistence cache |
 
 See [Plugin logo sources](SOURCES.md) for attribution.
 

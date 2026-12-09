@@ -1,0 +1,42 @@
+{
+  "description": "DeutschlandGPT 桌面客户端（Tauri 2）的 WKWebView 网络缓存与 react-query 持久缓存",
+  "protectedSummary": "保留 WKWebView 网站数据（LocalStorage、IndexedDB、搜索历史等，位于 ~/Library/WebKit/de.deutschlandgpt.desktop）、登录 Cookie（Caches 下的 .cookies 目录，删除需重新登录）、文件检查点历史（file-history，配合应用内文件变更追踪）与听写浮窗位置等 UI 状态；本插件仅归属可再生的 WebView 网络缓存与前端查询缓存。",
+  "rules": {
+    "deutschlandgpt-webkit-network-cache": {
+      "displayName": "WKWebView 网络缓存",
+      "explanation": "WKWebView 的 HTTP 网络缓存（macOS 按 bundle ID 归档在 ~/Library/Caches 下）。清理后浏览器内核按需重新拉取资源，不影响登录与应用数据。建议退出 DeutschlandGPT 后再清理。"
+    },
+    "deutschlandgpt-webkit-cache-storage": {
+      "displayName": "WKWebView CacheStorage",
+      "explanation": "网页前端通过 Cache API 存储的资源缓存（含 salt 子目录）。清理后前端按需重建，不影响登录。建议退出 DeutschlandGPT 后再清理。"
+    },
+    "deutschlandgpt-webkit-hsts": {
+      "displayName": "WKWebView HSTS 缓存",
+      "explanation": "WebKit 记录的 HSTS 强制 HTTPS 状态缓存，由服务器响应头按需重建；清理只导致首次访问回退到普通 HTTPS 探测。建议退出 DeutschlandGPT 后再清理。"
+    },
+    "deutschlandgpt-webkit-altsvc": {
+      "displayName": "WKWebView Alt-Svc 缓存",
+      "explanation": "WebKit 记录的 AlternativeServices（Alt-Svc/HTTP3 升级）状态缓存，由服务器响应头按需重建；清理后首次访问回退到常规连接再重新学习。建议退出 DeutschlandGPT 后再清理。"
+    },
+    "deutschlandgpt-query-cache": {
+      "displayName": "前端查询持久缓存",
+      "explanation": "前端 react-query 的持久化查询缓存（含 buster 版本标记与时间戳）。应用每次启动都会以新时间戳重写，清理后按需重建，不影响登录与会话数据。建议退出 DeutschlandGPT 后再清理。"
+    },
+    "deutschlandgpt-protected-website-data": {
+      "displayName": "WKWebView 网站数据",
+      "explanation": "保留 WKWebView 的网站数据：LocalStorage、IndexedDB、SearchHistory（站内搜索历史）、MediaKeys、ResourceLoadStatistics 等；前端界面状态与本地应用数据存放在这里，删除可能导致登录态、界面设置与应用内历史丢失。"
+    },
+    "deutschlandgpt-protected-cookies": {
+      "displayName": "登录 Cookie",
+      "explanation": "WKWebView 的 Cookie 存储位于 Caches 目录下但属于登录会话状态；删除后需要重新登录 DeutschlandGPT。"
+    },
+    "deutschlandgpt-protected-file-history": {
+      "displayName": "文件检查点历史",
+      "explanation": "应用记录的文件修改检查点（配合客户端内置的 git-checkpoint/文件历史功能，可用于恢复改动）；删除后无法回溯此前的文件变更。"
+    },
+    "deutschlandgpt-protected-ui-state": {
+      "displayName": "界面状态",
+      "explanation": "听写浮窗位置等界面个性化状态；删除后浮窗回到默认位置。"
+    }
+  }
+}
