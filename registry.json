@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-09T00:37:57Z",
+  "generatedAt": "2026-12-09T02:02:31Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -291,6 +291,42 @@
       },
       "homepage": "https://deepchat.thinkinai.xyz/",
       "descriptionEn": "DeepChat main-process diagnostic logs"
+    },
+    {
+      "id": "deutschlandgpt",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "DeutschlandGPT",
+      "description": "DeutschlandGPT 桌面客户端（Tauri 2）的 WKWebView 网络缓存与 react-query 持久缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "3d6a394b904ee9751b617e490acb429852a9a98670b5158b6833068ccb48200d",
+          "bytes": 3470
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "8b68f22e53fe8d2e0c3a9f595205a3ff9600d2cbf1f210abb8ca0e715dad4e38",
+          "bytes": 3292
+        },
+        "logo-dark.png": {
+          "sha256": "ab04aff6582869f6d0e0c13408aec9a734fbd98fe48b5e499143fc859c265e7a",
+          "bytes": 7149
+        },
+        "logo-light.png": {
+          "sha256": "b1fd3caf5a3e7ba3d97d5d03bcb45583b5ce55e441d82e694191249fa0bc6931",
+          "bytes": 39697
+        },
+        "manifest.json": {
+          "sha256": "5f57124e85258eb16d5364a012b9b146634c472d4e4f1748011688d5bafd86ef",
+          "bytes": 9212
+        }
+      },
+      "homepage": "https://www.deutschlandgpt.de/",
+      "descriptionEn": "WKWebView network caches and the react-query persistence cache of the DeutschlandGPT desktop client (Tauri 2)"
     },
     {
       "id": "factory-desktop",
