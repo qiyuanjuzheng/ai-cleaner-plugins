@@ -21,6 +21,7 @@ The community marketplace in the desktop app reads [`registry.json`](registry.js
 | [`chatwise`](plugins/chatwise/) | `client` | macOS | ChatWise documented app cache |
 | [`deutschlandgpt`](plugins/deutschlandgpt/) | `client` | macOS | DeutschlandGPT desktop client (Tauri 2) WKWebView network caches, react-query persistence cache & uninstall |
 | [`alma`](plugins/alma/) | `client` | macOS | Alma desktop client (native UI + built-in alma-server) app logs, gallery cache, self-update download cache & uninstall |
+| [`cc-switch`](plugins/cc-switch/) | `client` | macOS | CC Switch desktop client (Tauri 2) WKWebView network caches, app run logs & uninstall (leaves the third-party configs it manages untouched) |
 
 See [Plugin logo sources](SOURCES.md) for attribution.
 

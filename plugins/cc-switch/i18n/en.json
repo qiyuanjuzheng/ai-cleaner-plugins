@@ -1,0 +1,68 @@
+{
+  "name": "CC Switch",
+  "description": "WKWebView network caches and app run logs of the CC Switch desktop client (Tauri 2). Only handles CC Switch's own data; the third-party configs it manages (~/.claude, ~/.codex, ...) belong to the Claude Code / Codex packs and are left untouched by this pack.",
+  "protectedSummary": "Keeps the provider-config main database cc-switch.db, settings.json, AGY account and Codex OAuth credentials, installed skills, the backups/ safety directory (including live-first-write originals of third-party configs — irreversible), WKWebView website data and window state. This pack never touches third-party configs that CC Switch rewrites.",
+  "rules": {
+    "cc-switch-webkit-network-cache": {
+      "displayName": "WKWebView Network Cache",
+      "explanation": "WKWebView's HTTP network cache (macOS archives it under ~/Library/Caches by bundle ID). Resources are refetched on demand after cleaning; login and provider configs are unaffected. Quit CC Switch before cleaning."
+    },
+    "cc-switch-webkit-cache-storage": {
+      "displayName": "WKWebView CacheStorage",
+      "explanation": "Resource cache stored by the web front end through the Cache API (including the salt subdirectory). The front end rebuilds it on demand; login and provider configs are unaffected. Quit CC Switch before cleaning."
+    },
+    "cc-switch-webkit-hsts": {
+      "displayName": "WKWebView HSTS Cache",
+      "explanation": "WebKit's HSTS force-HTTPS state cache, rebuilt from server response headers on demand; cleaning only makes the first visit fall back to a regular HTTPS probe. Quit CC Switch before cleaning."
+    },
+    "cc-switch-webkit-altsvc": {
+      "displayName": "WKWebView Alt-Svc Cache",
+      "explanation": "WebKit's AlternativeServices (Alt-Svc/HTTP3 upgrade) state cache, rebuilt from server response headers on demand; after cleaning the first visit uses a regular connection and relearns the upgrade. Quit CC Switch before cleaning."
+    },
+    "cc-switch-app-logs": {
+      "displayName": "App Run Logs (~/.cc-switch/logs)",
+      "explanation": "CC Switch's own run-log directory (cc-switch.log, crash.log and per-launch timestamped archives). The app recreates it and keeps writing on the next run; deleting it does not affect provider configs or login state. Quit CC Switch before cleaning."
+    },
+    "cc-switch-protected-db": {
+      "displayName": "Provider Config Main Database (cc-switch.db)",
+      "explanation": "CC Switch's main SQLite database: saved provider configs and switching state live here and cannot be recovered once deleted. The core SafetyGuard also hard-blocks it by the .db extension along with its -wal/-shm/-journal sidecar files."
+    },
+    "cc-switch-protected-settings": {
+      "displayName": "App Settings (settings.json)",
+      "explanation": "CC Switch's application settings file; the core SafetyGuard also protects settings.json by file name."
+    },
+    "cc-switch-protected-codex-oauth": {
+      "displayName": "Codex OAuth Credentials (codex_oauth_auth.json)",
+      "explanation": "Codex OAuth login credentials saved by CC Switch; deleting them requires signing in to Codex again."
+    },
+    "cc-switch-protected-agy-accounts": {
+      "displayName": "AGY Account Login Data (agy_accounts.json)",
+      "explanation": "AGY account login data kept by CC Switch (stored locally with 0600 permissions and written to the keychain when switching accounts); deleting it requires signing in again."
+    },
+    "cc-switch-protected-skills": {
+      "displayName": "Installed Skills (skills/)",
+      "explanation": "Agent skill packages installed and managed by CC Switch; deleting them loses the installed skills. The core SafetyGuard also protects directories named skills. The optional ~/.agents/skills shared directory belongs to other tools and client packs and is left untouched by this pack."
+    },
+    "cc-switch-protected-backups": {
+      "displayName": "Safety Backups (backups/)",
+      "explanation": "CC Switch's safety backups: rolling database backups (the app keeps the latest 10 automatically), Codex history migration snapshots, and live-first-write — the original copies saved before CC Switch first rewrote third-party configs. Deleting them makes config changes impossible to roll back and the pre-CC-Switch originals unrecoverable; the core SafetyGuard also hard-blocks the contents by .db/.sqlite extensions and settings.json/config.toml file names."
+    },
+    "cc-switch-protected-website-data": {
+      "displayName": "WKWebView Website Data",
+      "explanation": "WKWebView website data (LocalStorage, IndexedDB, SearchHistory, ResourceLoadStatistics, ...): in-app UI state lives here. Deleting it can lose UI settings."
+    },
+    "cc-switch-protected-ui-state": {
+      "displayName": "UI State (window position & path mapping)",
+      "explanation": "Main-window position and other UI state (.window-state.json) plus the app_paths.json path mapping; deleting it resets the window to its default position."
+    }
+  },
+  "installEntries": {
+    "cc-switch-app": "CC Switch App (CC Switch.app)",
+    "cc-switch-brew-cask": "Homebrew Cask: cc-switch",
+    "cc-switch-residue-plist": "Preferences residue (com.ccswitch.desktop.plist)",
+    "cc-switch-data-root": "cc-switch data root (~/.cc-switch: provider-config DB, OAuth/account credentials, original-config backups & skills — irreversible)",
+    "cc-switch-app-support": "App Support data (window state, app_paths.json)",
+    "cc-switch-webkit-data": "WKWebView website data (LocalStorage, IndexedDB, search history)",
+    "cc-switch-cache": "WebView network caches (regenerable)"
+  }
+}

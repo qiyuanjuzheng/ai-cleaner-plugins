@@ -1,0 +1,206 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "cc-switch",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "CC Switch",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://github.com/farion1231/cc-switch",
+  "description": "CC Switch（Tauri 2）桌面端的 WKWebView 网络缓存与应用运行日志。仅处理 cc-switch 自身数据；它托管的第三方配置（~/.claude、~/.codex 等）归 Claude Code、Codex 各自 pack 管辖，本 pack 不触碰。",
+  "protectedSummary": "保护供应商配置主库 cc-switch.db、settings.json、AGY 账号与 Codex OAuth 凭据、已安装 skills、安全备份目录 backups/（含 live-first-write 第三方原始配置备份，删除不可恢复）、WebView 网站数据与窗口状态；本 pack 不触碰 cc-switch 重写的第三方配置。",
+  "symbolName": "arrow.triangle.2.circlepath",
+  "accentColor": "#F97316",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "cc-switch-webkit-network-cache",
+          "displayName": "WKWebView 网络缓存",
+          "path": "{caches}/com.ccswitch.desktop/WebKit/NetworkCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "WKWebView 的 HTTP 网络缓存（macOS 按 bundle ID 归档在 ~/Library/Caches 下）。清理后按需重新拉取资源，不影响登录与供应商配置。建议退出 CC Switch 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 (Homebrew cask cc-switch via the farion1231/ccswitch tap, bundle ID com.ccswitch.desktop, Tauri 2 + WKWebView) on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Caches/com.ccswitch.desktop/WebKit/NetworkCache (Version 17 layout) existed while the app was closed. Moving the whole WebKit cache tree aside and relaunching recreated NetworkCache, CacheStorage, HSTS and AlternativeServices on the next run; the app was quit again afterwards."
+        },
+        {
+          "id": "cc-switch-webkit-cache-storage",
+          "displayName": "WKWebView CacheStorage",
+          "path": "{caches}/com.ccswitch.desktop/WebKit/CacheStorage",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "前端通过 Cache API 存储的资源缓存（含 salt 子目录）。清理后前端按需重建，不影响登录与供应商配置。建议退出 CC Switch 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Caches/com.ccswitch.desktop/WebKit/CacheStorage existed while the app was closed and was recreated together with the rest of the WebKit cache tree on the next launch after the tree was moved aside (same relaunch test as cc-switch-webkit-network-cache)."
+        },
+        {
+          "id": "cc-switch-webkit-hsts",
+          "displayName": "WKWebView HSTS 缓存",
+          "path": "{caches}/com.ccswitch.desktop/WebKit/HSTS",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "WebKit 记录的 HSTS 强制 HTTPS 状态缓存，由服务器响应头按需重建；清理只导致首次访问回退到普通 HTTPS 探测。建议退出 CC Switch 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Caches/com.ccswitch.desktop/WebKit/HSTS existed while the app was closed and was recreated on the next launch after the WebKit cache tree was moved aside (same relaunch test as cc-switch-webkit-network-cache). HSTS is a documented WebKit network-session state store (WebKit source NetworkProcess/cocoa NetworkSessionCocoa)."
+        },
+        {
+          "id": "cc-switch-webkit-altsvc",
+          "displayName": "WKWebView Alt-Svc 缓存",
+          "path": "{caches}/com.ccswitch.desktop/WebKit/AlternativeServices",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "WebKit 记录的 AlternativeServices（Alt-Svc/HTTP3 升级）状态缓存，由服务器响应头按需重建；清理后首次访问回退到常规连接再重新学习。建议退出 CC Switch 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Caches/com.ccswitch.desktop/WebKit/AlternativeServices existed while the app was closed and was recreated on the next launch after the WebKit cache tree was moved aside (same relaunch test as cc-switch-webkit-network-cache). Alternative Services is a documented WebKit network-session state store (WebKit source NetworkProcess/cocoa NetworkSessionCocoa)."
+        },
+        {
+          "id": "cc-switch-app-logs",
+          "displayName": "应用运行日志（~/.cc-switch/logs）",
+          "path": "{home}/.cc-switch/logs",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "cc-switch 自身的运行日志目录（cc-switch.log、crash.log 与按启动时间切分的归档日志）。应用下次运行时会重建并继续写入；删除不影响供应商配置与登录态。建议退出 CC Switch 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/logs held cc-switch.log plus timestamped archives (86 MB total); during the same-day launch test the on-disk cc-switch.log kept being written, and no ~/Library/Logs/com.ccswitch.desktop exists. Layout matches the upstream README (logs/cc-switch.log, crash.log)."
+        },
+        {
+          "id": "cc-switch-protected-db",
+          "displayName": "供应商配置主库（cc-switch.db）",
+          "path": "{home}/.cc-switch/cc-switch.db",
+          "protected": true,
+          "explanation": "cc-switch 的主数据库（SQLite）：保存的供应商配置、切换状态等核心数据都在这里，删除不可恢复。核心 SafetyGuard 同时按 .db 扩展名与 -wal/-shm/-journal 附属文件硬拦截。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/cc-switch.db exists (27 MB SQLite database); the upstream README documents ~/.cc-switch/cc-switch.db as the app's database."
+        },
+        {
+          "id": "cc-switch-protected-settings",
+          "displayName": "应用设置（settings.json）",
+          "path": "{home}/.cc-switch/settings.json",
+          "protected": true,
+          "explanation": "cc-switch 的应用设置文件；核心 SafetyGuard 也按 settings.json 文件名保护。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/settings.json exists; the upstream README documents settings.json as the app's settings file."
+        },
+        {
+          "id": "cc-switch-protected-codex-oauth",
+          "displayName": "Codex OAuth 凭据（codex_oauth_auth.json）",
+          "path": "{home}/.cc-switch/codex_oauth_auth.json",
+          "protected": true,
+          "explanation": "cc-switch 保存的 Codex OAuth 登录凭据；删除后需要重新登录 Codex。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/codex_oauth_auth.json exists; the upstream README documents codex_oauth_auth.json as one of the OAuth credential files under ~/.cc-switch."
+        },
+        {
+          "id": "cc-switch-protected-agy-accounts",
+          "displayName": "AGY 账号登录数据（agy_accounts.json）",
+          "path": "{home}/.cc-switch/agy_accounts.json",
+          "protected": true,
+          "explanation": "cc-switch 的 AGY 账号登录数据（本地 0600 权限保存，切换账号时写入钥匙串）；删除后需要重新登录。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/agy_accounts.json exists; upstream source (src-tauri/src/services/agy_account/mod.rs) documents agy_accounts.json as the AGY login store (0600, kept out of cloud sync)."
+        },
+        {
+          "id": "cc-switch-protected-skills",
+          "displayName": "已安装 Skills（skills/）",
+          "path": "{home}/.cc-switch/skills",
+          "protected": true,
+          "explanation": "cc-switch 安装/管理的 Agent skills 包；删除会丢失已安装的技能。核心 SafetyGuard 也按 skills 目录名保护。cc-switch 可选的 ~/.agents/skills 共享目录归其他工具与客户端 pack 管辖，本 pack 不触碰。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/skills exists with 23 installed skill directories (3.7 MB); the upstream README documents skills/ as the skills install location (optionally ~/.agents/skills, which is shared and left alone by this pack)."
+        },
+        {
+          "id": "cc-switch-protected-backups",
+          "displayName": "安全备份（backups/）",
+          "path": "{home}/.cc-switch/backups",
+          "protected": true,
+          "explanation": "cc-switch 的安全备份目录：数据库滚动备份（自动保留最近 10 个）、Codex 历史迁移快照，以及 live-first-write——cc-switch 首次改写第三方配置前保存的原始副本。删除后无法回滚配置变更，也无法恢复接管前的原始第三方配置；核心 SafetyGuard 亦按 .db/.sqlite 扩展名与 settings.json/config.toml 文件名硬拦截其中内容。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/.cc-switch/backups holds 10 db_backup_*.db files (16-22 MB each), codex-history-provider-migration-v1 (33 MB, contains state_5.sqlite), codex-official-history-unify-v1 (1.1 GB, contains state_5.sqlite and session JSONL) and live-first-write (24 KB: *-config.toml, *-settings.json with .source companions — the original third-party configs saved before cc-switch first rewrote them); upstream README documents 24h auto-backups keeping 10 and first-write originals under backups/live-first-write/."
+        },
+        {
+          "id": "cc-switch-protected-website-data",
+          "displayName": "WKWebView 网站数据",
+          "path": "{home}/Library/WebKit/com.ccswitch.desktop",
+          "protected": true,
+          "explanation": "WKWebView 的网站数据（LocalStorage、IndexedDB、SearchHistory、ResourceLoadStatistics 等）：应用内界面状态存放在这里，删除可能丢失界面设置。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/WebKit/com.ccswitch.desktop/WebsiteData exists with Default/, IndexedDB/, LocalStorage/, SearchHistory/, MediaKeys/, ResourceLoadStatistics/ and more — the WKWebView per-bundle website-data home."
+        },
+        {
+          "id": "cc-switch-protected-ui-state",
+          "displayName": "界面状态（窗口位置与路径映射）",
+          "path": "{appSupport}/com.ccswitch.desktop",
+          "protected": true,
+          "explanation": "主窗口位置等界面状态（.window-state.json）与 app_paths.json 路径映射文件；删除后窗口回到默认位置。",
+          "verification": "source",
+          "evidence": "Verified with the official CC Switch desktop client 4.0.19 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Application Support/com.ccswitch.desktop holds .window-state.json (main-window geometry) and app_paths.json."
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "cc-switch-app",
+            "displayName": "CC Switch 应用（CC Switch.app）",
+            "paths": [
+              "{applications}/CC Switch.app",
+              "{home}/Applications/CC Switch.app"
+            ],
+            "bundleId": "com.ccswitch.desktop",
+            "processNames": [
+              "cc-switch"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "cc-switch-brew-cask",
+            "displayName": "Homebrew cask：cc-switch",
+            "manager": "brew",
+            "name": "cc-switch",
+            "kind": "cask"
+          }
+        ],
+        "residues": [
+          {
+            "id": "cc-switch-residue-plist",
+            "displayName": "偏好设置残留（com.ccswitch.desktop.plist）",
+            "path": "{home}/Library/Preferences/com.ccswitch.desktop.plist"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "cc-switch-data-root",
+            "displayName": "cc-switch 数据根（~/.cc-switch：供应商配置主库、OAuth/账号凭据、原始配置备份与 skills；删除不可恢复）",
+            "path": "{home}/.cc-switch",
+            "tier": "credentials"
+          },
+          {
+            "id": "cc-switch-app-support",
+            "displayName": "应用支持数据（窗口状态、app_paths.json）",
+            "path": "{appSupport}/com.ccswitch.desktop",
+            "tier": "userData"
+          },
+          {
+            "id": "cc-switch-webkit-data",
+            "displayName": "WKWebView 网站数据（LocalStorage、IndexedDB、搜索历史）",
+            "path": "{home}/Library/WebKit/com.ccswitch.desktop",
+            "tier": "userData"
+          },
+          {
+            "id": "cc-switch-cache",
+            "displayName": "WebView 网络缓存（Caches/com.ccswitch.desktop，可再生）",
+            "path": "{caches}/com.ccswitch.desktop",
+            "tier": "userData"
+          }
+        ]
+      }
+    }
+  }
+}
