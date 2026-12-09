@@ -62,5 +62,15 @@
       "displayName": "Embedding 模型目录",
       "explanation": "已下载的 embedding 模型存放目录；删除后需要重新下载模型文件。"
     }
+  },
+  "installEntries": {
+    "alma-app": "Alma 应用（Alma.app）",
+    "alma-brew-cask": "Homebrew cask：alma",
+    "alma-cli-shim": "Alma 命令行入口（~/.local/bin/alma）",
+    "alma-residue-updater-cache": "自更新下载缓存（alma-native-updater）",
+    "alma-residue-dot-dir": "主目录缓存目录（~/.alma）",
+    "alma-residue-xdg-cache": "插件缓存（~/.cache/alma）",
+    "alma-app-support": "Alma 应用数据（会话数据库、工作区、线索、模型目录）",
+    "alma-xdg-config": "Alma 用户配置（MCP、定时任务、技能）"
   }
 }
