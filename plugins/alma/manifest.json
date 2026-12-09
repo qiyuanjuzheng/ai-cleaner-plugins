@@ -3,7 +3,7 @@
   "schemaVersion": "1.0",
   "id": "alma",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Alma",
   "homepage": "https://alma.now/",
@@ -159,7 +159,78 @@
           "verification": "source",
           "evidence": "Verified with the official Alma desktop client on macOS arm64 (2026-12-09): ~/Library/Application Support/alma/embedding-models is the app's embedding-model download target, present on Alma 0.4.1936 and 0.4.1993 (empty until a model is downloaded); deleting it would force re-downloading model files."
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "alma-app",
+            "displayName": "Alma 应用（Alma.app）",
+            "paths": [
+              "{applications}/Alma.app",
+              "{home}/Applications/Alma.app"
+            ],
+            "bundleId": "com.yetone.alma",
+            "processNames": [
+              "Alma"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "alma-brew-cask",
+            "displayName": "Homebrew cask：alma",
+            "manager": "brew",
+            "name": "alma",
+            "kind": "cask",
+            "processNames": [
+              "alma"
+            ]
+          }
+        ],
+        "binaries": [
+          {
+            "id": "alma-cli-shim",
+            "displayName": "Alma 命令行入口（~/.local/bin/alma）",
+            "paths": [
+              "{home}/.local/bin/alma"
+            ],
+            "processNames": [
+              "alma"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "alma-residue-updater-cache",
+            "displayName": "自更新下载缓存（alma-native-updater）",
+            "path": "{caches}/alma-native-updater"
+          },
+          {
+            "id": "alma-residue-dot-dir",
+            "displayName": "主目录缓存目录（~/.alma）",
+            "path": "{home}/.alma"
+          },
+          {
+            "id": "alma-residue-xdg-cache",
+            "displayName": "插件缓存（~/.cache/alma）",
+            "path": "{home}/.cache/alma"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "alma-app-support",
+            "displayName": "Alma 应用数据（会话数据库、工作区、线索、模型目录）",
+            "path": "{appSupport}/alma",
+            "tier": "credentials"
+          },
+          {
+            "id": "alma-xdg-config",
+            "displayName": "Alma 用户配置（MCP、定时任务、技能）",
+            "path": "{home}/.config/alma",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }

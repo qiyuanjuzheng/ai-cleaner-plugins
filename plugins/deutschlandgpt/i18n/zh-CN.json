@@ -38,5 +38,12 @@
       "displayName": "界面状态",
       "explanation": "听写浮窗位置等界面个性化状态；删除后浮窗回到默认位置。"
     }
+  },
+  "installEntries": {
+    "deutschlandgpt-app": "DeutschlandGPT 应用（DeutschlandGPT.app）",
+    "deutschlandgpt-brew-cask": "Homebrew cask：deutschlandgpt",
+    "deutschlandgpt-app-support": "DeutschlandGPT 应用数据（文件检查点历史、界面状态）",
+    "deutschlandgpt-webkit-data": "WKWebView 网站数据（LocalStorage、IndexedDB、搜索历史）",
+    "deutschlandgpt-cache": "WebView 缓存与登录 Cookie（Caches/de.deutschlandgpt.desktop）"
   }
 }

@@ -38,5 +38,12 @@
       "displayName": "UI State",
       "explanation": "Personalized UI state such as the dictation overlay position; deleting it resets the overlay to its default position."
     }
+  },
+  "installEntries": {
+    "deutschlandgpt-app": "DeutschlandGPT App (DeutschlandGPT.app)",
+    "deutschlandgpt-brew-cask": "Homebrew Cask: deutschlandgpt",
+    "deutschlandgpt-app-support": "DeutschlandGPT App Data (file checkpoints, UI state)",
+    "deutschlandgpt-webkit-data": "WKWebView Website Data (LocalStorage, IndexedDB, search history)",
+    "deutschlandgpt-cache": "WebView Caches & Login Cookies (Caches/de.deutschlandgpt.desktop)"
   }
 }

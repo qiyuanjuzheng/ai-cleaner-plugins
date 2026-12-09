@@ -62,5 +62,15 @@
       "displayName": "Embedding Model Directory",
       "explanation": "Where downloaded embedding models live; deleting it forces re-downloading the model files."
     }
+  },
+  "installEntries": {
+    "alma-app": "Alma App (Alma.app)",
+    "alma-brew-cask": "Homebrew Cask: alma",
+    "alma-cli-shim": "Alma CLI (~/.local/bin/alma)",
+    "alma-residue-updater-cache": "Self-update Download Cache (alma-native-updater)",
+    "alma-residue-dot-dir": "Home Cache Directory (~/.alma)",
+    "alma-residue-xdg-cache": "Plugin Cache (~/.cache/alma)",
+    "alma-app-support": "Alma App Data (chat history database, workspaces, leads, model directories)",
+    "alma-xdg-config": "Alma User Config (MCP servers, cron jobs, skills)"
   }
 }

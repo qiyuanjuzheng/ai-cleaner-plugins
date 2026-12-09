@@ -3,7 +3,7 @@
   "schemaVersion": "1.0",
   "id": "deutschlandgpt",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "DeutschlandGPT",
   "homepage": "https://www.deutschlandgpt.de/",
@@ -103,7 +103,52 @@
           "verification": "source",
           "evidence": "Verified with the official DeutschlandGPT desktop client 0.16.14 on macOS 27.2.1 arm64 (2026-12-09): ~/Library/Application Support/de.deutschlandgpt.desktop/dictation-overlay-position.json created on first launch alongside telemetry.json (a separate app-managed telemetry file, not cleaned or protected by this pack)."
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "deutschlandgpt-app",
+            "displayName": "DeutschlandGPT 应用（DeutschlandGPT.app）",
+            "paths": [
+              "{applications}/DeutschlandGPT.app",
+              "{home}/Applications/DeutschlandGPT.app"
+            ],
+            "bundleId": "de.deutschlandgpt.desktop",
+            "processNames": [
+              "deutschlandgpt-desktop"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "deutschlandgpt-brew-cask",
+            "displayName": "Homebrew cask：deutschlandgpt",
+            "manager": "brew",
+            "name": "deutschlandgpt",
+            "kind": "cask"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "deutschlandgpt-app-support",
+            "displayName": "DeutschlandGPT 应用数据（文件检查点历史、界面状态）",
+            "path": "{appSupport}/de.deutschlandgpt.desktop",
+            "tier": "userData"
+          },
+          {
+            "id": "deutschlandgpt-webkit-data",
+            "displayName": "WKWebView 网站数据（LocalStorage、IndexedDB、搜索历史）",
+            "path": "{home}/Library/WebKit/de.deutschlandgpt.desktop",
+            "tier": "userData"
+          },
+          {
+            "id": "deutschlandgpt-cache",
+            "displayName": "WebView 缓存与登录 Cookie（Caches/de.deutschlandgpt.desktop）",
+            "path": "{caches}/de.deutschlandgpt.desktop",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
