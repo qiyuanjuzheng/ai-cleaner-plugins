@@ -1,0 +1,66 @@
+{
+  "description": "App logs, gallery cache, and the self-update download cache of the Alma desktop client (native UI + built-in alma-server)",
+  "protectedSummary": "Keeps the chat history database chat_threads.db, user workspaces, leads data, native local-storage and personal-preference state, window layout, the device identifier, and downloaded model directories (whisper_models, embedding-models). This pack only attributes regenerable logs, crash records, and cache directories.",
+  "rules": {
+    "alma-app-support-logs": {
+      "displayName": "App Run Logs",
+      "explanation": "Run logs of the app and its built-in alma-server (native.log, mobile-relay.log, ...). The app rewrites them on demand after cleaning; login, chats, and settings are unaffected. Quit Alma before cleaning."
+    },
+    "alma-lifecycle-log": {
+      "displayName": "Lifecycle Log",
+      "explanation": "Lifecycle event log (launches, quits, ...) that the app keeps appending to. It is rebuilt on demand after cleaning, without affecting any user data. Quit Alma before cleaning."
+    },
+    "alma-crash-log": {
+      "displayName": "Crash Records",
+      "explanation": "The main process's crash log file; it stays empty while no crash is pending. The app recreates it when needed after cleaning, without affecting user data. Quit Alma before cleaning."
+    },
+    "alma-gallery-cache": {
+      "displayName": "Gallery Cache",
+      "explanation": "Local cache of gallery/template content. The app refetches it on demand after cleaning; login, chats, and settings are unaffected. Quit Alma before cleaning."
+    },
+    "alma-dot-cache": {
+      "displayName": "Home Cache (~/.alma/cache)",
+      "explanation": "The cache directory the app maintains at ~/.alma/cache in the home folder. The app rebuilds it on demand after cleaning; login, chats, and settings are unaffected. Quit Alma before cleaning."
+    },
+    "alma-updater-cache": {
+      "displayName": "Self-update Download Cache",
+      "explanation": "Update archives staged by the app's self-update channel (alma-native-updater); a single update.zip can reach hundreds of MB. The updater re-downloads on the next check after cleaning; the installed app is unaffected. Quit Alma before cleaning."
+    },
+    "alma-protected-chat-history": {
+      "displayName": "Chat History Database",
+      "explanation": "The SQLite database holding all chat threads and messages; deleting it loses your conversation history permanently."
+    },
+    "alma-protected-workspaces": {
+      "displayName": "Workspace Data",
+      "explanation": "The user's workspaces data directory; deleting it loses workspace content."
+    },
+    "alma-protected-leads": {
+      "displayName": "Leads Data",
+      "explanation": "The app's leads user-data directory; deleting it loses that data."
+    },
+    "alma-protected-local-storage": {
+      "displayName": "Local Storage State",
+      "explanation": "The native layer's local-storage state file; deleting it resets the related UI state to initial values."
+    },
+    "alma-protected-personal-prefs": {
+      "displayName": "Personal Preference State",
+      "explanation": "The native layer's personal-preference state file; deleting it resets personalization to defaults."
+    },
+    "alma-protected-window-state": {
+      "displayName": "Window Layout",
+      "explanation": "Window position/size layout state; deleting it resets windows to the default layout."
+    },
+    "alma-protected-device-id": {
+      "displayName": "Device Identifier",
+      "explanation": "A UUID-format device identifier generated at first launch; deleting it loses the device identity and may re-trigger registration/onboarding."
+    },
+    "alma-protected-whisper-models": {
+      "displayName": "Whisper Model Directory",
+      "explanation": "Where downloaded Whisper speech models live; deleting it forces re-downloading large model files."
+    },
+    "alma-protected-embedding-models": {
+      "displayName": "Embedding Model Directory",
+      "explanation": "Where downloaded embedding models live; deleting it forces re-downloading the model files."
+    }
+  }
+}
