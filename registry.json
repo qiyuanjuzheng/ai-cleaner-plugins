@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-09T02:02:31Z",
+  "generatedAt": "2026-12-09T02:14:38Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -26,6 +26,42 @@
       },
       "homepage": "https://5ire.app/",
       "descriptionEn": "Diagnostic logs for the 5ire desktop assistant"
+    },
+    {
+      "id": "alma",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Alma",
+      "description": "Alma 桌面客户端（原生 UI + 内置 alma-server）的应用日志、画廊缓存与自更新下载缓存",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": false,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "06b8b706eb28903cb02d6ca0905f501db2be6afe08ca52d3c4cec64a2b6cd047",
+          "bytes": 4124
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "dc1f621a3168a0ad77df493084524c2fc3f17fe65e7928d71e8aacb750f9d4b7",
+          "bytes": 3932
+        },
+        "logo-dark.png": {
+          "sha256": "6fd2ec94e94307250ecb3593bb5c1263ae5fc978e03afd29dff68dbec09cfee2",
+          "bytes": 30646
+        },
+        "logo-light.png": {
+          "sha256": "6fd2ec94e94307250ecb3593bb5c1263ae5fc978e03afd29dff68dbec09cfee2",
+          "bytes": 30646
+        },
+        "manifest.json": {
+          "sha256": "037f8effccb47eb65a89b4fbc36c476c5d0e8e2fb7848b38dd1d7667cf68542f",
+          "bytes": 11740
+        }
+      },
+      "homepage": "https://alma.now/",
+      "descriptionEn": "App logs, gallery cache, and the self-update download cache of the Alma desktop client (native UI + built-in alma-server)"
     },
     {
       "id": "atomcode",
