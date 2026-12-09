@@ -21,6 +21,7 @@ AI Cleaner 桌面端的「客户端插件 → 社区市场」读取本仓库的 
 | [`chatwise`](plugins/chatwise/) | `client` | macOS | ChatWise 官方文档列出的应用缓存 |
 | [`deutschlandgpt`](plugins/deutschlandgpt/) | `client` | macOS | DeutschlandGPT 桌面客户端（Tauri 2）的 WKWebView 网络缓存与 react-query 持久缓存 |
 | [`alma`](plugins/alma/) | `client` | macOS | Alma 桌面客户端（原生 UI + 内置 alma-server）的应用日志、画廊缓存与自更新下载缓存 |
+| [`cc-switch`](plugins/cc-switch/) | `client` | macOS | CC Switch 桌面客户端（Tauri 2）的 WKWebView 网络缓存、应用运行日志与卸载（不触碰其托管的第三方配置） |
 
 图标来源及署名见 [SOURCES.md](SOURCES.md)。
 

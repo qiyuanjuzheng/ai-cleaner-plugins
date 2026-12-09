@@ -1,0 +1,68 @@
+{
+  "name": "CC Switch",
+  "description": "CC Switch（Tauri 2）桌面端的 WKWebView 网络缓存与应用运行日志。仅处理 cc-switch 自身数据；它托管的第三方配置（~/.claude、~/.codex 等）归 Claude Code、Codex 各自 pack 管辖，本 pack 不触碰。",
+  "protectedSummary": "保护供应商配置主库 cc-switch.db、settings.json、AGY 账号与 Codex OAuth 凭据、已安装 skills、安全备份目录 backups/（含 live-first-write 第三方原始配置备份，删除不可恢复）、WebView 网站数据与窗口状态；本 pack 不触碰 cc-switch 重写的第三方配置。",
+  "rules": {
+    "cc-switch-webkit-network-cache": {
+      "displayName": "WKWebView 网络缓存",
+      "explanation": "WKWebView 的 HTTP 网络缓存（macOS 按 bundle ID 归档在 ~/Library/Caches 下）。清理后按需重新拉取资源，不影响登录与供应商配置。建议退出 CC Switch 后再清理。"
+    },
+    "cc-switch-webkit-cache-storage": {
+      "displayName": "WKWebView CacheStorage",
+      "explanation": "前端通过 Cache API 存储的资源缓存（含 salt 子目录）。清理后前端按需重建，不影响登录与供应商配置。建议退出 CC Switch 后再清理。"
+    },
+    "cc-switch-webkit-hsts": {
+      "displayName": "WKWebView HSTS 缓存",
+      "explanation": "WebKit 记录的 HSTS 强制 HTTPS 状态缓存，由服务器响应头按需重建；清理只导致首次访问回退到普通 HTTPS 探测。建议退出 CC Switch 后再清理。"
+    },
+    "cc-switch-webkit-altsvc": {
+      "displayName": "WKWebView Alt-Svc 缓存",
+      "explanation": "WebKit 记录的 AlternativeServices（Alt-Svc/HTTP3 升级）状态缓存，由服务器响应头按需重建；清理后首次访问回退到常规连接再重新学习。建议退出 CC Switch 后再清理。"
+    },
+    "cc-switch-app-logs": {
+      "displayName": "应用运行日志（~/.cc-switch/logs）",
+      "explanation": "cc-switch 自身的运行日志目录（cc-switch.log、crash.log 与按启动时间切分的归档日志）。应用下次运行时会重建并继续写入；删除不影响供应商配置与登录态。建议退出 CC Switch 后再清理。"
+    },
+    "cc-switch-protected-db": {
+      "displayName": "供应商配置主库（cc-switch.db）",
+      "explanation": "cc-switch 的主数据库（SQLite）：保存的供应商配置、切换状态等核心数据都在这里，删除不可恢复。核心 SafetyGuard 同时按 .db 扩展名与 -wal/-shm/-journal 附属文件硬拦截。"
+    },
+    "cc-switch-protected-settings": {
+      "displayName": "应用设置（settings.json）",
+      "explanation": "cc-switch 的应用设置文件；核心 SafetyGuard 也按 settings.json 文件名保护。"
+    },
+    "cc-switch-protected-codex-oauth": {
+      "displayName": "Codex OAuth 凭据（codex_oauth_auth.json）",
+      "explanation": "cc-switch 保存的 Codex OAuth 登录凭据；删除后需要重新登录 Codex。"
+    },
+    "cc-switch-protected-agy-accounts": {
+      "displayName": "AGY 账号登录数据（agy_accounts.json）",
+      "explanation": "cc-switch 的 AGY 账号登录数据（本地 0600 权限保存，切换账号时写入钥匙串）；删除后需要重新登录。"
+    },
+    "cc-switch-protected-skills": {
+      "displayName": "已安装 Skills（skills/）",
+      "explanation": "cc-switch 安装/管理的 Agent skills 包；删除会丢失已安装的技能。核心 SafetyGuard 也按 skills 目录名保护。cc-switch 可选的 ~/.agents/skills 共享目录归其他工具与客户端 pack 管辖，本 pack 不触碰。"
+    },
+    "cc-switch-protected-backups": {
+      "displayName": "安全备份（backups/）",
+      "explanation": "cc-switch 的安全备份目录：数据库滚动备份（自动保留最近 10 个）、Codex 历史迁移快照，以及 live-first-write——cc-switch 首次改写第三方配置前保存的原始副本。删除后无法回滚配置变更，也无法恢复接管前的原始第三方配置；核心 SafetyGuard 亦按 .db/.sqlite 扩展名与 settings.json/config.toml 文件名硬拦截其中内容。"
+    },
+    "cc-switch-protected-website-data": {
+      "displayName": "WKWebView 网站数据",
+      "explanation": "WKWebView 的网站数据（LocalStorage、IndexedDB、SearchHistory、ResourceLoadStatistics 等）：应用内界面状态存放在这里，删除可能丢失界面设置。"
+    },
+    "cc-switch-protected-ui-state": {
+      "displayName": "界面状态（窗口位置与路径映射）",
+      "explanation": "主窗口位置等界面状态（.window-state.json）与 app_paths.json 路径映射文件；删除后窗口回到默认位置。"
+    }
+  },
+  "installEntries": {
+    "cc-switch-app": "CC Switch 应用（CC Switch.app）",
+    "cc-switch-brew-cask": "Homebrew cask：cc-switch",
+    "cc-switch-residue-plist": "偏好设置残留（com.ccswitch.desktop.plist）",
+    "cc-switch-data-root": "cc-switch 数据根（~/.cc-switch：供应商配置主库、OAuth/账号凭据、原始配置备份与 skills；删除不可恢复）",
+    "cc-switch-app-support": "应用支持数据（窗口状态、app_paths.json）",
+    "cc-switch-webkit-data": "WKWebView 网站数据（LocalStorage、IndexedDB、搜索历史）",
+    "cc-switch-cache": "WebView 网络缓存（Caches/com.ccswitch.desktop，可再生）"
+  }
+}
