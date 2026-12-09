@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-09T02:14:38Z",
+  "generatedAt": "2026-12-09T03:30:23Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -30,22 +30,22 @@
     {
       "id": "alma",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Alma",
       "description": "Alma 桌面客户端（原生 UI + 内置 alma-server）的应用日志、画廊缓存与自更新下载缓存",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "06b8b706eb28903cb02d6ca0905f501db2be6afe08ca52d3c4cec64a2b6cd047",
-          "bytes": 4124
+          "sha256": "270b3801357c2d3cfbef4dc86ae11bb59176e80d7dc079af14255766876263ce",
+          "bytes": 4676
         },
         "i18n/zh-CN.json": {
-          "sha256": "dc1f621a3168a0ad77df493084524c2fc3f17fe65e7928d71e8aacb750f9d4b7",
-          "bytes": 3932
+          "sha256": "77cd416e0adb036c66defbf373c4fc84ffe120b1c957bd1c69cca9b7d895e56a",
+          "bytes": 4511
         },
         "logo-dark.png": {
           "sha256": "6fd2ec94e94307250ecb3593bb5c1263ae5fc978e03afd29dff68dbec09cfee2",
@@ -56,8 +56,8 @@
           "bytes": 30646
         },
         "manifest.json": {
-          "sha256": "037f8effccb47eb65a89b4fbc36c476c5d0e8e2fb7848b38dd1d7667cf68542f",
-          "bytes": 11740
+          "sha256": "3e848f546e4756230209d58af4c05a6006de2d0423f29ad5da0c973f71311823",
+          "bytes": 13812
         }
       },
       "homepage": "https://alma.now/",
@@ -331,22 +331,22 @@
     {
       "id": "deutschlandgpt",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "DeutschlandGPT",
       "description": "DeutschlandGPT 桌面客户端（Tauri 2）的 WKWebView 网络缓存与 react-query 持久缓存",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "3d6a394b904ee9751b617e490acb429852a9a98670b5158b6833068ccb48200d",
-          "bytes": 3470
+          "sha256": "a6547b755b9a37cf0e6741f106e2ffe37556e8fb99729c1d085f87ff0cc4bccf",
+          "bytes": 3919
         },
         "i18n/zh-CN.json": {
-          "sha256": "8b68f22e53fe8d2e0c3a9f595205a3ff9600d2cbf1f210abb8ca0e715dad4e38",
-          "bytes": 3292
+          "sha256": "b2c620b7888e07552db3bb77a15f7ab76b6edf270d86706608f4eca38b27bd33",
+          "bytes": 3771
         },
         "logo-dark.png": {
           "sha256": "ab04aff6582869f6d0e0c13408aec9a734fbd98fe48b5e499143fc859c265e7a",
@@ -357,8 +357,8 @@
           "bytes": 39697
         },
         "manifest.json": {
-          "sha256": "5f57124e85258eb16d5364a012b9b146634c472d4e4f1748011688d5bafd86ef",
-          "bytes": 9212
+          "sha256": "70b85dfc834acc1cd8bc9f2ece9f19a6a1c3af910da41d884ca12e7124ec9805",
+          "bytes": 10780
         }
       },
       "homepage": "https://www.deutschlandgpt.de/",
