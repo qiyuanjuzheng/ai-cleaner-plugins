@@ -1,0 +1,199 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "opencat",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "OpenCat",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://opencat.app/",
+  "description": "OpenCat（原生 macOS AI 聊天客户端）的可再生缓存与诊断数据：URL 网络缓存、Crashlytics 诊断、RevenueCat/StoreKit 元数据缓存、CloudKit 本地缓存与新手引导 tips 存储。会话历史主库（App Group 容器内的 OpenCat.sqlite）、HTTPStorages 登录态（核心 SafetyGuard 硬拦截，本 pack 不声明）与 iCloud 同步数据一律不清理。",
+  "protectedSummary": "保护会话历史主库 group.tech.baye.openai/OpenCat.sqlite（含 -wal/-shm 附属文件，删除不可恢复）、其 App Group 容器内的 CloudKit 资产、偏好设置 plist，以及 URLSession 登录态存储（HTTPStorages，核心 SafetyGuard 硬拦截；iCloud 同步容器 iCloud~tech~baye~opencat 亦不声明任何规则）；本 pack 不触碰 Keychain 凭据与任何 iCloud 数据。",
+  "symbolName": "cat.fill",
+  "accentColor": "#2E2E33",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "opencat-url-cache",
+          "displayName": "URL 网络缓存（Caches/tech.baye.OpenCat）",
+          "path": "{caches}/tech.baye.OpenCat",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "URLSession 的 HTTP 缓存（Cache.db 及附属 -shm/-wal、fsCachedData 文件缓存）。清理后按需重新拉取资源，不影响会话历史与 API key。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528, Homebrew cask opencat, bundle ID tech.baye.OpenCat) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Caches/tech.baye.OpenCat (URL cache Cache.db + fsCachedData) was created on first launch. The whole directory was moved aside while the app was quit, and the app recreated it on the next launch (URL cache rebuilt, ~1.2 MB)."
+        },
+        {
+          "id": "opencat-crashlytics-cache",
+          "displayName": "Crashlytics 诊断缓存（Caches/com.crashlytics.data）",
+          "path": "{caches}/com.crashlytics.data/tech.baye.OpenCat",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Firebase Crashlytics 的崩溃诊断数据缓存。清理后 SDK 按需重建，不影响会话历史与配置。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Caches/com.crashlytics.data/tech.baye.OpenCat was created on first launch, moved aside while the app was quit, and recreated by the app on the next launch (~236 KB)."
+        },
+        {
+          "id": "opencat-cloudkit-cache",
+          "displayName": "CloudKit 本地缓存（Caches/CloudKit）",
+          "path": "{caches}/CloudKit/tech.baye.OpenCat",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "CloudKit 为 OpenCat 维护的本地记录缓存（iCloud 同步的临时副本）。数据本体在 iCloud 服务端与受保护的 App Group 容器/同步容器内，本缓存可由系统按需重新同步；清理只导致下次同步重新拉取。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Caches/CloudKit/tech.baye.OpenCat exists after first launch (directory confirmed present; its relocation for a recreation test was blocked by macOS TCC on the verification run, so recreation of this specific cache was not exercised — the path is CloudKit's standard per-app cache store, and the conversation data itself lives in the protected group container and iCloud container, not here)."
+        },
+        {
+          "id": "opencat-revenuecat-cache",
+          "displayName": "RevenueCat 订阅缓存（Caches/tech.baye.OpenCat.revenuecat）",
+          "path": "{caches}/tech.baye.OpenCat.revenuecat",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "RevenueCat 订阅 SDK 的 etag/响应缓存。清理后 SDK 重新向其后台校验订阅状态，不影响购买记录本身（记录由 App Store 与 Keychain 管理）。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Caches/tech.baye.OpenCat.revenuecat (etags) was created on first launch, moved aside while the app was quit, and recreated by the app on the next launch."
+        },
+        {
+          "id": "opencat-tipkit",
+          "displayName": "新手引导 tips 存储（.tipkit）",
+          "path": "{appSupport}/tech.baye.OpenCat/.tipkit",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "TipKit 的 tips-store.db（新手引导/功能提示的已读状态）。清理后引导提示会重新出现一次（实测会在下次启动重新生成），不影响任何会话数据。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Application Support/tech.baye.OpenCat/.tipkit (tips-store.db + -wal + -shm) was created on first launch; the parent directory was moved aside while the app was quit and .tipkit/com.crashlytics were recreated on the next launch, after which the welcome sheet re-appeared (confirming it stores onboarding shown-state, not user data)."
+        },
+        {
+          "id": "opencat-crashlytics-support",
+          "displayName": "Crashlytics 运行配置（App Support/com.crashlytics）",
+          "path": "{appSupport}/tech.baye.OpenCat/com.crashlytics",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Crashlytics 在应用支持目录下的诊断设置/队列文件（CLSUserDefaults.plist）。清理后 SDK 按需重建，不影响会话历史。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Application Support/tech.baye.OpenCat/com.crashlytics (CLSUserDefaults.plist) was created on first launch and was recreated together with .tipkit after the parent directory was moved aside and the app relaunched (same relaunch test as opencat-tipkit)."
+        },
+        {
+          "id": "opencat-app-support-misc",
+          "displayName": "应用支持空目录（App Support/OpenCat）",
+          "path": "{appSupport}/OpenCat",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "应用每次启动都会创建的空目录（未写入内容）。实测删除后下次启动自动重建，无用户数据。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Application Support/OpenCat is created empty on every launch, was moved aside while the app was quit, and was recreated (still empty) on the next launch."
+        },
+        {
+          "id": "opencat-revenuecat-transactions",
+          "displayName": "StoreKit 交易元数据缓存（App Support/tech.baye.OpenCat.revenuecat）",
+          "path": "{appSupport}/tech.baye.OpenCat.revenuecat",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "reviewSuggested",
+          "explanation": "RevenueCat 缓存的 StoreKit 本地交易元数据（local-transaction-metadata-*）。清理后从 App Store 重新获取；购买记录本体由 App Store 管理，不受影响。建议退出 OpenCat 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Application Support/tech.baye.OpenCat.revenuecat (local-transaction-metadata-appl_… directory) was created on first launch, moved aside while the app was quit, and recreated on the next launch."
+        },
+        {
+          "id": "opencat-protected-conversations",
+          "displayName": "会话历史主库（Group Containers/OpenCat.sqlite）",
+          "path": "{home}/Library/Group Containers/group.tech.baye.openai/OpenCat.sqlite",
+          "protected": true,
+          "explanation": "OpenCat 的本地会话数据库（Core Data，SQLite）：全部聊天会话与消息内容都在这里，删除不可恢复。核心 SafetyGuard 同时按 .db/.sqlite 扩展名与 -wal/-shm 附属文件硬拦截。iCloud Sync（Pro）用户的服务端副本在 iCloud，本条不影响其云端数据。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528, bundle ID tech.baye.OpenCat, Core Data model OpenCat.momd shipped in the app bundle) on macOS 27.2.1 arm64 (2026-12-10): the App Group container ~/Library/Group Containers/group.tech.baye.openai was created on first launch; OpenCat.sqlite (+-shm,+-wal) appeared immediately after the first conversation was created (Cmd+N) and lsof showed the running OpenCat process holding OpenCat.sqlite/-shm/-wal open; the conversation was restored from it on the next launch. The directory listing was confirmed via Finder (the shell is TCC-blocked from reading Group Containers, so row contents were not inspected)."
+        },
+        {
+          "id": "opencat-protected-group-container",
+          "displayName": "App Group 容器（Group Containers/group.tech.baye.openai）",
+          "path": "{home}/Library/Group Containers/group.tech.baye.openai",
+          "protected": true,
+          "explanation": "会话主库所在的应用组容器整体（含 OpenCat.sqlite/-wal/-shm、OpenCat_ckAssets CloudKit 资产与容器内 Library 支持目录）。整目录保护，避免部分清理误伤会话数据；仅在卸载流程中按 dataRoot 分级处理。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Group Containers/group.tech.baye.openai contains OpenCat.sqlite (+-shm,+-wal), OpenCat_ckAssets and a nested Library directory (confirmed via Finder listing; see opencat-protected-conversations for the session-store evidence chain)."
+        },
+        {
+          "id": "opencat-protected-preferences",
+          "displayName": "偏好设置（tech.baye.OpenCat.plist）",
+          "path": "{home}/Library/Preferences/tech.baye.OpenCat.plist",
+          "protected": true,
+          "explanation": "应用偏好设置（窗口/侧栏布局、订阅校验状态、Firebase 会话设置等）。清理规则不触碰；仅在卸载流程作为 residue 移除。",
+          "verification": "source",
+          "evidence": "Verified with the official OpenCat desktop client 26.8.0 (2528) on macOS 27.2.1 arm64 (2026-12-10): ~/Library/Preferences/tech.baye.OpenCat.plist was created on first launch and holds UI state and SDK settings (read via defaults read tech.baye.OpenCat: window/split-view frames, StoreKit purchase-intent timestamps, firebase-sessions settings)."
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "opencat-app",
+            "displayName": "OpenCat 应用（OpenCat.app）",
+            "paths": [
+              "{applications}/OpenCat.app",
+              "{home}/Applications/OpenCat.app"
+            ],
+            "bundleId": "tech.baye.OpenCat",
+            "processNames": [
+              "OpenCat"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "opencat-brew-cask",
+            "displayName": "Homebrew cask：opencat",
+            "manager": "brew",
+            "name": "opencat",
+            "kind": "cask"
+          }
+        ],
+        "residues": [
+          {
+            "id": "opencat-residue-plist",
+            "displayName": "偏好设置残留（tech.baye.OpenCat.plist）",
+            "path": "{home}/Library/Preferences/tech.baye.OpenCat.plist"
+          },
+          {
+            "id": "opencat-residue-app-scripts",
+            "displayName": "应用脚本目录残留（Application Scripts/group.tech.baye.openai）",
+            "path": "{home}/Library/Application Scripts/group.tech.baye.openai"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "opencat-data-root-group-container",
+            "displayName": "会话历史主库（~/Library/Group Containers/group.tech.baye.openai：OpenCat.sqlite 会话库与 CloudKit 资产，删除不可恢复；iCloud Sync 用户请先在 App 内确认云端副本）",
+            "path": "{home}/Library/Group Containers/group.tech.baye.openai",
+            "tier": "userData"
+          },
+          {
+            "id": "opencat-data-root-app-support",
+            "displayName": "应用支持数据（App Support/tech.baye.OpenCat：tips 状态与 Crashlytics 支持，可再生）",
+            "path": "{appSupport}/tech.baye.OpenCat",
+            "tier": "userData"
+          },
+          {
+            "id": "opencat-data-root-url-cache",
+            "displayName": "网络缓存（Caches/tech.baye.OpenCat 与 CloudKit 缓存，可再生）",
+            "path": "{caches}/tech.baye.OpenCat",
+            "tier": "userData"
+          },
+          {
+            "id": "opencat-data-root-httpstorages",
+            "displayName": "URLSession 会话存储（HTTPStorages/tech.baye.OpenCat 与 cookies，可再生）",
+            "path": "{home}/Library/HTTPStorages/tech.baye.OpenCat",
+            "tier": "userData"
+          }
+        ]
+      }
+    }
+  }
+}

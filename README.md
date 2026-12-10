@@ -22,6 +22,7 @@ The community marketplace in the desktop app reads [`registry.json`](registry.js
 | [`deutschlandgpt`](plugins/deutschlandgpt/) | `client` | macOS | DeutschlandGPT desktop client (Tauri 2) WKWebView network caches, react-query persistence cache & uninstall |
 | [`alma`](plugins/alma/) | `client` | macOS | Alma desktop client (native UI + built-in alma-server) app logs, gallery cache, self-update download cache & uninstall |
 | [`cc-switch`](plugins/cc-switch/) | `client` | macOS | CC Switch desktop client (Tauri 2) WKWebView network caches, app run logs & uninstall (leaves the third-party configs it manages untouched) |
+| [`opencat`](plugins/opencat/) | `client` | macOS | OpenCat desktop AI chat client (native) URLSession network caches, Crashlytics & StoreKit/RevenueCat metadata caches, TipKit onboarding store & uninstall (conversation store and iCloud data protected) |
 
 See [Plugin logo sources](SOURCES.md) for attribution.
 
