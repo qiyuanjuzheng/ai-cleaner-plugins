@@ -1,0 +1,61 @@
+{
+  "name": "OpenCat",
+  "description": "Regenerable caches and diagnostics of the OpenCat desktop client (native macOS AI chat client): URLSession network caches, Crashlytics diagnostics, RevenueCat/StoreKit metadata caches, the CloudKit local cache and the TipKit onboarding store. The conversation store (OpenCat.sqlite in the app-group container), URLSession login state under HTTPStorages (hard-blocked by the core SafetyGuard; no rule declared) and iCloud-synced data are never touched by this pack.",
+  "protectedSummary": "Keeps the conversation store group.tech.baye.openai/OpenCat.sqlite (with its -wal/-shm sidecars — irreversible), the CloudKit assets inside its app-group container, the preferences plist, and URLSession login state under HTTPStorages (hard-blocked by the core SafetyGuard; the iCloud sync container iCloud~tech~baye~opencat has no rule declared either). This pack never touches Keychain credentials or any iCloud data.",
+  "rules": {
+    "opencat-url-cache": {
+      "displayName": "URL network cache (Caches/tech.baye.OpenCat)",
+      "explanation": "URLSession's HTTP cache (Cache.db with its -shm/-wal sidecars and the fsCachedData file cache). Resources are refetched on demand after cleaning; conversations and API keys are unaffected. Quit OpenCat before cleaning."
+    },
+    "opencat-crashlytics-cache": {
+      "displayName": "Crashlytics diagnostics cache (Caches/com.crashlytics.data)",
+      "explanation": "Crash-reporting diagnostics cached by Firebase Crashlytics. The SDK rebuilds it on demand; conversations and settings are unaffected. Quit OpenCat before cleaning."
+    },
+    "opencat-cloudkit-cache": {
+      "displayName": "CloudKit local cache (Caches/CloudKit)",
+      "explanation": "CloudKit's per-app local cache of records OpenCat syncs (temporary copies of iCloud-synced data). The data itself lives on iCloud and in the protected group/sync containers; cleaning only makes the next sync refetch. Quit OpenCat before cleaning."
+    },
+    "opencat-revenuecat-cache": {
+      "displayName": "RevenueCat subscription cache (Caches/tech.baye.OpenCat.revenuecat)",
+      "explanation": "Response/etag cache of the RevenueCat subscription SDK. The SDK revalidates against its backend after cleaning; purchase records themselves (App Store + Keychain) are unaffected. Quit OpenCat before cleaning."
+    },
+    "opencat-tipkit": {
+      "displayName": "Onboarding tips store (.tipkit)",
+      "explanation": "TipKit's tips-store.db (which onboarding/feature tips have been shown). Onboarding tips re-appear once after cleaning (verified to regenerate on the next launch); no conversation data involved. Quit OpenCat before cleaning."
+    },
+    "opencat-crashlytics-support": {
+      "displayName": "Crashlytics runtime config (App Support/com.crashlytics)",
+      "explanation": "Crashlytics diagnostics settings/queue files in Application Support (CLSUserDefaults.plist). The SDK rebuilds them on demand; conversations are unaffected. Quit OpenCat before cleaning."
+    },
+    "opencat-app-support-misc": {
+      "displayName": "Empty Application Support directory (App Support/OpenCat)",
+      "explanation": "An empty directory the app creates on every launch (never written to). Verified to be recreated automatically; no user data inside."
+    },
+    "opencat-revenuecat-transactions": {
+      "displayName": "StoreKit transaction metadata cache (App Support/tech.baye.OpenCat.revenuecat)",
+      "explanation": "RevenueCat's cached local StoreKit transaction metadata (local-transaction-metadata-*). Refetched from the App Store after cleaning; purchase records managed by the App Store are unaffected. Quit OpenCat before cleaning."
+    },
+    "opencat-protected-conversations": {
+      "displayName": "Conversation store (Group Containers/OpenCat.sqlite)",
+      "explanation": "OpenCat's local conversation database (Core Data, SQLite): every chat session and message lives here and deletion is irreversible. The core SafetyGuard additionally blocks .db/.sqlite files and their -wal/-shm sidecars. iCloud Sync (Pro) keeps its server copy in iCloud — this rule does not affect cloud data."
+    },
+    "opencat-protected-group-container": {
+      "displayName": "App Group container (Group Containers/group.tech.baye.openai)",
+      "explanation": "The whole app-group container holding the conversation store (OpenCat.sqlite/-wal/-shm), its CloudKit assets (OpenCat_ckAssets) and the nested Library support directory. Protected as a whole so partial cleaning cannot damage conversation data; only the uninstall flow touches it, tier-gated as user data."
+    },
+    "opencat-protected-preferences": {
+      "displayName": "Preferences (tech.baye.OpenCat.plist)",
+      "explanation": "App preferences (window/sidebar layout, purchase-validation state, Firebase session settings). Cleanup rules never touch it; the uninstall flow removes it as a residue."
+    }
+  },
+  "installEntries": {
+    "opencat-app": "OpenCat App (OpenCat.app)",
+    "opencat-brew-cask": "Homebrew Cask: opencat",
+    "opencat-residue-plist": "Preferences residue (tech.baye.OpenCat.plist)",
+    "opencat-residue-app-scripts": "Application Scripts residue (group.tech.baye.openai)",
+    "opencat-data-root-group-container": "Conversation store (~/Library/Group Containers/group.tech.baye.openai: OpenCat.sqlite + CloudKit assets — irreversible; iCloud Sync users should confirm the cloud copy in-app first)",
+    "opencat-data-root-app-support": "App Support data (tips state & Crashlytics support, regenerable)",
+    "opencat-data-root-url-cache": "Network caches (Caches/tech.baye.OpenCat and the CloudKit cache, regenerable)",
+    "opencat-data-root-httpstorages": "URLSession session storage (HTTPStorages/tech.baye.OpenCat & cookies, regenerable)"
+  }
+}

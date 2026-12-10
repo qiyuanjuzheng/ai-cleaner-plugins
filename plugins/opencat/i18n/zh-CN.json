@@ -1,0 +1,61 @@
+{
+  "name": "OpenCat",
+  "description": "OpenCat（原生 macOS AI 聊天客户端）的可再生缓存与诊断数据：URL 网络缓存、Crashlytics 诊断、RevenueCat/StoreKit 元数据缓存、CloudKit 本地缓存与新手引导 tips 存储。会话历史主库（App Group 容器内的 OpenCat.sqlite）、HTTPStorages 登录态（核心 SafetyGuard 硬拦截，本 pack 不声明）与 iCloud 同步数据一律不清理。",
+  "protectedSummary": "保护会话历史主库 group.tech.baye.openai/OpenCat.sqlite（含 -wal/-shm 附属文件，删除不可恢复）、其 App Group 容器内的 CloudKit 资产、偏好设置 plist，以及 URLSession 登录态存储（HTTPStorages，核心 SafetyGuard 硬拦截；iCloud 同步容器 iCloud~tech~baye~opencat 亦不声明任何规则）；本 pack 不触碰 Keychain 凭据与任何 iCloud 数据。",
+  "rules": {
+    "opencat-url-cache": {
+      "displayName": "URL 网络缓存（Caches/tech.baye.OpenCat）",
+      "explanation": "URLSession 的 HTTP 缓存（Cache.db 及附属 -shm/-wal、fsCachedData 文件缓存）。清理后按需重新拉取资源，不影响会话历史与 API key。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-crashlytics-cache": {
+      "displayName": "Crashlytics 诊断缓存（Caches/com.crashlytics.data）",
+      "explanation": "Firebase Crashlytics 的崩溃诊断数据缓存。清理后 SDK 按需重建，不影响会话历史与配置。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-cloudkit-cache": {
+      "displayName": "CloudKit 本地缓存（Caches/CloudKit）",
+      "explanation": "CloudKit 为 OpenCat 维护的本地记录缓存（iCloud 同步的临时副本）。数据本体在 iCloud 服务端与受保护的 App Group 容器/同步容器内，本缓存可由系统按需重新同步；清理只导致下次同步重新拉取。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-revenuecat-cache": {
+      "displayName": "RevenueCat 订阅缓存（Caches/tech.baye.OpenCat.revenuecat）",
+      "explanation": "RevenueCat 订阅 SDK 的 etag/响应缓存。清理后 SDK 重新向其后台校验订阅状态，不影响购买记录本身（记录由 App Store 与 Keychain 管理）。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-tipkit": {
+      "displayName": "新手引导 tips 存储（.tipkit）",
+      "explanation": "TipKit 的 tips-store.db（新手引导/功能提示的已读状态）。清理后引导提示会重新出现一次（实测会在下次启动重新生成），不影响任何会话数据。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-crashlytics-support": {
+      "displayName": "Crashlytics 运行配置（App Support/com.crashlytics）",
+      "explanation": "Crashlytics 在应用支持目录下的诊断设置/队列文件（CLSUserDefaults.plist）。清理后 SDK 按需重建，不影响会话历史。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-app-support-misc": {
+      "displayName": "应用支持空目录（App Support/OpenCat）",
+      "explanation": "应用每次启动都会创建的空目录（未写入内容）。实测删除后下次启动自动重建，无用户数据。"
+    },
+    "opencat-revenuecat-transactions": {
+      "displayName": "StoreKit 交易元数据缓存（App Support/tech.baye.OpenCat.revenuecat）",
+      "explanation": "RevenueCat 缓存的 StoreKit 本地交易元数据（local-transaction-metadata-*）。清理后从 App Store 重新获取；购买记录本体由 App Store 管理，不受影响。建议退出 OpenCat 后再清理。"
+    },
+    "opencat-protected-conversations": {
+      "displayName": "会话历史主库（Group Containers/OpenCat.sqlite）",
+      "explanation": "OpenCat 的本地会话数据库（Core Data，SQLite）：全部聊天会话与消息内容都在这里，删除不可恢复。核心 SafetyGuard 同时按 .db/.sqlite 扩展名与 -wal/-shm 附属文件硬拦截。iCloud Sync（Pro）用户的服务端副本在 iCloud，本条不影响其云端数据。"
+    },
+    "opencat-protected-group-container": {
+      "displayName": "App Group 容器（Group Containers/group.tech.baye.openai）",
+      "explanation": "会话主库所在的应用组容器整体（含 OpenCat.sqlite/-wal/-shm、OpenCat_ckAssets CloudKit 资产与容器内 Library 支持目录）。整目录保护，避免部分清理误伤会话数据；仅在卸载流程中按 dataRoot 分级处理。"
+    },
+    "opencat-protected-preferences": {
+      "displayName": "偏好设置（tech.baye.OpenCat.plist）",
+      "explanation": "应用偏好设置（窗口/侧栏布局、订阅校验状态、Firebase 会话设置等）。清理规则不触碰；仅在卸载流程作为 residue 移除。"
+    }
+  },
+  "installEntries": {
+    "opencat-app": "OpenCat 应用（OpenCat.app）",
+    "opencat-brew-cask": "Homebrew cask：opencat",
+    "opencat-residue-plist": "偏好设置残留（tech.baye.OpenCat.plist）",
+    "opencat-residue-app-scripts": "应用脚本目录残留（Application Scripts/group.tech.baye.openai）",
+    "opencat-data-root-group-container": "会话历史主库（~/Library/Group Containers/group.tech.baye.openai：OpenCat.sqlite 会话库与 CloudKit 资产，删除不可恢复；iCloud Sync 用户请先在 App 内确认云端副本）",
+    "opencat-data-root-app-support": "应用支持数据（App Support/tech.baye.OpenCat：tips 状态与 Crashlytics 支持，可再生）",
+    "opencat-data-root-url-cache": "网络缓存（Caches/tech.baye.OpenCat 与 CloudKit 缓存，可再生）",
+    "opencat-data-root-httpstorages": "URLSession 会话存储（HTTPStorages/tech.baye.OpenCat 与 cookies，可再生）"
+  }
+}
