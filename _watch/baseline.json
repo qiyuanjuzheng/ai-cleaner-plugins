@@ -60,6 +60,9 @@
       "reason": "属于运行和监管 coding agents 的终端周边工具，并非 AI 客户端本身",
       "verdict": "none"
     },
+    "brew-cask:capy": {
+      "firstSeen": "2026-12-10T06:51:33Z"
+    },
     "brew-cask:chatglm": "2026-12-04T03:49:04Z",
     "brew-cask:chatwise": "2026-12-04T03:49:04Z",
     "brew-cask:cline-app": {
@@ -118,7 +121,13 @@
       "reason": "抖音社交聊天桌面客户端，并非 AI 客户端",
       "verdict": "none"
     },
-    "brew-cask:eigent": "2026-12-04T03:49:04Z",
+    "brew-cask:eigent": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "67f277a20391",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "描述仅为 'Desktop AI agent'，无法确认是否直接对话客户端还是多 agent 编排面板，需下次复核",
+      "verdict": "none"
+    },
     "brew-cask:emdash": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "c2a5e996d1f2",
@@ -253,6 +262,13 @@
     "brew-cask:openworker": {
       "firstSeen": "2026-12-08T05:41:40Z"
     },
+    "brew-cask:osmates": {
+      "firstSeen": "2026-12-10T06:51:33Z",
+      "fp": "3c2adf47e2ee",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "供 AI agent 控制的虚拟机管理器，属于基础设施/周边工具，用户不直接在其中与模型对话",
+      "verdict": "none"
+    },
     "brew-cask:paradev": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "5e927e87dada",
@@ -375,7 +391,13 @@
     "npm:100xprompt-cli": {
       "firstSeen": "2026-12-04T07:27:22Z"
     },
-    "npm:@100xprompt/sdk": "2026-12-04T00:50:55Z",
+    "npm:@100xprompt/sdk": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "ea976a77b2ea",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "TypeScript SDK，按规则排除",
+      "verdict": "none"
+    },
     "npm:@1jehuang/jcode-sdk": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "d1c92b3c0b1c",
@@ -392,6 +414,9 @@
     },
     "npm:@agent-link/agent": {
       "firstSeen": "2026-12-08T05:41:39Z"
+    },
+    "npm:@agentgates/cli": {
+      "firstSeen": "2026-12-10T06:51:31Z"
     },
     "npm:@agentic-kit/agent-conversation": "2026-12-04T00:50:55Z",
     "npm:@agentic-kit/cli": "2026-12-04T00:50:55Z",
@@ -795,7 +820,16 @@
       "reason": "Google Workspace API 命令行工具，不是 AI 聊天/编程客户端，仅因 ai-agent 关键词被搜到",
       "verdict": "none"
     },
-    "npm:@gotgenes/pi-permission-system": "2026-12-04T00:50:55Z",
+    "npm:@gotgenes/pi-permission-system": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "22785b2b6acb",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "已有客户端 Pi 的权限扩展（pi-extension），无需单独建插件",
+      "verdict": "none"
+    },
+    "npm:@gugu-acp/zcode-acp": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:@hagicode/cli": {
       "firstSeen": "2026-12-04T23:53:54Z"
     },
@@ -829,7 +863,13 @@
       "reason": "MCP server，按规则排除",
       "verdict": "none"
     },
-    "npm:@inference/fast": "2026-12-04T00:50:55Z",
+    "npm:@inference/fast": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "0d64c77c7ca7",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "把 coding agent 接到 Inference.net 模型的连接器/配置工具，本身不是客户端",
+      "verdict": "none"
+    },
     "npm:@ironbee-ai/cli": "2026-12-04T00:50:55Z",
     "npm:@jeffs-brain/memory": "2026-12-04T00:50:55Z",
     "npm:@jmfederico/pi-web": "2026-12-04T00:50:55Z",
@@ -924,7 +964,13 @@
       "reason": "Mastra 框架的通知信号组件，非客户端",
       "verdict": "none"
     },
-    "npm:@mastra/json-render": "2026-12-04T00:50:55Z",
+    "npm:@mastra/json-render": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "1b389e2c724e",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "Mastra 框架的 UI 渲染组件，属于 SDK/框架库",
+      "verdict": "none"
+    },
     "npm:@mastra/livekit": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "a60bc4849b30",
@@ -1051,7 +1097,11 @@
     },
     "npm:@onepointfour-packs/flaredeck-agent": "2026-12-04T00:50:55Z",
     "npm:@open-dy/interest-card-cli": {
-      "firstSeen": "2026-12-06T23:20:15Z"
+      "firstSeen": "2026-12-06T23:20:15Z",
+      "fp": "7a087551a1e5",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "抖音兴趣卡的领域专用 CLI 工具，供 agent 调用，不是 AI 客户端",
+      "verdict": "none"
     },
     "npm:@opencode/console": "2026-12-04T00:50:55Z",
     "npm:@ordewell/cli": {
@@ -1090,6 +1140,9 @@
       "reason": "Pi 的扩展（计划评审工具），Pi 已内置，非独立客户端",
       "verdict": "none"
     },
+    "npm:@planu/cli": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:@polyhook/sdk": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "850eaff0322d",
@@ -1103,6 +1156,9 @@
     },
     "npm:@pontia/pi-client-plugin": "2026-12-04T00:50:55Z",
     "npm:@prevalentware/opencode-goal-plugin": "2026-12-04T00:50:55Z",
+    "npm:@provian/agent-sdk": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:@pushary/agent-hooks": "2026-12-04T00:50:55Z",
     "npm:@quebragalho/cli": {
       "firstSeen": "2026-12-08T05:41:39Z"
@@ -1118,6 +1174,12 @@
     "npm:@remnic/plugin-codex": "2026-12-04T00:50:55Z",
     "npm:@remnic/plugin-pi": "2026-12-04T00:50:55Z",
     "npm:@remnic/replit": "2026-12-04T00:50:55Z",
+    "npm:@rigour-labs/cli": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
+    "npm:@rigour-labs/core": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:@rivet-dev/pi": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "249ec9267a74",
@@ -1301,7 +1363,13 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:alterlab-mcp-server": "2026-12-04T00:50:55Z",
-    "npm:alvin-bot": "2026-12-04T00:50:55Z",
+    "npm:alvin-bot": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "65bd47b8b20f",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "面向 Telegram/Slack 等平台的 self-hosted bot 运行时/Agent SDK，不是用户直接在本机对话的客户端",
+      "verdict": "none"
+    },
     "npm:atris": "2026-12-04T00:50:55Z",
     "npm:autopilot-ai": "2026-12-04T00:50:55Z",
     "npm:bandit-stealth-cli": "2026-12-04T00:50:55Z",
@@ -1313,8 +1381,20 @@
       "verdict": "none"
     },
     "npm:bellpull": "2026-12-04T00:50:55Z",
-    "npm:brilliant-directories-mcp": "2026-12-04T00:50:55Z",
-    "npm:browse": "2026-12-04T00:50:55Z",
+    "npm:brilliant-directories-mcp": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "9d72ed5691a7",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "MCP server，按规则排除",
+      "verdict": "none"
+    },
+    "npm:browse": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "24134991bdd4",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "给 agent 用的浏览器自动化 CLI，按规则排除",
+      "verdict": "none"
+    },
     "npm:bunqueue": "2026-12-04T00:50:55Z",
     "npm:burgee": "2026-12-04T00:50:55Z",
     "npm:chat": {
@@ -1380,14 +1460,26 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:dsh-calendar": "2026-12-04T00:50:55Z",
-    "npm:dsh-cite": "2026-12-04T00:50:55Z",
+    "npm:dsh-cite": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2bce83efd009",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "DeepSeek Harness 的插件（dsh-plugin），是运行在宿主客户端内的工具，不是独立客户端",
+      "verdict": "none"
+    },
     "npm:dsh-code-security": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:dsh-email": "2026-12-04T00:50:55Z",
     "npm:dsh-ffmpeg": "2026-12-04T00:50:55Z",
     "npm:dsh-hyperframes": "2026-12-04T00:50:55Z",
-    "npm:dsh-image-gen": "2026-12-04T00:50:55Z",
+    "npm:dsh-image-gen": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "443af2d3662b",
+      "judgedAt": "2026-12-10T06:54:38Z",
+      "reason": "DeepSeek Harness 的图像生成插件，不是独立 AI 客户端",
+      "verdict": "none"
+    },
     "npm:dsh-immune-system": "2026-12-04T00:50:55Z",
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
     "npm:dsh-ppt": "2026-12-04T00:50:55Z",
@@ -1438,6 +1530,9 @@
       "verdict": "none"
     },
     "npm:genaicode": "2026-12-04T00:50:55Z",
+    "npm:genie-react": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:gentle-engram": "2026-12-04T00:50:55Z",
     "npm:getpatter": "2026-12-04T00:50:55Z",
     "npm:git-workspace-service": "2026-12-04T00:50:55Z",
@@ -1450,6 +1545,12 @@
     },
     "npm:glm-acp-agent": "2026-12-04T00:50:55Z",
     "npm:gondi": "2026-12-04T00:50:55Z",
+    "npm:grepmax": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
+    "npm:harness-everything": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:harness-mcp-v2": "2026-12-04T00:50:55Z",
     "npm:hermes-agent": "2026-12-04T00:50:55Z",
     "npm:hermes-paperclip-adapter": {
@@ -1477,6 +1578,9 @@
     },
     "npm:jeo-code": "2026-12-04T00:50:55Z",
     "npm:juno-cua": "2026-12-04T00:50:55Z",
+    "npm:kiku-agent": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:lacy": "2026-12-04T00:50:55Z",
     "npm:lazycow": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -1667,6 +1771,9 @@
     "npm:usebeeline": "2026-12-04T00:50:55Z",
     "npm:venira-mcp": "2026-12-04T00:50:55Z",
     "npm:vexp-cli": "2026-12-04T00:50:55Z",
+    "npm:wherever-dev": {
+      "firstSeen": "2026-12-10T06:51:31Z"
+    },
     "npm:wigolo": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -1685,11 +1792,11 @@
     },
     "brew-cask:codex": {
       "clientId": "codex",
-      "version": "0.174.0"
+      "version": "0.175.0"
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
-      "version": "1.0.122"
+      "version": "1.0.124"
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
@@ -1705,7 +1812,7 @@
     },
     "brew-cask:zed": {
       "clientId": "zed",
-      "version": "1.31.0"
+      "version": "1.32.0"
     },
     "brew-formula:aider": {
       "clientId": "aider",
@@ -1717,7 +1824,7 @@
     },
     "brew-formula:gemini-cli": {
       "clientId": "gemini-antigravity",
-      "version": "0.72.1"
+      "version": "0.73.0"
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
@@ -1725,7 +1832,7 @@
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
-      "version": "2.4.6"
+      "version": "2.5.1"
     },
     "github-release:Aider-AI/aider": {
       "clientId": "aider",
@@ -1733,19 +1840,19 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.48"
+      "version": "sdk-typescript-v0.1.49"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
-      "version": "v1.8.0"
+      "version": "v1.9.0"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
-      "version": "v1.8.0"
+      "version": "v1.9.0"
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
-      "version": "v1.0.123"
+      "version": "v1.0.124"
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -1757,7 +1864,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.5"
+      "version": "v2026.12.7"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -1765,11 +1872,11 @@
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
-      "version": "1.8.0"
+      "version": "1.9.0"
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
-      "version": "1.0.123"
+      "version": "1.0.124"
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -1785,15 +1892,15 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.29.7"
+      "version": "0.29.8"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1796760038-gdea0a0"
+      "version": "0.0.1796875240-gbd3d43"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.5"
+      "version": "2026.12.7"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -1805,5 +1912,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T02:38:37Z"
+  "updatedAt": "2026-12-10T06:54:38Z"
 }
