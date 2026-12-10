@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-09T12:38:26Z",
+  "generatedAt": "2026-12-10T01:59:19Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -561,6 +561,44 @@
       },
       "homepage": "https://manus.im/desktop",
       "descriptionEn": "Manus Desktop preload script cache and previous main process log on macOS"
+    },
+    {
+      "id": "opencat",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "OpenCat",
+      "description": "OpenCat（原生 macOS AI 聊天客户端）的可再生缓存与诊断数据：URL 网络缓存、Crashlytics 诊断、RevenueCat/StoreKit 元数据缓存、CloudKit 本地缓存与新手引导 tips 存储。会话历史主库（App Group 容器内的 OpenCat.sqlite）、HTTPStorages 登录态（核心 SafetyGuard 硬拦截，本 pack 不声明）与 iCloud 同步数据一律不清理。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "a64e6d3c5ee74d1e58f5c9ad8bab09af54d9cd218015d066f0e6ac5077e42e55",
+          "bytes": 5798
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "b12a2e272a2071fe8cffa4a2de6f40ce0b7a1fbccc5b1dd208e50237ad132d22",
+          "bytes": 5725
+        },
+        "logo-dark.png": {
+          "sha256": "12e32cf4d1442589942d7762cc4009003a2a9b82c7eb7e96bd1109cb8bf4d88d",
+          "bytes": 33447
+        },
+        "logo-light.png": {
+          "sha256": "12e32cf4d1442589942d7762cc4009003a2a9b82c7eb7e96bd1109cb8bf4d88d",
+          "bytes": 33447
+        },
+        "manifest.json": {
+          "sha256": "a2b5bb006ce46cca66385e54c9f31a5a22f9a305256a22d5eea629dacd742d44",
+          "bytes": 14410
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://opencat.app/",
+      "accentColor": "#2E2E33",
+      "descriptionEn": "Regenerable caches and diagnostics of the OpenCat desktop client (native macOS AI chat client): URLSession network caches, Crashlytics diagnostics, RevenueCat/StoreKit metadata caches, the CloudKit local cache and the TipKit onboarding store. The conversation store (OpenCat.sqlite in the app-group container), URLSession login state under HTTPStorages (hard-blocked by the core SafetyGuard; no rule declared) and iCloud-synced data are never touched by this pack."
     },
     {
       "id": "roo-code",
