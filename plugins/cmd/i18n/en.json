@@ -1,0 +1,28 @@
+{
+  "name": "cmd",
+  "description": "Renewable caches and diagnostics for cmd (getcmd.dev, an AI coding assistant inside Xcode, native macOS app): URLSession network caches with app logs (Caches/dev.getcmd.command) and Bugsnag diagnostics storage (Caches/bugsnag-shared-dev.getcmd.command). The chat history database (App Support/dev.getcmd.command/ChatData/chat.sqlite), preferences (keyboard shortcuts & Statsig state), HTTPStorages login state, and the app-support directory that hosts the app's bundled server runtime (node, main.bundle, launch-server.sh, codex-acp, rg) are never cleaned.",
+  "protectedSummary": "Protects the chat history database at ~/Library/Application Support/dev.getcmd.command/ChatData/chat.sqlite (irrecoverable if deleted); that directory also hosts the app's built-in server runtime (node, main.bundle.cjs, codex-acp, rg, launch-server.sh and its logs) and the protocol has no single-file mode, so the whole directory is not declared for cleanup. Preferences (dev.getcmd.command.plist: keyboard shortcuts, Statsig state, Bugsnag user id) and the URLSession login state (HTTPStorages/dev.getcmd.command and .binarycookies) are outside this pack's cleanup scope; this pack never touches Keychain credentials or Xcode's own data.",
+  "rules": {
+    "cmd-url-cache": {
+      "displayName": "URL network cache & app logs (Caches/dev.getcmd.command)",
+      "explanation": "URLSession HTTP cache (Cache.db plus -shm/-wal and fsCachedData), the app log async.log, and the Sentry diagnostics cache (io.sentry). Resources are re-fetched on demand and logs rebuild during subsequent runs; chat history and login state are unaffected. Quit cmd before cleaning."
+    },
+    "cmd-bugsnag-cache": {
+      "displayName": "Bugsnag diagnostics storage (Caches/bugsnag-shared-dev.getcmd.command)",
+      "explanation": "Shared storage of the Bugsnag crash-reporting SDK (device-id.json device identifier). Rebuilt at the next diagnostics report, only rotating the anonymous device id used for crash deduplication; chat history, settings and login state are unaffected. Quit cmd before cleaning."
+    }
+  },
+  "installEntries": {
+    "cmd-app": "cmd app (cmd.app)",
+    "cmd-brew-cask": "Homebrew cask: cmd",
+    "cmd-residue-plist": "Preferences residue (dev.getcmd.command.plist)",
+    "cmd-residue-url-cache": "Network cache & app logs (Caches/dev.getcmd.command)",
+    "cmd-residue-bugsnag-cache": "Bugsnag diagnostics storage (Caches/bugsnag-shared-dev.getcmd.command)",
+    "cmd-residue-bugsnag-support": "Bugsnag shared directory residue (App Support/bugsnag-shared-dev.getcmd.command)",
+    "cmd-residue-app-scripts": "Application Scripts residue (Application Scripts/GP78T2GNXD.dev.getcmd.shared)",
+    "cmd-data-root-app-support": "App data & built-in server runtime (App Support/dev.getcmd.command: ChatData/chat.sqlite chat history is irrecoverable; node, main.bundle.cjs, codex-acp, rg, launch-server.sh are renewable runtime)",
+    "cmd-data-root-group-container": "Shared container (Group Containers/GP78T2GNXD.dev.getcmd.shared)",
+    "cmd-data-root-httpstorages": "URLSession login storage (HTTPStorages/dev.getcmd.command and .binarycookies; sign in again after removal)",
+    "cmd-data-root-httpstorages-cookies": "Login cookies (HTTPStorages/dev.getcmd.command.binarycookies; sign in again after removal)"
+  }
+}
