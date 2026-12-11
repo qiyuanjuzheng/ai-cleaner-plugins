@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-10T01:59:19Z",
+  "generatedAt": "2026-12-11T02:40:39Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -301,6 +301,44 @@
       "homepage": "https://github.com/cline/cline",
       "accentColor": "#2563EB",
       "descriptionEn": "Task history, extension cache, and /tmp artifacts for the Cline VS Code AI agent"
+    },
+    {
+      "id": "cmd",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "cmd",
+      "description": "cmd（getcmd.dev，Xcode 内 AI 编程助手）的可再生缓存与诊断数据：URLSession 网络缓存与应用日志（Caches/dev.getcmd.command）、Bugsnag 诊断存储。会话历史数据库 chat.sqlite、偏好设置、HTTPStorages 登录态与承载内置服务器运行时的应用支持目录一律不清理。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "957f1ab424e319bf43960f2122eb9884392bca80ab3ed78aeaccd95122fa367f",
+          "bytes": 3345
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "5b410889df111537685e5aa7cd3f79a19a9c37a1894b56e0798034f40347de5e",
+          "bytes": 3278
+        },
+        "logo-dark.png": {
+          "sha256": "b9126681596cf122ae08dd6bed875e5ca352dfd18112fc39d7e631b3a57fafcc",
+          "bytes": 46505
+        },
+        "logo-light.png": {
+          "sha256": "b9126681596cf122ae08dd6bed875e5ca352dfd18112fc39d7e631b3a57fafcc",
+          "bytes": 46505
+        },
+        "manifest.json": {
+          "sha256": "d64f53af8e1002db896aae2864cfdb61ac7b536d18572ce02dbb90508556a70e",
+          "bytes": 6376
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://getcmd.dev/",
+      "accentColor": "#0E87F2",
+      "descriptionEn": "Renewable caches and diagnostics for cmd (getcmd.dev, an AI coding assistant inside Xcode, native macOS app): URLSession network caches with app logs (Caches/dev.getcmd.command) and Bugsnag diagnostics storage (Caches/bugsnag-shared-dev.getcmd.command). The chat history database (App Support/dev.getcmd.command/ChatData/chat.sqlite), preferences (keyboard shortcuts & Statsig state), HTTPStorages login state, and the app-support directory that hosts the app's bundled server runtime (node, main.bundle, launch-server.sh, codex-acp, rg) are never cleaned."
     },
     {
       "id": "copilot-vscode",
