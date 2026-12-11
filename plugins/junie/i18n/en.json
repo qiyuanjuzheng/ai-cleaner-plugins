@@ -1,5 +1,5 @@
 {
-  "description": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie",
+  "description": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie, plus machine-verified uninstall paths (shim, npm distribution, engine install dir & user data root)",
   "protectedSummary": "Keeps session history (sessions, history.jsonl), user configuration (config.json, settings.json, cli-standalone), security policies (allowlist.json, sandbox.json, project-trust markers and the credentials fallback), extensions, skills/commands/agents/plans/MCP configuration, and the engine install under ~/.local/share/junie. On macOS, sign-in credentials live in the system Keychain, and per-project .junie/ folders (guidelines, config, ...) are never touched. This pack only attributes regenerable logs and AI caches under ~/.junie.",
   "rules": {
     "junie-logs": {
@@ -74,5 +74,11 @@
       "displayName": "Junie Engine Install",
       "explanation": "The engine install directory the junie shim points to (versions/<v> with junie.app and runtime, pending updates, current symlink); deleting it requires reinstalling the CLI."
     }
+  },
+  "installEntries": {
+    "junie-cli-shim": "Junie CLI shim (~/.local/bin/junie)",
+    "junie-npm": "npm package: @jetbrains/junie",
+    "junie-data-engine": "Junie engine install (~/.local/share/junie: versions/<version> engine & runtime, updates pending state, current symlink; reinstall needed after removal)",
+    "junie-data-home": "Junie user data (~/.junie: sessions chat history, history.jsonl prompt history, settings/config, allowlist/sandbox, trust markers & credential fallback, skills/agents/commands/plans/mcp; irrecoverable if deleted)"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "description": "Diagnostic logs that the Kilo Code CLI accumulates per run",
+  "description": "Diagnostic logs that the Kilo Code CLI accumulates per run, plus machine-verified uninstall paths (npm distribution, data root, config and cache/state directories)",
   "protectedSummary": "Keeps the sessions/history database kilo.db (with its -wal/-shm sidecars), repos, telemetry ID, settings, and runtime state locks. This pack cleans only the verified log directory.",
   "rules": {
     "kilo-logs": {
@@ -22,5 +22,12 @@
       "displayName": "Kilo Runtime State",
       "explanation": "Stores runtime locks and other state; deleting it can affect running instances."
     }
+  },
+  "installEntries": {
+    "kilo-npm": "npm package: @kilocode/cli",
+    "kilo-residue-cache": "Cache & self-upgrade binary directory (~/.cache/kilo, incl. bin/ self-upgrade location)",
+    "kilo-residue-state": "Run state & locks (~/.local/state/kilo)",
+    "kilo-data-share": "Kilo data root (~/.local/share/kilo: kilo.db sessions/history database is irrecoverable; log diagnostics, repos and telemetry-id are renewable)",
+    "kilo-data-config": "Kilo user config (~/.config/kilo: kilo.jsonc & permission migration marker, may contain credentials)"
   }
 }

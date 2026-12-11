@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "kilo",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Kilo Code",
   "homepage": "https://kilo.ai/docs/code-with-ai/platforms/cli",
-  "description": "Kilo Code CLI 按运行累积的诊断日志",
+  "description": "Kilo Code CLI 按运行累积的诊断日志，并声明实机核实过的卸载路径（npm 发行渠道、数据根、配置与缓存/状态目录）",
   "protectedSummary": "保留会话与历史数据库 kilo.db（含 -wal/-shm 附属）、repos、遥测标识、配置与运行状态锁；本插件仅清理已验证的日志目录。",
   "platforms": {
     "macos": {
@@ -60,7 +60,47 @@
           "verification": "source",
           "evidence": "Verified with npm @kilocode/cli 7.8.40 on macOS 26.5.2 arm64 (2026-12-07): `kilo debug paths` reports state at ~/.local/state/kilo; locks/ observed after CLI invocations."
         }
-      ]
+      ],
+      "uninstall": {
+        "packages": [
+          {
+            "id": "kilo-npm",
+            "displayName": "npm 包：@kilocode/cli",
+            "manager": "npm",
+            "name": "@kilocode/cli",
+            "processNames": [
+              "kilo",
+              "kilocode"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "kilo-residue-cache",
+            "displayName": "缓存与自升级二进制目录（~/.cache/kilo，含 bin/ 自升级安装位）",
+            "path": "{home}/.cache/kilo"
+          },
+          {
+            "id": "kilo-residue-state",
+            "displayName": "运行状态与锁（~/.local/state/kilo）",
+            "path": "{home}/.local/state/kilo"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "kilo-data-share",
+            "displayName": "Kilo 数据根（~/.local/share/kilo：kilo.db 会话与历史数据库删除不可恢复；log 诊断日志、repos、telemetry-id 遥测标识可再生）",
+            "path": "{home}/.local/share/kilo",
+            "tier": "userData"
+          },
+          {
+            "id": "kilo-data-config",
+            "displayName": "Kilo 用户配置（~/.config/kilo：kilo.jsonc 与权限迁移标记，可能含凭据）",
+            "path": "{home}/.config/kilo",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
