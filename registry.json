@@ -1,31 +1,31 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T10:58:40Z",
+  "generatedAt": "2026-12-11T10:59:02Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
       "id": "5ire",
       "kind": "client",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "5ire",
-      "description": "5ire 桌面助手的诊断日志",
+      "description": "5ire 桌面助手的诊断日志，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "fd5c361287764835d6321dce8c2300c8d865ceca6e35328f07e0a21f75e0a2c2",
-          "bytes": 520
+          "sha256": "0196c06876d9da5112ed40771307f2a6164cb9af3976a44706336d50037917fa",
+          "bytes": 1203
         },
         "manifest.json": {
-          "sha256": "b7870d63270bfea6cd15f79517bf028fffa2fc12ade6472f8a1838a2a5a55b54",
-          "bytes": 1513
+          "sha256": "b6fc289acbe6a81b319526595e8f61097c81a5e911a69879fc78b671be3a4b51",
+          "bytes": 3178
         }
       },
       "homepage": "https://5ire.app/",
-      "descriptionEn": "Diagnostic logs for the 5ire desktop assistant"
+      "descriptionEn": "Diagnostic logs for the 5ire desktop assistant, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)"
     },
     {
       "id": "alma",
@@ -379,30 +379,30 @@
     {
       "id": "deepchat",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "DeepChat",
-      "description": "DeepChat 主进程的诊断日志",
+      "description": "DeepChat 主进程的诊断日志，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "bffc80a47595f0dc4889f493b475036c704bc978188f98eec0b505c436e7659a",
-          "bytes": 636
+          "sha256": "9e092fceef5a1d8dbf2c6738fdf75e4ef9b7f8fa0d357ab10b776d52a86bcc4d",
+          "bytes": 1437
         },
         "logo.png": {
           "sha256": "df8359a839a8d999a5ede65e9125eeded4215be59f40f1625a9cb462b084bdf8",
           "bytes": 26343
         },
         "manifest.json": {
-          "sha256": "e32b42a59d66c0c36247c3b1526fd3789586c507dfad6c225ccf1344ac35b721",
-          "bytes": 1972
+          "sha256": "bc3abc297915202ed9bb52398cb7bebbd7f8a8dbee258bb336b504f8914412d5",
+          "bytes": 3999
         }
       },
       "homepage": "https://deepchat.thinkinai.xyz/",
-      "descriptionEn": "DeepChat main-process diagnostic logs"
+      "descriptionEn": "DeepChat main-process diagnostic logs, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)"
     },
     {
       "id": "deutschlandgpt",
