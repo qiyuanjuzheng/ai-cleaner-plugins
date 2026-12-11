@@ -1,0 +1,122 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "cmd",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "cmd",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://getcmd.dev/",
+  "description": "cmd（getcmd.dev，Xcode 内 AI 编程助手）的可再生缓存与诊断数据：URLSession 网络缓存与应用日志（Caches/dev.getcmd.command）、Bugsnag 诊断存储。会话历史数据库 chat.sqlite、偏好设置、HTTPStorages 登录态与承载内置服务器运行时的应用支持目录一律不清理。",
+  "protectedSummary": "保护会话历史数据库 App Support/dev.getcmd.command/ChatData/chat.sqlite（删除不可恢复）及同目录的内置服务器运行时（协议无单文件模式，整目录不声明）；偏好设置 dev.getcmd.command.plist 与 URLSession 登录态（HTTPStorages 含 .binarycookies）不在清理范围；不触碰 Keychain 与 Xcode 自身数据。",
+  "symbolName": "square.grid.2x2",
+  "accentColor": "#0E87F2",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "cmd-url-cache",
+          "displayName": "URL 网络缓存与应用日志（Caches/dev.getcmd.command）",
+          "path": "{caches}/dev.getcmd.command",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "URLSession 的 HTTP 缓存（Cache.db 及附属 -shm/-wal、fsCachedData）、应用日志 async.log 与 Sentry 诊断缓存（io.sentry）。清理后按需重新拉取资源，日志随后续运行重建，不影响会话历史与登录状态。建议退出 cmd 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official cmd desktop client 0.2.3 (Homebrew cask cmd, auto_updates, bundle ID dev.getcmd.command) on macOS 27.2.1 arm64 (2026-12-11): ~/Library/Caches/dev.getcmd.command (async.log, Cache.db + -shm + -wal, fsCachedData, io.sentry) exists after launch. The whole directory was moved aside while the app was quit, and the app recreated async.log, Cache.db (-shm/-wal) and io.sentry on the next launch."
+        },
+        {
+          "id": "cmd-bugsnag-cache",
+          "displayName": "Bugsnag 诊断存储（Caches/bugsnag-shared-dev.getcmd.command）",
+          "path": "{caches}/bugsnag-shared-dev.getcmd.command",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Bugsnag 崩溃诊断 SDK 的共享存储（device-id.json 设备标识）。清理后 SDK 在下次诊断上报时重建，仅更换崩溃去重用的匿名设备标识，不影响会话历史、配置与登录状态。建议退出 cmd 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official cmd desktop client 0.2.3 on macOS 27.2.1 arm64 (2026-12-11): ~/Library/Caches/bugsnag-shared-dev.getcmd.command (device-id.json, 117 bytes) exists after launch, was moved aside while the app was quit, and was recreated with a fresh device-id.json on the next launch."
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "cmd-app",
+            "displayName": "cmd 应用（cmd.app）",
+            "paths": [
+              "{applications}/cmd.app",
+              "{home}/Applications/cmd.app"
+            ],
+            "bundleId": "dev.getcmd.command",
+            "processNames": [
+              "cmd",
+              "command app launcher"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "cmd-brew-cask",
+            "displayName": "Homebrew cask：cmd",
+            "manager": "brew",
+            "name": "cmd",
+            "kind": "cask"
+          }
+        ],
+        "residues": [
+          {
+            "id": "cmd-residue-plist",
+            "displayName": "偏好设置残留（dev.getcmd.command.plist）",
+            "path": "{home}/Library/Preferences/dev.getcmd.command.plist"
+          },
+          {
+            "id": "cmd-residue-url-cache",
+            "displayName": "网络缓存与应用日志（Caches/dev.getcmd.command）",
+            "path": "{caches}/dev.getcmd.command"
+          },
+          {
+            "id": "cmd-residue-bugsnag-cache",
+            "displayName": "Bugsnag 诊断存储（Caches/bugsnag-shared-dev.getcmd.command）",
+            "path": "{caches}/bugsnag-shared-dev.getcmd.command"
+          },
+          {
+            "id": "cmd-residue-bugsnag-support",
+            "displayName": "Bugsnag 共享目录残留（App Support/bugsnag-shared-dev.getcmd.command）",
+            "path": "{appSupport}/bugsnag-shared-dev.getcmd.command"
+          },
+          {
+            "id": "cmd-residue-app-scripts",
+            "displayName": "应用脚本目录残留（Application Scripts/GP78T2GNXD.dev.getcmd.shared）",
+            "path": "{home}/Library/Application Scripts/GP78T2GNXD.dev.getcmd.shared"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "cmd-data-root-app-support",
+            "displayName": "应用数据与内置服务器运行时（App Support/dev.getcmd.command：ChatData/chat.sqlite 会话历史删除不可恢复；node、main.bundle.cjs、codex-acp、rg、launch-server.sh 为可再生运行时）",
+            "path": "{appSupport}/dev.getcmd.command",
+            "tier": "userData"
+          },
+          {
+            "id": "cmd-data-root-group-container",
+            "displayName": "共享容器（Group Containers/GP78T2GNXD.dev.getcmd.shared）",
+            "path": "{home}/Library/Group Containers/GP78T2GNXD.dev.getcmd.shared",
+            "tier": "userData"
+          },
+          {
+            "id": "cmd-data-root-httpstorages",
+            "displayName": "URLSession 登录态存储（HTTPStorages/dev.getcmd.command 与 .binarycookies，删除后需重新登录）",
+            "path": "{home}/Library/HTTPStorages/dev.getcmd.command",
+            "tier": "userData"
+          },
+          {
+            "id": "cmd-data-root-httpstorages-cookies",
+            "displayName": "登录 cookies（HTTPStorages/dev.getcmd.command.binarycookies，删除后需重新登录）",
+            "path": "{home}/Library/HTTPStorages/dev.getcmd.command.binarycookies",
+            "tier": "userData"
+          }
+        ]
+      }
+    }
+  }
+}

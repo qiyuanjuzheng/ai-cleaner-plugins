@@ -1,0 +1,28 @@
+{
+  "name": "cmd",
+  "description": "cmd（getcmd.dev，Xcode 内 AI 编程助手，原生 macOS 应用）的可再生缓存与诊断数据：URLSession 网络缓存与应用日志（Caches/dev.getcmd.command）与 Bugsnag 诊断存储（Caches/bugsnag-shared-dev.getcmd.command）。会话历史数据库（App Support/dev.getcmd.command/ChatData/chat.sqlite）、偏好设置（含快捷键与 Statsig 状态）、HTTPStorages 登录态以及与应用运行时（node、main.bundle、launch-server.sh、codex-acp、rg）混居的应用支持目录一律不清理。",
+  "protectedSummary": "保护会话历史数据库 ~/Library/Application Support/dev.getcmd.command/ChatData/chat.sqlite（删除不可恢复）；该目录同时承载应用内置服务器运行时（node、main.bundle.cjs、codex-acp、rg、launch-server.sh 及其日志），协议无单文件模式，整个目录不声明清理规则。偏好设置 dev.getcmd.command.plist（键盘快捷键、Statsig 状态、Bugsnag 用户标识）与 URLSession 登录态存储（HTTPStorages/dev.getcmd.command 及 .binarycookies）不在本 pack 清理范围内；本 pack 不触碰 Keychain 凭据与 Xcode 自身数据。",
+  "rules": {
+    "cmd-url-cache": {
+      "displayName": "URL 网络缓存与应用日志（Caches/dev.getcmd.command）",
+      "explanation": "URLSession 的 HTTP 缓存（Cache.db 及附属 -shm/-wal、fsCachedData）、应用日志 async.log 与 Sentry 诊断缓存（io.sentry）。清理后按需重新拉取资源，日志随后续运行重建，不影响会话历史与登录状态。建议退出 cmd 后再清理。"
+    },
+    "cmd-bugsnag-cache": {
+      "displayName": "Bugsnag 诊断存储（Caches/bugsnag-shared-dev.getcmd.command）",
+      "explanation": "Bugsnag 崩溃诊断 SDK 的共享存储（device-id.json 设备标识）。清理后 SDK 在下次诊断上报时重建，仅更换崩溃去重用的匿名设备标识，不影响会话历史、配置与登录状态。建议退出 cmd 后再清理。"
+    }
+  },
+  "installEntries": {
+    "cmd-app": "cmd 应用（cmd.app）",
+    "cmd-brew-cask": "Homebrew cask：cmd",
+    "cmd-residue-plist": "偏好设置残留（dev.getcmd.command.plist）",
+    "cmd-residue-url-cache": "网络缓存与应用日志（Caches/dev.getcmd.command）",
+    "cmd-residue-bugsnag-cache": "Bugsnag 诊断存储（Caches/bugsnag-shared-dev.getcmd.command）",
+    "cmd-residue-bugsnag-support": "Bugsnag 共享目录残留（App Support/bugsnag-shared-dev.getcmd.command）",
+    "cmd-residue-app-scripts": "应用脚本目录残留（Application Scripts/GP78T2GNXD.dev.getcmd.shared）",
+    "cmd-data-root-app-support": "应用数据与内置服务器运行时（App Support/dev.getcmd.command：ChatData/chat.sqlite 会话历史删除不可恢复；node、main.bundle.cjs、codex-acp、rg、launch-server.sh 为可再生运行时）",
+    "cmd-data-root-group-container": "共享容器（Group Containers/GP78T2GNXD.dev.getcmd.shared）",
+    "cmd-data-root-httpstorages": "URLSession 登录态存储（HTTPStorages/dev.getcmd.command 与 .binarycookies，删除后需重新登录）",
+    "cmd-data-root-httpstorages-cookies": "登录 cookies（HTTPStorages/dev.getcmd.command.binarycookies，删除后需重新登录）"
+  }
+}
