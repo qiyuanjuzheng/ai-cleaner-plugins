@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T02:40:39Z",
+  "generatedAt": "2026-12-11T02:50:37Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -507,18 +507,18 @@
     {
       "id": "junie",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Junie CLI",
-      "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存",
+      "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存，并声明实机核实过的卸载路径（shim、npm 发行渠道、引擎安装目录与用户数据根）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "939f44d39a356aa90ae1cd0ba4ad2591a04aad4c226c092fbf18c7ac8e094fef",
-          "bytes": 5100
+          "sha256": "ad0c33bb75e17cae73e00cd6e82b64c1b50e615370cf1715fcaf04f1aaaa5ff1",
+          "bytes": 5758
         },
         "logo-dark.png": {
           "sha256": "011368e85b1c52b4bca12e218314dbeba5893a5ffa87f70e809a832aee6958a8",
@@ -529,28 +529,28 @@
           "bytes": 4303
         },
         "manifest.json": {
-          "sha256": "61ec8b281fc8bee408990efb2e1fd19aaa648549ab4bc16f0540eaade84b2caa",
-          "bytes": 14172
+          "sha256": "fdc6d23f25a6b8eb815db92f41c0f413251d148d0c67426d69a7e3d4d9d7e25f",
+          "bytes": 15656
         }
       },
       "homepage": "https://junie.jetbrains.com/",
-      "descriptionEn": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie"
+      "descriptionEn": "Diagnostic logs and AI caches that Junie CLI accumulates under ~/.junie, plus machine-verified uninstall paths (shim, npm distribution, engine install dir & user data root)"
     },
     {
       "id": "kilo",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Kilo Code",
-      "description": "Kilo Code CLI 按运行累积的诊断日志",
+      "description": "Kilo Code CLI 按运行累积的诊断日志，并声明实机核实过的卸载路径（npm 发行渠道、数据根、配置与缓存/状态目录）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "9a9e99133f39231c682985f875c90f7a40645ed103300b3a941820be0b3cd77b",
-          "bytes": 1350
+          "sha256": "87a91fc71edcb413083456db6d46f5134a1aaa3a687035c8fd5f51bde55e1e4d",
+          "bytes": 2011
         },
         "logo-dark.png": {
           "sha256": "cd9359444f1f0f187166fd70bceef98166e9d338a63f7059903667c48f30729a",
@@ -561,12 +561,12 @@
           "bytes": 5724
         },
         "manifest.json": {
-          "sha256": "c5fa73a032e981ec6beab01704de7ec0f38040dda6144645c30fe2ac1e930f81",
-          "bytes": 4064
+          "sha256": "556333e45a94ccfa95bb3d5931d9f40ad0407ad52b5bb42b8d665596572dde7c",
+          "bytes": 5558
         }
       },
       "homepage": "https://kilo.ai/docs/code-with-ai/platforms/cli",
-      "descriptionEn": "Diagnostic logs that the Kilo Code CLI accumulates per run"
+      "descriptionEn": "Diagnostic logs that the Kilo Code CLI accumulates per run, plus machine-verified uninstall paths (npm distribution, data root, config and cache/state directories)"
     },
     {
       "id": "manus-desktop",
