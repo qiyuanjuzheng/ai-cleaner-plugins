@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "junie",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Junie CLI",
   "homepage": "https://junie.jetbrains.com/",
-  "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存",
+  "description": "Junie CLI 在 ~/.junie 中按次累积的诊断日志与 AI 缓存，并声明实机核实过的卸载路径（shim、npm 发行渠道、引擎安装目录与用户数据根）",
   "protectedSummary": "保留会话历史（sessions、history.jsonl）、用户配置（config.json、settings.json、cli-standalone）、安全策略（allowlist.json、sandbox.json、trust 信任标记与凭据回退）、扩展/技能/命令/代理/计划/MCP 以及 ~/.local/share/junie 的引擎安装；macOS 登录凭据存于系统钥匙串，项目内 .junie/ 目录（guidelines、config 等）一律不清理；本插件仅归属 ~/.junie 中可再生的日志与 AI 缓存。",
   "platforms": {
     "macos": {
@@ -179,7 +179,46 @@
           "verification": "source",
           "evidence": "Verified with the official Junie CLI 3110.7 install (engine 26.9.7, junie --version) on macOS 27.2.1 arm64 (2026-12-08): ~/.local/share/junie/{versions,updates,current} observed with versions/3110.7 holding the ~404 MB engine bundle and current symlinked to versions/3110.7; the installed shim (~/.local/bin/junie) pins JUNIE_DATA=\"${JUNIE_DATA:-$HOME/.local/share/junie}\" and hard-fails when the selected version directory is missing (\"Version $version not found in ...\", \"Please reinstall Junie\"), so deleting this tree breaks the CLI until a manual reinstall. npm @jetbrains/junie 3110.7.0 installs the same layout (verified via npm view). macOS sign-in credentials are kept in the system Keychain (engine MacOSKeychainStorage); plaintext file fallbacks are covered by the junie-protected-trust and junie-protected-credentials rules."
         }
-      ]
+      ],
+      "uninstall": {
+        "binaries": [
+          {
+            "id": "junie-cli-shim",
+            "displayName": "Junie CLI shim（~/.local/bin/junie）",
+            "paths": [
+              "{home}/.local/bin/junie"
+            ],
+            "processNames": [
+              "junie"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "junie-npm",
+            "displayName": "npm 包：@jetbrains/junie",
+            "manager": "npm",
+            "name": "@jetbrains/junie",
+            "processNames": [
+              "junie"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "junie-data-engine",
+            "displayName": "Junie 引擎安装（~/.local/share/junie：versions/<版本> 引擎与运行时、updates 待更新状态、current 软链；删除后 CLI 需重新安装）",
+            "path": "{home}/.local/share/junie",
+            "tier": "userData"
+          },
+          {
+            "id": "junie-data-home",
+            "displayName": "Junie 用户数据（~/.junie：sessions 会话历史、history.jsonl 提示历史、settings/config、allowlist/sandbox、trust 信任标记与凭据回退、skills/agents/commands/plans/mcp 等用户内容；删除不可恢复）",
+            "path": "{home}/.junie",
+            "tier": "userData"
+          }
+        ]
+      }
     }
   }
 }
