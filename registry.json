@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T10:59:02Z",
+  "generatedAt": "2026-12-11T10:59:26Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -94,18 +94,18 @@
     {
       "id": "atomic",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Atomic",
-      "description": "Atomic 默认数据目录中的调试日志与扩展转译缓存",
+      "description": "Atomic 默认数据目录中的调试日志与扩展转译缓存，并声明实机核实过的卸载路径（npm 包与 ~/.atomic 用户数据根）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "05ea31042f5d5283e6dc7b61357e185cb23577495b483edf4c7d378a4039b860",
-          "bytes": 786
+          "sha256": "eea8a5916e6fda6b096bb777756f943b3490d66f37c73583bdfdc5e5f8d15e57",
+          "bytes": 1299
         },
         "logo-dark.png": {
           "sha256": "fe59fa8b2c2f5e19ad9466dc30c94d83fe4caa66117a32efd0716ab4426739e9",
@@ -116,12 +116,12 @@
           "bytes": 14344
         },
         "manifest.json": {
-          "sha256": "81f74afbb40046f3cfc6435eb14ea86b044eea90eb6dbf1aebb0282eea2c53b6",
-          "bytes": 2302
+          "sha256": "8080c5eac457b0bf13aefc521ac357faa6abd8e28f63d17c2c6b766f45d4377a",
+          "bytes": 3158
         }
       },
       "homepage": "https://github.com/bastani-inc/atomic",
-      "descriptionEn": "Debug log and extension transpilation cache in Atomic's default data directory"
+      "descriptionEn": "Debug logs and the extension transpile cache in Atomic's default data directory, plus machine-verified uninstall paths (npm package & the ~/.atomic user data root)"
     },
     {
       "id": "auggie",
@@ -475,18 +475,18 @@
     {
       "id": "grok-build",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Grok Build",
-      "description": "Grok Build 默认数据目录中的版本检查缓存",
+      "description": "Grok Build 默认数据目录中的版本检查缓存，并声明实机核实过的卸载路径（Homebrew cask 与 ~/.grok 用户数据根）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "1282d9b5c8d3bb3b42603be1a420587c36f258ab44770f0277bba7e27e524b95",
-          "bytes": 487
+          "sha256": "793387d0ecd87d558a5b5b2801a1930408c3f66f4864f9859c4a450ac3d23b45",
+          "bytes": 1022
         },
         "logo-dark.png": {
           "sha256": "e5f2adf3867b3c93611d4483e44925b63abf515e67af61bfbdb6db9586045145",
@@ -497,12 +497,12 @@
           "bytes": 20657
         },
         "manifest.json": {
-          "sha256": "135c153a1b5c7c31a135dd8a7d9a5b8032ec33c1015978df26c94dd03cfe5c24",
-          "bytes": 1498
+          "sha256": "a7784a02182df1a043b84ba9bab58086a9a486e041e4edd0eda44b731f37972f",
+          "bytes": 2504
         }
       },
       "homepage": "https://x.ai/build",
-      "descriptionEn": "Grok Build update-check cache in the default data directory"
+      "descriptionEn": "Version-check cache in Grok Build's default data directory, plus machine-verified uninstall paths (Homebrew cask & the ~/.grok user data root)"
     },
     {
       "id": "junie",
