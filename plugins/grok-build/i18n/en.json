@@ -1,10 +1,14 @@
 {
-  "description": "Grok Build update-check cache in the default data directory",
+  "description": "Version-check cache in Grok Build's default data directory, plus machine-verified uninstall paths (Homebrew cask & the ~/.grok user data root)",
   "protectedSummary": "Keeps sessions, memory, credentials, settings, worktrees, and diagnostic logs. The rule scans the default path and does not resolve GROK_HOME overrides.",
   "rules": {
     "grok-build-version-cache": {
       "displayName": "Grok Build Update Check Cache",
       "explanation": "Stores the last version check and its timestamp. Running grok update --check recreates it."
     }
+  },
+  "installEntries": {
+    "grok-build-cask": "Homebrew cask: grok-build (provides the grok, agent and agent-host commands)",
+    "grok-build-data-home": "Grok Build user data (~/.grok: auth.json sign-in credentials and mcp_credentials.json, config.toml/sandbox.toml and other settings, sessions and memory-v2 memory, skills/plugins/workflows/hooks/agents/personas user content, docs and logs; sign-in required again after removal, irrecoverable)"
   }
 }

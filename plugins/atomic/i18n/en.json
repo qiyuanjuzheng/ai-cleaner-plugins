@@ -1,5 +1,5 @@
 {
-  "description": "Debug log and extension transpilation cache in Atomic's default data directory",
+  "description": "Debug logs and the extension transpile cache in Atomic's default data directory, plus machine-verified uninstall paths (npm package & the ~/.atomic user data root)",
   "protectedSummary": "Keeps sessions, history databases, credentials, settings, extension source, and workspaces. This pack scans only the listed paths in the default data directory.",
   "rules": {
     "atomic-debug-log": {
@@ -10,5 +10,9 @@
       "displayName": "Atomic Extension Transpilation Cache",
       "explanation": "Stores generated TypeScript extension output by version. Quit Atomic before clearing it. Atomic rebuilds it the next time it loads the extension."
     }
+  },
+  "installEntries": {
+    "atomic-npm": "npm package: @bastani/atomic (provides the atomic command)",
+    "atomic-data-home": "Atomic user data (~/.atomic: agent runtime dir with run-history.jsonl, debug logs and the cache/transpile extension transpile cache, settings.json/settings.local.json configuration and credentials, snapshot-ignore; sign-in and runtime environment must be recreated after removal, irrecoverable)"
   }
 }
