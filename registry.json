@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T02:50:37Z",
+  "generatedAt": "2026-12-11T03:32:41Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -639,6 +639,44 @@
       "descriptionEn": "Regenerable caches and diagnostics of the OpenCat desktop client (native macOS AI chat client): URLSession network caches, Crashlytics diagnostics, RevenueCat/StoreKit metadata caches, the CloudKit local cache and the TipKit onboarding store. The conversation store (OpenCat.sqlite in the app-group container), URLSession login state under HTTPStorages (hard-blocked by the core SafetyGuard; no rule declared) and iCloud-synced data are never touched by this pack."
     },
     {
+      "id": "orca",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Orca",
+      "description": "Orca（stablyai 出品的桌面 agent 平台，Electron）的可再生缓存与诊断数据：渲染/着色器/blob 缓存、应用日志与崩溃转储（App Support/orca）、Squirrel 自更新缓存（Caches/orca-updater 等）。agent 会话历史、ai-vault、bot 数据、登录态等用户数据一律不清理。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "94252db62e16be0f59e8a195d4fc7bd881bc25ee15eaae2a199b89c57385f820",
+          "bytes": 6183
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "8eb37419a5398b0b7a7d7f29e7aa5c053b74c83c7a723544bfb91af06c2972ce",
+          "bytes": 6389
+        },
+        "logo-dark.png": {
+          "sha256": "c8935c05f1707177695df01a91dfe2742f0618d72baa49feb2795b8071fc24ba",
+          "bytes": 30034
+        },
+        "logo-light.png": {
+          "sha256": "c8935c05f1707177695df01a91dfe2742f0618d72baa49feb2795b8071fc24ba",
+          "bytes": 30034
+        },
+        "manifest.json": {
+          "sha256": "f41dcbbbabb33d8ec7101445a4a60919f50f7ffff9af99694ce05f5f59bf5773",
+          "bytes": 15463
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://github.com/stablyai/orca",
+      "accentColor": "#4889FF",
+      "descriptionEn": "Renewable caches and diagnostics for Orca (stablyai's desktop agent platform, Electron): rendering/shader/blob caches, app logs and crash dumps (App Support/orca), and the Squirrel self-update download cache (Caches/orca-updater and friends). Agent session history, ai-vault, bot data, and login state are never cleaned."
+    },
+    {
       "id": "roo-code",
       "kind": "client",
       "version": "1.0.1",
@@ -673,18 +711,18 @@
     {
       "id": "senpi",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Senpi",
-      "description": "Senpi 默认数据目录中的调试日志",
+      "description": "Senpi 默认数据目录中的调试日志，并声明实机核实过的卸载路径（npm 包与 ~/.senpi 用户数据根）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "ab23482f3e604b1928a7ec48716d08d6104c4114c41066bd9bcf3c17b484ca9f",
-          "bytes": 523
+          "sha256": "b0b36ea8dc23ae84237a927d71e45b59f5c5246e91e305183d23526e60f54adb",
+          "bytes": 1005
         },
         "logo-dark.png": {
           "sha256": "0442d9b6a54f9380a1f89e041d9ae92d7f317ac33bea3f0408a7271414da397f",
@@ -695,12 +733,12 @@
           "bytes": 12072
         },
         "manifest.json": {
-          "sha256": "7c36d4cbbfb3adb4f317f0d81ed7d9578055c35708fd80f9a010c4bc869163f1",
-          "bytes": 1468
+          "sha256": "2bb79e95f5c17cdba729299b24aef852207209a1306b78dd36684ea1b23a0547",
+          "bytes": 2326
         }
       },
       "homepage": "https://github.com/code-yeongyu/senpi",
-      "descriptionEn": "Debug log in Senpi's default data directory"
+      "descriptionEn": "Debug log in Senpi's default data directory, plus machine-verified uninstall paths (npm package & the ~/.senpi user data root)"
     },
     {
       "id": "workdaddy",
