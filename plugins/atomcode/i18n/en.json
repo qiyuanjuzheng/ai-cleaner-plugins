@@ -1,5 +1,5 @@
 {
-  "description": "Diagnostic logs for the AtomCode terminal coding assistant",
+  "description": "Diagnostic logs of the AtomCode terminal coding assistant, plus machine-verified uninstall paths (Homebrew cask & the ~/.atomcode user data root)",
   "protectedSummary": "Keeps session history, settings, sign-in credentials, and OAuth tokens.",
   "rules": {
     "atomcode-logs": {
@@ -18,5 +18,9 @@
       "displayName": "AtomCode Sign-In Credentials",
       "explanation": "Contains local sign-in credentials and OAuth tokens."
     }
+  },
+  "installEntries": {
+    "atomcode-brew-cask": "Homebrew cask: atomcode",
+    "atomcode-data-home": "AtomCode user data (~/.atomcode: auth.toml sign-in credentials and OAuth tokens, config.toml settings, sessions history, logs; sign-in required again after removal, irrecoverable)"
   }
 }
