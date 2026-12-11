@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "factory-desktop",
   "kind": "client",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Factory Desktop",
   "homepage": "https://factory.com/product/desktop",
-  "description": "Factory Desktop 的 macOS 预加载脚本编译缓存",
+  "description": "Factory Desktop 的 macOS 预加载脚本编译缓存，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
   "protectedSummary": "保留桌面端和 Droid CLI 的会话、凭据、配置及工作区。",
   "platforms": {
     "macos": {
@@ -24,7 +24,90 @@
           "verification": "source",
           "evidence": "Factory Desktop 1.28.0 arm64 vendor DMG (https://github.com/Homebrew/homebrew-cask/blob/8a6d4d77d0e79c4664c1623a2df111ea18e397cc/Casks/f/factory.rb). On macOS 26.5.2, an offline launch in a fresh home wrote a .cache file in Factory/Code Cache/electron-preload. Moving that file aside after exit and relaunching recreated it."
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "factory-desktop-app",
+            "displayName": "Factory 应用（Factory.app）",
+            "paths": [
+              "{applications}/Factory.app",
+              "{home}/Applications/Factory.app"
+            ],
+            "bundleId": "com.electron.factory",
+            "processNames": [
+              "Factory"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "factory-desktop-brew-cask",
+            "displayName": "Homebrew cask：factory",
+            "manager": "brew",
+            "name": "factory",
+            "kind": "cask",
+            "processNames": [
+              "Factory"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "factory-desktop-residue-appsupport-legacy",
+            "displayName": "旧版应用数据目录（~/Library/Application Support/ai.factory.desktop，官方 cask zap 清单所列）",
+            "path": "{appSupport}/ai.factory.desktop"
+          },
+          {
+            "id": "factory-desktop-residue-caches",
+            "displayName": "应用缓存（~/Library/Caches/ai.factory.desktop）",
+            "path": "{caches}/ai.factory.desktop"
+          },
+          {
+            "id": "factory-desktop-residue-httpstorages",
+            "displayName": "HTTP 存储残留（ai.factory.desktop）",
+            "path": "{home}/Library/HTTPStorages/ai.factory.desktop"
+          },
+          {
+            "id": "factory-desktop-residue-logs",
+            "displayName": "日志目录（~/Library/Logs/Factory）",
+            "path": "{logs}/Factory"
+          },
+          {
+            "id": "factory-desktop-residue-prefs-legacy",
+            "displayName": "偏好设置文件（ai.factory.desktop.plist 与 com.electron.factory.plist，官方 cask zap 清单所列）",
+            "path": "{home}/Library/Preferences/ai.factory.desktop.plist"
+          },
+          {
+            "id": "factory-desktop-residue-prefs-current",
+            "displayName": "当前版本偏好设置文件（com.electron.factory.plist）",
+            "path": "{home}/Library/Preferences/com.electron.factory.plist"
+          },
+          {
+            "id": "factory-desktop-residue-saved-state",
+            "displayName": "窗口状态（ai.factory.desktop.savedState）",
+            "path": "{home}/Library/Saved Application State/ai.factory.desktop.savedState"
+          },
+          {
+            "id": "factory-desktop-residue-webkit",
+            "displayName": "WebKit 网页视图数据（~/Library/WebKit/ai.factory.desktop）",
+            "path": "{home}/Library/WebKit/ai.factory.desktop"
+          },
+          {
+            "id": "factory-desktop-residue-home-dir",
+            "displayName": "主目录数据目录（~/.factory，官方 cask zap rmdir 清单所列）",
+            "path": "{home}/.factory"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "factory-desktop-data-appsupport",
+            "displayName": "Factory Desktop 应用数据（~/Library/Application Support/Factory：Electron userData，含桌面端会话、凭据与配置；删除后需重新配置，不可恢复）",
+            "path": "{appSupport}/Factory",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }

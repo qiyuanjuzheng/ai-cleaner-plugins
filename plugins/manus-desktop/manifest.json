@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "manus-desktop",
   "kind": "client",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Manus Desktop",
   "homepage": "https://manus.im/desktop",
-  "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志",
+  "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
   "protectedSummary": "保留任务、会话、浏览器数据、凭据、配置和当前日志。",
   "platforms": {
     "macos": {
@@ -35,7 +35,80 @@
           "verification": "source",
           "evidence": "Manus Studio 2.1.10 arm64 vendor DMG. On macOS 26.5.2, launch in an isolated home generated Library/Logs/Manus Studio/main.log. After exit, growing it to 16 MiB and relaunching caused the app to archive it as main.old.log and start a new main.log. The cask lists both current and legacy log roots: https://github.com/Homebrew/homebrew-cask/blob/5a9aa12d5b89ea69cbabcd0b1e23622f0614423b/Casks/m/manus.rb"
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "manus-desktop-app",
+            "displayName": "Manus Studio 应用（Manus Studio.app）",
+            "paths": [
+              "{applications}/Manus Studio.app",
+              "{home}/Applications/Manus Studio.app"
+            ],
+            "bundleId": "im.manus.desktop",
+            "processNames": [
+              "Manus Studio"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "manus-desktop-brew-cask",
+            "displayName": "Homebrew cask：manus",
+            "manager": "brew",
+            "name": "manus",
+            "kind": "cask",
+            "processNames": [
+              "Manus Studio"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "manus-desktop-residue-caches",
+            "displayName": "应用缓存（~/Library/Caches/im.manus.desktop 与 .ShipIt 更新缓存）",
+            "path": "{caches}/im.manus.desktop"
+          },
+          {
+            "id": "manus-desktop-residue-updater",
+            "displayName": "自更新缓存（~/Library/Caches/manus-updater）",
+            "path": "{caches}/manus-updater"
+          },
+          {
+            "id": "manus-desktop-residue-httpstorages",
+            "displayName": "HTTP 存储残留（im.manus.desktop）",
+            "path": "{home}/Library/HTTPStorages/im.manus.desktop"
+          },
+          {
+            "id": "manus-desktop-residue-logs-legacy",
+            "displayName": "旧版日志目录（~/Library/Logs/Manus，官方 cask zap 清单所列）",
+            "path": "{logs}/Manus"
+          },
+          {
+            "id": "manus-desktop-residue-prefs",
+            "displayName": "偏好设置文件（im.manus.desktop.plist）",
+            "path": "{home}/Library/Preferences/im.manus.desktop.plist"
+          },
+          {
+            "id": "manus-desktop-residue-saved-state",
+            "displayName": "窗口状态（im.manus.desktop.savedState）",
+            "path": "{home}/Library/Saved Application State/im.manus.desktop.savedState"
+          },
+          {
+            "id": "manus-desktop-residue-webkit",
+            "displayName": "WebKit 网页视图数据（~/Library/WebKit/im.manus.desktop）",
+            "path": "{home}/Library/WebKit/im.manus.desktop"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "manus-desktop-data-appsupport",
+            "displayName": "Manus Desktop 应用数据（~/Library/Application Support/Manus：Electron userData，含任务、会话、浏览器数据、凭据与配置；删除后需重新配置，不可恢复）",
+            "path": "{appSupport}/Manus",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
