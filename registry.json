@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T10:58:19Z",
+  "generatedAt": "2026-12-11T10:58:40Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -158,26 +158,26 @@
     {
       "id": "boltai",
       "kind": "client",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "BoltAI",
-      "description": "BoltAI 的 macOS 窗口恢复状态",
+      "description": "BoltAI 的 macOS 窗口恢复状态，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根、容器与残留文件）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "5a08c423f044742e4aaa9b8b25569ef7af2152d033ea27566874fa9b0351d99e",
-          "bytes": 924
+          "sha256": "7fb413b76e44bba8d19e27c710fb30f93cc3e3e45ef0b8aa99fd94a4df0d2c46",
+          "bytes": 1869
         },
         "manifest.json": {
-          "sha256": "c1eecb94ddbaf6b587f0567f7c41bcf6dba3d3c006e784e08639d741ff00d967",
-          "bytes": 2743
+          "sha256": "6b1da2b8b448f9003db47deee8dda74865e42ea0fd64c01c73ffbd5d76024627",
+          "bytes": 5067
         }
       },
       "homepage": "https://boltai.com/",
-      "descriptionEn": "macOS window restoration state for BoltAI"
+      "descriptionEn": "macOS window restoration state for BoltAI, plus machine-verified uninstall paths (app bundle, Homebrew cask, data roots and residual files)"
     },
     {
       "id": "cc-switch",
@@ -249,26 +249,26 @@
     {
       "id": "chatwise",
       "kind": "client",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "ChatWise",
-      "description": "ChatWise 官方文档列出的 macOS 缓存",
+      "description": "ChatWise 官方文档列出的 macOS 缓存，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "f77f61cdd11f7ed1f9fb79b3cfa6f7814c3e39d2458786c6f87a5aac4b3dce09",
-          "bytes": 583
+          "sha256": "e41f0d571f8f1a7570c4e9c7d59a9c240728697ad44fe5653364cbe43b788816",
+          "bytes": 1300
         },
         "manifest.json": {
-          "sha256": "5ef73f9fd4399e45540253d5d3008bec6cd11239035c401ead1f40b300b4e85b",
-          "bytes": 1533
+          "sha256": "cfd3aaab588bf945694ec5cfbbe95bb63cb91e100049f5588852ad49b2a62883",
+          "bytes": 3450
         }
       },
       "homepage": "https://chatwise.app/",
-      "descriptionEn": "Documented macOS app cache for ChatWise"
+      "descriptionEn": "Documented macOS app cache for ChatWise, plus machine-verified uninstall paths (app bundle, Homebrew cask, data roots and residual files)"
     },
     {
       "id": "cline",
