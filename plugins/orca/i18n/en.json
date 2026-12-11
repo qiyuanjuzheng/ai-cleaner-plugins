@@ -1,0 +1,69 @@
+{
+  "name": "Orca",
+  "description": "Renewable caches and diagnostics for Orca (stablyai's desktop agent platform, Electron): rendering/shader/blob caches, app logs and crash dumps (App Support/orca), and the Squirrel self-update download cache (Caches/orca-updater and friends). Agent session history, ai-vault, bot data, and login state are never cleaned.",
+  "protectedSummary": "Protects the user session & work data under App Support/orca (agent-session-* session databases/attachments/runtimes, ai-vault, bot-* databases, orchestration.db, Cookies/Local Storage/IndexedDB login state) and ~/.orca (bot definitions, agent hooks, and the encrypted zcode-plan-api-key.enc API key): whole directories are never declared for cleanup and only appear as uninstall data roots. Preferences and HTTPStorages are removed by uninstall only.",
+  "rules": {
+    "orca-app-cache": {
+      "displayName": "App network cache (App Support/orca/Cache)",
+      "explanation": "Chromium HTTP disk cache (Cache_Data, No_Vary_Search). Static assets and web data are re-fetched on demand; session history and login state are unaffected. Quit Orca before cleaning."
+    },
+    "orca-code-cache": {
+      "displayName": "Script compilation cache (App Support/orca/Code Cache)",
+      "explanation": "V8/JavaScript and WASM compilation cache (js, wasm, electron-preload). Rebuilt on the next launch at a slightly slower first start; no user data is affected. Quit Orca before cleaning."
+    },
+    "orca-gpu-cache": {
+      "displayName": "GPU rendering cache (App Support/orca/GPUCache)",
+      "explanation": "Chromium graphics pipeline cache (data_0–data_3 and index, ~5 MB observed). Rebuilt automatically; rendering correctness and user data are unaffected. Quit Orca before cleaning."
+    },
+    "orca-gpu-persistent-cache": {
+      "displayName": "GPU persistent cache (App Support/orca/GPUPersistentCache)",
+      "explanation": "Chromium persistent GPU cache (inner GPUCache directory reused across launches). Rebuilt on demand; only a slightly slower next render start. Quit Orca before cleaning."
+    },
+    "orca-graphite-dawn-cache": {
+      "displayName": "Graphite shader cache (App Support/orca/GraphiteDawnCache)",
+      "explanation": "Skia Graphite backend shader/pipeline cache (data_0–data_3 plus f_* entries, ~6 MB observed). Rebuilt on demand; user data is unaffected. Quit Orca before cleaning."
+    },
+    "orca-dawn-graphite-cache": {
+      "displayName": "Dawn Graphite cache (App Support/orca/DawnGraphiteCache)",
+      "explanation": "WebGPU Dawn backend Graphite shader cache (data_0–data_3 and index). Rebuilt on demand; user data is unaffected. Quit Orca before cleaning."
+    },
+    "orca-dawn-webgpu-cache": {
+      "displayName": "Dawn WebGPU cache (App Support/orca/DawnWebGPUCache)",
+      "explanation": "WebGPU Dawn backend shader/pipeline cache (data_0–data_3 and index). Rebuilt on demand; user data is unaffected. Quit Orca before cleaning."
+    },
+    "orca-blob-storage": {
+      "displayName": "Blob shard storage (App Support/orca/blob_storage)",
+      "explanation": "Shard directory Chromium creates for web blob data (session-UUID-named), only present while pages use blobs. Rebuilt on demand; session history and login state are unaffected. Quit Orca before cleaning."
+    },
+    "orca-app-logs": {
+      "displayName": "App logs (App Support/orca/logs)",
+      "explanation": "Main-process and background daemon run logs (main.trace.ndjson, daemon.log, ~7 MB observed). Logs rebuild during subsequent runs; only troubleshooting history is lost. Quit Orca before cleaning."
+    },
+    "orca-crashpad": {
+      "displayName": "Crash dumps (App Support/orca/Crashpad)",
+      "explanation": "Crashpad collector directory (reports/pending/completed/attachments plus settings.dat) written when the app crashes; it is the --database target of the app's chrome_crashpad_handler process. Rebuilt on demand; only local crash records are lost. Quit Orca before cleaning."
+    },
+    "orca-updater-cache": {
+      "displayName": "Self-update download cache (Caches/orca-updater)",
+      "explanation": "Download cache of the in-app updater (app-update.yml declares updaterCacheDirName: orca-updater): update.zip archives (~258–270 MB observed) and pending/ (Orca-1.4.301-arm64-mac.zip, update-info.json). The zip is left behind after an update installs; the updater re-downloads on demand. Quit Orca before cleaning."
+    },
+    "orca-shipit-cache": {
+      "displayName": "Squirrel updater state & logs (Caches/com.stablyai.orca.ShipIt)",
+      "explanation": "State and run logs of the Squirrel macOS updater framework (ShipItState.plist, ShipIt_stdout/stderr.log). Rebuilt at the next update check; the app itself and session data are unaffected. Quit Orca before cleaning."
+    },
+    "orca-url-cache": {
+      "displayName": "URLSession network cache (Caches/com.stablyai.orca)",
+      "explanation": "URLSession HTTP cache created by the OS network stack for the app (Cache.db plus -shm/-wal), mostly serving the native helper processes. Rebuilt on demand; session history and login state are unaffected. Quit Orca before cleaning."
+    }
+  },
+  "installEntries": {
+    "orca-app": "Orca app (Orca.app)",
+    "orca-residue-plist": "Preferences residue (com.stablyai.orca.plist)",
+    "orca-residue-url-cache": "URLSession network cache (Caches/com.stablyai.orca)",
+    "orca-residue-shipit": "Squirrel updater state & logs (Caches/com.stablyai.orca.ShipIt)",
+    "orca-residue-updater": "Self-update download cache (Caches/orca-updater)",
+    "orca-residue-httpstorages": "HTTPStorages network metadata (HTTPStorages/com.stablyai.orca)",
+    "orca-data-root-app-support": "App data root (App Support/orca: agent-session-* session databases/attachments/runtimes, ai-vault, bot-* databases, orchestration.db, plugins-data, daemon runtime — mixed user data, irrecoverable; the Cache/Code Cache/GPU shader caches/logs/Crashpad inside it are renewable caches)",
+    "orca-data-root-dot-orca": "User config root (~/.orca: bot definitions, agent hooks, and the encrypted zcode-plan-api-key.enc API key; irrecoverable, keys must be reconfigured)"
+  }
+}
