@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T03:32:41Z",
+  "generatedAt": "2026-12-11T03:33:17Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -126,18 +126,18 @@
     {
       "id": "auggie",
       "kind": "client",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Auggie CLI",
-      "description": "Auggie CLI 在用户临时目录中的诊断日志",
+      "description": "Auggie CLI 在用户临时目录中的诊断日志，并声明实机核实过的卸载路径（npm 发行渠道与 ~/.augment 数据根）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "901e53d2e8965047a0d57af5394b283074c181a236e85314b85d0bcf81013dd7",
-          "bytes": 752
+          "sha256": "8b6a46e861ad5a498bbdbd07f6ef68bfe3683cc76a8eb5f21f0bab4d49eb3a05",
+          "bytes": 1220
         },
         "logo-dark.png": {
           "sha256": "2f74e5026ff610133e6b2c49aa7efc3920c8b0b1d3a2c453500edc428751a8d1",
@@ -148,12 +148,12 @@
           "bytes": 6902
         },
         "manifest.json": {
-          "sha256": "aa2e2ec61e10d4964bfcffc54c40277a9bc40681624cfef37d03b646680fe74d",
-          "bytes": 2009
+          "sha256": "7355c648d40b6e589f69ee41897ddfad1157d1f4b9d21773fac7ac5aac05437b",
+          "bytes": 2866
         }
       },
       "homepage": "https://docs.augmentcode.com/cli/",
-      "descriptionEn": "Diagnostic log that Auggie CLI writes to the user temp directory"
+      "descriptionEn": "Diagnostic log that Auggie CLI writes to the user temp directory, plus machine-verified uninstall paths (npm distribution and the ~/.augment data root)"
     },
     {
       "id": "boltai",
