@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "boltai",
   "kind": "client",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "BoltAI",
   "homepage": "https://boltai.com/",
-  "description": "BoltAI 的 macOS 窗口恢复状态",
+  "description": "BoltAI 的 macOS 窗口恢复状态，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根、容器与残留文件）",
   "protectedSummary": "保留聊天数据库、附件、配置、应用容器和钥匙串凭据。",
   "platforms": {
     "macos": {
@@ -50,7 +50,67 @@
           "verification": "source",
           "evidence": "The Homebrew BoltAI cask lists ~/.boltai as an app-owned path: https://github.com/Homebrew/homebrew-cask/blob/c33111ff931d47773717ab546489e34c564b7bfa/Casks/b/boltai.rb"
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "boltai-app",
+            "displayName": "BoltAI 应用（BoltAI.app）",
+            "paths": [
+              "{applications}/BoltAI.app",
+              "{home}/Applications/BoltAI.app"
+            ],
+            "bundleId": "co.podzim.boltai-mobile",
+            "processNames": [
+              "BoltAI"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "boltai-brew-cask",
+            "displayName": "Homebrew cask：boltai",
+            "manager": "brew",
+            "name": "boltai",
+            "kind": "cask",
+            "processNames": [
+              "BoltAI"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "boltai-residue-scripts",
+            "displayName": "应用脚本目录（Application Scripts/co.podzim.boltai-mobile）",
+            "path": "{home}/Library/Application Scripts/co.podzim.boltai-mobile"
+          },
+          {
+            "id": "boltai-residue-saved-state",
+            "displayName": "窗口恢复状态（co.podzim.boltai-mobile.savedState）",
+            "path": "{home}/Library/Saved Application State/co.podzim.boltai-mobile.savedState"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "boltai-data-appsupport",
+            "displayName": "BoltAI 应用数据（~/Library/Application Support/BoltAI：本地数据库与附件；删除后需重新配置，不可恢复）",
+            "path": "{appSupport}/BoltAI",
+            "tier": "credentials"
+          },
+          {
+            "id": "boltai-data-container",
+            "displayName": "BoltAI 应用容器（~/Library/Containers/co.podzim.boltai-mobile：容器内本地数据与设置；删除后需重新配置）",
+            "path": "{home}/Library/Containers/co.podzim.boltai-mobile",
+            "tier": "userData"
+          },
+          {
+            "id": "boltai-data-home",
+            "displayName": "BoltAI 本地数据（~/.boltai：主目录下应用自有数据根；删除后需重新配置，不可恢复）",
+            "path": "{home}/.boltai",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }

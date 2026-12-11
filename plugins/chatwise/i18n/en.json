@@ -1,5 +1,5 @@
 {
-  "description": "Documented macOS app cache for ChatWise",
+  "description": "Documented macOS app cache for ChatWise, plus machine-verified uninstall paths (app bundle, Homebrew cask, data roots and residual files)",
   "protectedSummary": "Keeps conversations, the settings database, and chat attachments.",
   "rules": {
     "chatwise-cache": {
@@ -10,5 +10,13 @@
       "displayName": "ChatWise Conversations and Attachments",
       "explanation": "Keeps app.db, its SQLite companion files, and the files directory containing chat attachments."
     }
+  },
+  "installEntries": {
+    "chatwise-app": "ChatWise app (ChatWise.app)",
+    "chatwise-brew-cask": "Homebrew cask: chatwise",
+    "chatwise-residue-caches": "App caches (~/Library/Caches/app.chatwise)",
+    "chatwise-residue-saved-state": "Window state (app.chatwise.savedState)",
+    "chatwise-residue-webkit": "WebKit web-view data (~/Library/WebKit/app.chatwise)",
+    "chatwise-data-appsupport": "ChatWise application data (~/Library/Application Support/app.chatwise: app.db session and settings database with SQLite side files, files/ chat attachments; reconfiguration required after removal, irrecoverable)"
   }
 }
