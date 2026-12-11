@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "atomcode",
   "kind": "client",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "AtomCode",
   "homepage": "https://atomcode.atomgit.com/",
-  "description": "AtomCode 终端编程助手的诊断日志",
+  "description": "AtomCode 终端编程助手的诊断日志，并声明实机核实过的卸载路径（Homebrew cask 与 ~/.atomcode 用户数据根）",
   "protectedSummary": "保留会话历史、配置、登录凭据和 OAuth 令牌。",
   "platforms": {
     "macos": {
@@ -50,7 +50,29 @@
           "verification": "docs",
           "evidence": "AtomCode configuration documentation identifies ~/.atomcode/auth.toml as the OAuth token file: https://atomcode.atomgit.com/docs/en/configuration.html"
         }
-      ]
+      ],
+      "uninstall": {
+        "packages": [
+          {
+            "id": "atomcode-brew-cask",
+            "displayName": "Homebrew cask：atomcode",
+            "manager": "brew",
+            "name": "atomcode",
+            "kind": "cask",
+            "processNames": [
+              "atomcode"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "atomcode-data-home",
+            "displayName": "AtomCode 用户数据（~/.atomcode：auth.toml 登录凭据与 OAuth 令牌、config.toml 配置、sessions 会话历史、logs 诊断日志；删除后需重新登录，不可恢复）",
+            "path": "{home}/.atomcode",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
