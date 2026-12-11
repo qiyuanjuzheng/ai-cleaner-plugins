@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "auggie",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Auggie CLI",
   "homepage": "https://docs.augmentcode.com/cli/",
-  "description": "Auggie CLI 在用户临时目录中的诊断日志",
+  "description": "Auggie CLI 在用户临时目录中的诊断日志，并声明实机核实过的卸载路径（npm 发行渠道与 ~/.augment 数据根）",
   "protectedSummary": "保留可恢复会话（sessions-v2）、登录凭据（auth.json）及 ~/.augment 其余内容；本插件仅归属临时目录中的诊断日志 augment-log.txt。",
   "tempSignatures": [
     { "exact": "augment-log.txt" }
@@ -33,7 +33,28 @@
           "verification": "source",
           "evidence": "Verified with npm @augmentcode/auggie 1.2.3 on macOS 26.5.2 arm64 (2026-12-07): ~/.augment/auth.json is created on first launch and `auggie auth login/logout` manages this platform session file."
         }
-      ]
+      ],
+      "uninstall": {
+        "packages": [
+          {
+            "id": "auggie-npm",
+            "displayName": "npm 包：@augmentcode/auggie",
+            "manager": "npm",
+            "name": "@augmentcode/auggie",
+            "processNames": [
+              "auggie"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "auggie-data-home",
+            "displayName": "Auggie 数据根（~/.augment：auth.json 登录凭据、settings.json/daemon-config.json 配置、sessions-v2 与 sessions 可恢复会话删除不可恢复、knowledgebase/agents/commands/skills/events/vfs/worktrees 用户内容与子代理调度）",
+            "path": "{home}/.augment",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
