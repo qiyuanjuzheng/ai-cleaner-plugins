@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T03:33:17Z",
+  "generatedAt": "2026-12-11T10:58:19Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -66,30 +66,30 @@
     {
       "id": "atomcode",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "AtomCode",
-      "description": "AtomCode 终端编程助手的诊断日志",
+      "description": "AtomCode 终端编程助手的诊断日志，并声明实机核实过的卸载路径（Homebrew cask 与 ~/.atomcode 用户数据根）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "f5a56dc393a6d036221bbb4a438e31887b5a0ef209b93e0c3d2632c25349cd1e",
-          "bytes": 900
+          "sha256": "1bb48cad7e410cb1461e275e7f922037c592704723c7c462861d8d5ff1b78b26",
+          "bytes": 1275
         },
         "logo.png": {
           "sha256": "68170ad5bf586f69ab820596e11614bfc3a956ddb8040730ba9ac96831921842",
           "bytes": 18986
         },
         "manifest.json": {
-          "sha256": "d273babe5566668e6f1bf7ac27c4fa8b4958fd066a0071be09b34e0a0562697f",
-          "bytes": 2396
+          "sha256": "9246cf7e9d62ced3201a83f6b1e33a316cbf8a45f62aba7ffa0887424c1c9e69",
+          "bytes": 3219
         }
       },
       "homepage": "https://atomcode.atomgit.com/",
-      "descriptionEn": "Diagnostic logs for the AtomCode terminal coding assistant"
+      "descriptionEn": "Diagnostic logs of the AtomCode terminal coding assistant, plus machine-verified uninstall paths (Homebrew cask & the ~/.atomcode user data root)"
     },
     {
       "id": "atomic",
@@ -443,18 +443,18 @@
     {
       "id": "factory-desktop",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Factory Desktop",
-      "description": "Factory Desktop 的 macOS 预加载脚本编译缓存",
+      "description": "Factory Desktop 的 macOS 预加载脚本编译缓存，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "01bfffeed3e3a4bd9e48037e49b6c4c34ef4c172024a886abbb28d5b1826ebee",
-          "bytes": 450
+          "sha256": "fc70486039db0c3ff7326201c1dfee8419c0301a5852994d8225b0cd190a124d",
+          "bytes": 1977
         },
         "logo-dark.png": {
           "sha256": "6da6db007020510a65b26167d560656c94d7b7d2e6d2ffd67b1650e2b8f48264",
@@ -465,12 +465,12 @@
           "bytes": 21265
         },
         "manifest.json": {
-          "sha256": "fe57afe61602ab0ed55f03def6a2f9739eb2ba2cea9d92b2d2ad74b1a11c92b9",
-          "bytes": 1378
+          "sha256": "abe82483ad700901f9875ef97522f3913520baf5641e039664e0d67c217c04c8",
+          "bytes": 4813
         }
       },
       "homepage": "https://factory.com/product/desktop",
-      "descriptionEn": "Factory Desktop preload script compilation cache on macOS"
+      "descriptionEn": "Factory Desktop preload script compilation cache on macOS, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)"
     },
     {
       "id": "grok-build",
@@ -571,18 +571,18 @@
     {
       "id": "manus-desktop",
       "kind": "client",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "minCoreVersion": "2.0.0",
       "name": "Manus Desktop",
-      "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志",
+      "description": "Manus Desktop 的 macOS 预加载脚本缓存与上一份主进程日志，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
       "platforms": [
         "macos"
       ],
-      "hasUninstall": false,
+      "hasUninstall": true,
       "files": {
         "i18n/en.json": {
-          "sha256": "a74253dd75a722fffb762205ec455df59fa98fbe0fc0a8005c28dc2659c78e41",
-          "bytes": 676
+          "sha256": "a949dd190e31704d6ffe10a498f5c41fe7695b3f00c323d8e06c00c01c4fd416",
+          "bytes": 1868
         },
         "logo-dark.png": {
           "sha256": "98f9ee7904daf051c6a975f65bdddee9e9cd2e36b95144bb36097255939a98c0",
@@ -593,12 +593,12 @@
           "bytes": 12467
         },
         "manifest.json": {
-          "sha256": "c307d9a0fb9507c04b6fc73d1117c0d795650b795b06d920bd78f93e9e5c04aa",
-          "bytes": 2263
+          "sha256": "0ba54a2bec2853a085cc87643f10d7623100563ecf714eb1ed94cea16b3e0287",
+          "bytes": 5136
         }
       },
       "homepage": "https://manus.im/desktop",
-      "descriptionEn": "Manus Desktop preload script cache and previous main process log on macOS"
+      "descriptionEn": "Manus Desktop preload script cache and previous main process log on macOS, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)"
     },
     {
       "id": "opencat",
