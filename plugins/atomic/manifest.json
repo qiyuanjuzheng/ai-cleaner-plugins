@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "atomic",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Atomic",
   "homepage": "https://github.com/bastani-inc/atomic",
-  "description": "Atomic 默认数据目录中的调试日志与扩展转译缓存",
+  "description": "Atomic 默认数据目录中的调试日志与扩展转译缓存，并声明实机核实过的卸载路径（npm 包与 ~/.atomic 用户数据根）",
   "protectedSummary": "保留会话、历史数据库、凭据、配置、扩展源码和工作区。此插件仅扫描默认数据目录下的指定路径。",
   "platforms": {
     "macos": {
@@ -34,7 +34,28 @@
           "verification": "source",
           "evidence": "Verified with npm @bastani/atomic 0.10.31 on macOS 26.5.2 arm64. Loading a local TypeScript extension with -e generated a .mjs file in cache/transpile/0.10.31+ts-source-specifiers. After exit, moving the cache aside and restarting recreated the file and the extension loaded again. https://github.com/bastani-inc/atomic/blob/813fb7895c72f98ef01dc16226521368ac467595/packages/coding-agent/src/config.ts#L595-L599"
         }
-      ]
+      ],
+      "uninstall": {
+        "packages": [
+          {
+            "id": "atomic-npm",
+            "displayName": "npm 包：@bastani/atomic",
+            "manager": "npm",
+            "name": "@bastani/atomic",
+            "processNames": [
+              "atomic"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "atomic-data-home",
+            "displayName": "Atomic 用户数据（~/.atomic：agent 运行目录（run-history.jsonl、调试日志、cache/transpile 扩展转译缓存）、settings.json/settings.local.json 配置与凭据、snapshot-ignore；删除后需重新登录并重建运行环境，不可恢复）",
+            "path": "{home}/.atomic",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
