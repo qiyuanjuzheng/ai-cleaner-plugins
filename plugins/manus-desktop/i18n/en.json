@@ -1,5 +1,5 @@
 {
-  "description": "Manus Desktop preload script cache and previous main process log on macOS",
+  "description": "Manus Desktop preload script cache and previous main process log on macOS, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)",
   "protectedSummary": "Keeps tasks, sessions, browser data, credentials, settings, and the current log.",
   "rules": {
     "manus-desktop-preload-cache": {
@@ -10,5 +10,17 @@
       "displayName": "Manus Desktop Previous Main Process Log",
       "explanation": "The previous diagnostic log kept during rotation. Quit Manus Desktop before clearing it."
     }
+  },
+  "installEntries": {
+    "manus-desktop-app": "Manus Studio app (Manus Studio.app)",
+    "manus-desktop-brew-cask": "Homebrew cask: manus",
+    "manus-desktop-residue-caches": "App caches (~/Library/Caches/im.manus.desktop and the .ShipIt update cache)",
+    "manus-desktop-residue-updater": "Self-update cache (~/Library/Caches/manus-updater)",
+    "manus-desktop-residue-httpstorages": "HTTP storage residue (im.manus.desktop)",
+    "manus-desktop-residue-logs-legacy": "Legacy logs directory (~/Library/Logs/Manus, listed in the official cask zap manifest)",
+    "manus-desktop-residue-prefs": "Preferences file (im.manus.desktop.plist)",
+    "manus-desktop-residue-saved-state": "Window state (im.manus.desktop.savedState)",
+    "manus-desktop-residue-webkit": "WebKit web-view data (~/Library/WebKit/im.manus.desktop)",
+    "manus-desktop-data-appsupport": "Manus Desktop application data (~/Library/Application Support/Manus: Electron userData with tasks, sessions, browser data, credentials and configuration; reconfiguration required after removal, irrecoverable)"
   }
 }

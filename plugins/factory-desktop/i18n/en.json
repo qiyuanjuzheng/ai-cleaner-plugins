@@ -1,10 +1,24 @@
 {
-  "description": "Factory Desktop preload script compilation cache on macOS",
+  "description": "Factory Desktop preload script compilation cache on macOS, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)",
   "protectedSummary": "Keeps sessions, credentials, settings, and workspaces for Factory Desktop and Droid CLI.",
   "rules": {
     "factory-desktop-preload-cache": {
       "displayName": "Factory Desktop Preload Script Cache",
       "explanation": "Quit Factory Desktop before clearing these compiled caches. The app recreates them the next time it starts."
     }
+  },
+  "installEntries": {
+    "factory-desktop-app": "Factory app (Factory.app)",
+    "factory-desktop-brew-cask": "Homebrew cask: factory",
+    "factory-desktop-residue-appsupport-legacy": "Legacy application data directory (~/Library/Application Support/ai.factory.desktop, listed in the official cask zap manifest)",
+    "factory-desktop-residue-caches": "App caches (~/Library/Caches/ai.factory.desktop)",
+    "factory-desktop-residue-httpstorages": "HTTP storage residue (ai.factory.desktop)",
+    "factory-desktop-residue-logs": "Logs directory (~/Library/Logs/Factory)",
+    "factory-desktop-residue-prefs-legacy": "Preferences files (ai.factory.desktop.plist and com.electron.factory.plist, listed in the official cask zap manifest)",
+    "factory-desktop-residue-prefs-current": "Current-version preferences file (com.electron.factory.plist)",
+    "factory-desktop-residue-saved-state": "Window state (ai.factory.desktop.savedState)",
+    "factory-desktop-residue-webkit": "WebKit web-view data (~/Library/WebKit/ai.factory.desktop)",
+    "factory-desktop-residue-home-dir": "Home-directory data dir (~/.factory, listed in the official cask zap rmdir manifest)",
+    "factory-desktop-data-appsupport": "Factory Desktop application data (~/Library/Application Support/Factory: Electron userData with desktop sessions, credentials and configuration; reconfiguration required after removal, irrecoverable)"
   }
 }
