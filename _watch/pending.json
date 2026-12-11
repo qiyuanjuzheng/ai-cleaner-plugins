@@ -3,17 +3,17 @@
     "new-plugin:@augmentcode/auggie": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "description: 'Coding agent CLI with read, bash, edit, write tools and session management'; weeklyDownloads: 43699; https://www.npmjs.com/package/@augmentcode/auggie",
+      "evidence": "描述 'Coding agent CLI with read, bash, edit, write tools and session management'，周下载 44439",
       "firstSeen": "2026-12-06T23:22:26Z",
-      "reason": "Augment Code 官方 coding agent CLI，终端用户直接使用，带会话管理，周下载 4 万+",
+      "reason": "Augment Code 官方终端编程 agent CLI，终端用户直接使用且带会话管理，会在用户目录写入会话/缓存",
       "subject": "@augmentcode/auggie"
     },
     "new-plugin:@kilocode/cli": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "description: 'The AI coding agent built for the terminal'; repositorySlug: Kilo-Org/kilocode; weeklyDownloads: 43385",
+      "evidence": "描述 'The AI coding agent built for the terminal'，keywords 含 coding-agent/tui/terminal，周下载 43385",
       "firstSeen": "2026-12-04T23:56:56Z",
-      "reason": "Kilo Code 的终端 coding agent CLI，非现有内置客户端的新包名，周下载 4 万+",
+      "reason": "Kilo Code 终端编程 agent CLI，终端用户直接使用，会产生本地会话与缓存",
       "subject": "@kilocode/cli"
     },
     "new-plugin:capy": {
@@ -24,44 +24,36 @@
       "reason": "托管 coding agent 会话的 macOS 桌面应用，用户直接在其中驱动 agent，本机会留会话/缓存数据",
       "subject": "capy"
     },
-    "new-plugin:cmd": {
-      "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'AI assistant for development in Xcode'; homepage: https://getcmd.dev/",
-      "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "Xcode 内的 AI 编程助手，属于 IDE AI 客户端，与已支持的 Cursor/Cline 同类",
-      "subject": "cmd"
-    },
     "new-plugin:craft-agents": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'AI assistant for connecting and working across data sources'; homepage: https://agents.craft.do/",
+      "evidence": "cask 描述 'AI assistant for connecting and working across data sources'，homepage https://agents.craft.do/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "Craft 出品的桌面 AI 助手应用，终端用户直接对话使用，本机会有会话/缓存",
+      "reason": "Craft 出品的桌面 AI 助手，用户直接与其对话处理数据源，属桌面 AI 客户端",
       "subject": "craft-agents"
     },
     "new-plugin:deepseek-harness": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'Plugin-based AI agent desktop application'; homepage: https://www.deepseek.com/harness/",
+      "confidence": "medium",
+      "evidence": "cask 描述 'Plugin-based AI agent desktop application'，homepage https://www.deepseek.com/harness/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "DeepSeek 官方插件化桌面 AI agent 应用，终端用户直接使用",
+      "reason": "DeepSeek 官方插件化 AI agent 桌面应用，用户直接在其中使用 agent，内置清单未见该客户端",
       "subject": "deepseek-harness"
     },
     "new-plugin:devin-cli": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "description: 'Coding agent with Devin Cloud integration'; homepage: https://cli.devin.ai/docs",
+      "evidence": "cask 描述 'Coding agent with Devin Cloud integration'，homepage https://cli.devin.ai/docs",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "Devin 的 coding agent CLI，终端用户直接使用，会在主目录留会话/配置",
+      "reason": "Devin 官方编码 agent CLI，终端用户直接使用的编程助手",
       "subject": "devin-cli"
     },
     "new-plugin:devin-desktop": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: 'Agentic IDE with AI agent command center'; homepage: https://devin.ai/desktop",
+      "confidence": "high",
+      "evidence": "cask 描述 'Agentic IDE with AI agent command center'，homepage https://devin.ai/desktop",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "Devin 的 Agentic IDE 桌面应用，属于 IDE AI 客户端；'command center' 措辞需在建插件时确认其本地数据规模",
+      "reason": "Devin 桌面端 Agentic IDE，属 IDE 内 AI 助手类客户端",
       "subject": "devin-desktop"
     },
     "new-plugin:eigent": {
@@ -75,9 +67,9 @@
     "new-plugin:flowdown": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'AI agent'; homepage: https://flowdown.ai/",
+      "evidence": "cask 描述 'AI agent'，homepage https://flowdown.ai/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "macOS 桌面 AI 聊天/agent 应用，终端用户直接对话，本机会有会话与缓存",
+      "reason": "Flowdown 桌面 AI agent/聊天应用，用户直接在其中与模型对话，属桌面 AI 客户端",
       "subject": "flowdown"
     },
     "new-plugin:glean": {
@@ -88,52 +80,60 @@
       "reason": "Glean 桌面端 AI 助手与搜索客户端，终端用户直接使用并产生本地缓存和日志",
       "subject": "glean"
     },
+    "new-plugin:hark": {
+      "action": "new-plugin",
+      "confidence": "low",
+      "evidence": "cask 描述 'AI assistant'，homepage https://hark.com/mac",
+      "firstSeen": "2026-12-11T08:34:31Z",
+      "reason": "macOS 桌面 AI 助手，疑似聊天客户端，但描述信息有限",
+      "subject": "hark"
+    },
     "new-plugin:hermes-desktop": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'Open-source desktop AI agent'；homepage https://hermes-agent.nousresearch.com/desktop",
+      "evidence": "cask 描述 'Open-source desktop AI agent'，homepage https://hermes-agent.nousresearch.com/desktop",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "开源桌面 AI agent，用户直接在其中与模型交互并产生本地会话/缓存数据，是真正的客户端而非周边工具",
+      "reason": "Nous Research Hermes 开源桌面 AI agent，用户直接在其中使用 agent，会产生本地会话数据",
       "subject": "hermes-desktop"
     },
     "new-plugin:highlight-ai": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'Context-aware AI assistant'；homepage https://highlightai.com/",
+      "evidence": "cask 描述 'Context-aware AI assistant'，官网 https://highlightai.com/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "面向终端用户的上下文感知 AI 助手桌面应用，会在 Application Support 留下会话与缓存",
+      "reason": "Highlight AI 是面向终端用户的上下文感知 AI 助手桌面应用，属于直接对话类客户端",
       "subject": "highlight-ai"
     },
     "new-plugin:llamachat": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "描述 'Client for LLaMA models'；homepage https://llamachat.app/",
+      "evidence": "cask 描述 'Client for LLaMA models'，官网 https://llamachat.app/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "本地模型聊天客户端，会下载模型并在本地保存对话历史，属于目标类别（AI 聊天客户端/本地模型运行器）",
+      "reason": "llamaChat 是知名的本地 LLaMA 模型聊天客户端，会下载模型并保存聊天历史，属于典型的本地模型运行器+聊天客户端",
       "subject": "llamachat"
     },
     "new-plugin:lumo": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'AI assistant'；homepage https://proton.me/lumo",
+      "evidence": "cask 描述 'AI assistant'，官网 https://proton.me/lumo",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "Proton 官方 AI 助手桌面客户端，终端用户直接对话，聊天记录与缓存写入本地",
+      "reason": "Proton 官方 AI 助手 Lumo 的 macOS 桌面应用，是终端用户直接使用的聊天客户端",
       "subject": "lumo"
     },
     "new-plugin:macai": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "描述 'Native chat application for all major LLM APIs'；homepage https://github.com/Renset/macai",
+      "evidence": "cask 描述 'Native chat application for all major LLM APIs'，源码 https://github.com/Renset/macai",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "开源原生 macOS 多模型聊天客户端，对话历史保存在本地，是典型终端用户客户端",
+      "reason": "原生 macOS 多模型 API 聊天应用，用户直接对话，聊天记录存储在本地",
       "subject": "macai"
     },
     "new-plugin:manus": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'AI agent for automating local computer workflows'；homepage https://manus.im/desktop",
+      "evidence": "cask 描述 'AI agent for automating local computer workflows'，官网 https://manus.im/desktop",
       "firstSeen": "2026-12-06T23:22:26Z",
-      "reason": "Manus 桌面 AI agent 客户端，用户直接在其中向模型下发任务，本地产生会话与工作区数据",
+      "reason": "Manus 桌面端是终端用户直接下指令的 AI agent 客户端，会在本地产生会话与缓存数据",
       "subject": "manus"
     },
     "new-plugin:manus-cue": {
@@ -147,33 +147,33 @@
     "new-plugin:microsoft-copilot": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "描述 'AI assistant'；homepage https://www.microsoft.com/en-us/copilot/download-copilot-app",
+      "evidence": "cask 描述 'AI assistant'，官网 https://www.microsoft.com/en-us/copilot/download-copilot-app",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "微软官方 Copilot 桌面应用，终端用户聊天客户端，使用量大且在本地留存会话/缓存",
+      "reason": "Microsoft Copilot 官方 macOS 桌面应用，终端用户直接使用的 AI 聊天客户端，Electron 应用会在 Application Support 下写入数据",
       "subject": "microsoft-copilot"
     },
     "new-plugin:mistral-vibe-app": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "描述 'AI chat and coding agent'；homepage https://mistral.ai/products/vibe/",
+      "evidence": "cask 描述 'AI chat and coding agent'，官网 https://mistral.ai/products/vibe/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "Mistral 官方 AI 聊天与编程 agent 桌面客户端，用户直接对话/写代码，会产生大量本地会话数据",
+      "reason": "Mistral Vibe 官方桌面端，是 AI 聊天+编程 agent 客户端，用户直接在其中对话和写代码",
       "subject": "mistral-vibe-app"
     },
     "new-plugin:muse-code": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'Interactive terminal coding agent'；homepage https://dev.meta.ai/",
+      "evidence": "cask 描述 'Interactive terminal coding agent'，官网 https://dev.meta.ai/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "交互式终端编程 agent，属于 AI Cleaner 核心目标类别（CLI 编程助手），会在主目录留下会话记录",
+      "reason": "交互式终端编程 agent，与 Claude Code 同类的终端用户编程助手，未发现与已内置客户端重名",
       "subject": "muse-code"
     },
     "new-plugin:nativ": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'Run AI models locally'；homepage https://blaizzy.github.io/nativ/",
+      "evidence": "cask 描述 'Run AI models locally'，官网 https://blaizzy.github.io/nativ/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "本地模型运行器（带聊天界面），会下载模型文件并在本地保存对话，属于目标类别",
+      "reason": "本地模型运行器，用户在其中直接运行并对话本地 LLM，模型下载与聊天记录会占用大量本地空间",
       "subject": "nativ"
     },
     "new-plugin:nod": {
@@ -187,57 +187,57 @@
     "new-plugin:onit-sidekick": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'AI chat panel'；homepage https://www.cloudless.so/ai-sidebar",
+      "evidence": "cask 描述 'AI chat panel'，官网 https://www.cloudless.so/ai-sidebar",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "AI 聊天侧栏应用，用户直接在其中与模型对话，会在本地保存会话数据，不属于排除的周边工具",
+      "reason": "Onit Sidekick 是桌面 AI 聊天面板客户端，用户直接在其中与模型对话",
       "subject": "onit-sidekick"
     },
     "new-plugin:openchamber": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "描述 'Desktop and web interface for OpenCode AI agent'；homepage https://openchamber.dev/",
+      "confidence": "low",
+      "evidence": "cask 描述 'Desktop and web interface for OpenCode AI agent'，官网 https://openchamber.dev/",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "OpenCode agent 的桌面客户端，用户通过它直接与模型对话，会产生自己的会话/缓存数据；若内置已含 opencode 可评估并入其插件",
+      "reason": "OpenCode agent 的桌面 GUI 前端，用户可直接在其中与模型对话，属于客户端界面而非纯监控/会话浏览工具，但自身本地数据规模待验证",
       "subject": "openchamber"
     },
     "new-plugin:opencode-desktop": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "描述 'AI coding agent desktop client'；homepage https://opencode.ai/",
+      "confidence": "high",
+      "evidence": "cask 描述 'AI coding agent desktop client'，官网 https://opencode.ai/",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "OpenCode 官方桌面客户端，是独立 GUI 应用（非同名 CLI 的新包名），有自己的会话与缓存路径",
+      "reason": "OpenCode 官方 AI 编程 agent 桌面客户端，用户直接在其中对话并生成/修改代码",
       "subject": "opencode-desktop"
     },
     "new-plugin:openhuman": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'Personal AI assistant with local memory and integrations'；homepage https://tinyhumans.ai/openhuman",
+      "evidence": "cask 描述 'Personal AI assistant with local memory and integrations'，官网 https://tinyhumans.ai/openhuman",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "带本地记忆的个人 AI 助手桌面应用，明确在用户目录写入记忆/会话数据",
+      "reason": "带本地记忆的个人 AI 助手，明确会在本地持久化记忆与会话数据",
       "subject": "openhuman"
     },
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'AI assistant for research, writing and code review'；homepage https://openworker.com/",
+      "evidence": "cask 描述 'AI assistant for research, writing and code review'，官网 https://openworker.com/",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "reason": "面向研究/写作/代码审查的 AI 助手桌面应用，终端用户直接对话的客户端",
+      "reason": "面向终端用户的 AI 助手桌面应用（研究/写作/代码审查），属于直接对话类客户端",
       "subject": "openworker"
     },
     "new-plugin:poe": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "描述 'AI chat client'；homepage https://poe.com/",
+      "evidence": "cask 描述 'AI chat client'，官网 https://poe.com/",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "Quora Poe 官方桌面聊天客户端，使用量大，会话与缓存写入本地",
+      "reason": "Quora 官方 Poe 多模型 AI 聊天桌面客户端，终端用户直接使用，Electron 应用会在用户目录写入缓存与会话数据",
       "subject": "poe"
     },
     "new-plugin:witsy": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "描述 'BYOK (Bring Your Own Keys) AI assistant'；homepage https://witsyai.com/",
+      "confidence": "high",
+      "evidence": "cask 描述 'BYOK (Bring Your Own Keys) AI assistant'，官网 https://witsyai.com/",
       "firstSeen": "2026-12-04T13:38:58Z",
-      "reason": "BYOK 桌面 AI 助手客户端，用户直接对话，对话历史保存在本地",
+      "reason": "Witsy 是 BYOK 桌面 AI 助手聊天客户端，支持多模型，用户直接对话且本地保存会话与配置",
       "subject": "witsy"
     }
   },
