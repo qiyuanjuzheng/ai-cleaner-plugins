@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "deepchat",
   "kind": "client",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "DeepChat",
   "homepage": "https://deepchat.thinkinai.xyz/",
-  "description": "DeepChat 主进程的诊断日志",
+  "description": "DeepChat 主进程的诊断日志，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
   "protectedSummary": "保留会话数据库及辅助文件、设置、数据库加密元数据、聊天图片和模型。",
   "platforms": {
     "macos": {
@@ -34,7 +34,61 @@
           "verification": "source",
           "evidence": "DeepChat v1.1.4 rotates the active diagnostic log to main.old.jsonl in the same directory: https://github.com/ThinkInAIXYZ/deepchat/blob/v1.1.4/src/main/logging/mainJsonlPersistence.ts#L158-L166."
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "deepchat-app",
+            "displayName": "DeepChat 应用（DeepChat.app）",
+            "paths": [
+              "{applications}/DeepChat.app",
+              "{home}/Applications/DeepChat.app"
+            ],
+            "bundleId": "com.wefonk.deepchat",
+            "processNames": [
+              "DeepChat"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "deepchat-brew-cask",
+            "displayName": "Homebrew cask：deepchat（同时安装 deepchat 命令行入口）",
+            "manager": "brew",
+            "name": "deepchat",
+            "kind": "cask",
+            "processNames": [
+              "DeepChat",
+              "deepchat"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "deepchat-residue-logs",
+            "displayName": "DeepChat 日志目录（~/Library/Logs/DeepChat）",
+            "path": "{logs}/DeepChat"
+          },
+          {
+            "id": "deepchat-residue-preferences",
+            "displayName": "偏好设置文件（com.wefonk.deepchat.plist）",
+            "path": "{home}/Library/Preferences/com.wefonk.deepchat.plist"
+          },
+          {
+            "id": "deepchat-residue-saved-state",
+            "displayName": "窗口状态（com.wefonk.deepchat.savedState）",
+            "path": "{home}/Library/Saved Application State/com.wefonk.deepchat.savedState"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "deepchat-data-appsupport",
+            "displayName": "DeepChat 应用数据（~/Library/Application Support/DeepChat：会话数据库及辅助文件、数据库加密元数据、设置、聊天图片与模型缓存；删除后需重新配置，不可恢复）",
+            "path": "{appSupport}/DeepChat",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }

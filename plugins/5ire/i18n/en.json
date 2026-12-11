@@ -1,5 +1,5 @@
 {
-  "description": "Diagnostic logs for the 5ire desktop assistant",
+  "description": "Diagnostic logs for the 5ire desktop assistant, plus machine-verified uninstall paths (app bundle, Homebrew cask, the application-data root and residual files)",
   "protectedSummary": "Keeps the chat database, knowledge base, MCP configuration, and sign-in state.",
   "rules": {
     "5ire-logs": {
@@ -10,5 +10,12 @@
       "displayName": "5ire App Data",
       "explanation": "Keeps 5ire.db, the knowledge base, MCP configuration, and local settings."
     }
+  },
+  "installEntries": {
+    "5ire-app": "5ire app (5ire.app)",
+    "5ire-brew-cask": "Homebrew cask: 5ire",
+    "5ire-residue-logs": "5ire logs directory (~/Library/Logs/5ire)",
+    "5ire-residue-preferences": "Legacy bundle-id preferences file (com.5ire.5ire.plist, listed in the official cask zap manifest)",
+    "5ire-data-appsupport": "5ire application data (~/Library/Application Support/5ire: 5ire.db chat database, lancedb.db knowledge base, mcp.json MCP configuration, local settings and sign-in state; reconfiguration required after removal, irrecoverable)"
   }
 }
