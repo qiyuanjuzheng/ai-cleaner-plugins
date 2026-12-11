@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "5ire",
   "kind": "client",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "5ire",
   "homepage": "https://5ire.app/",
-  "description": "5ire 桌面助手的诊断日志",
+  "description": "5ire 桌面助手的诊断日志，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
   "protectedSummary": "保留聊天数据库、知识库、MCP 配置和登录状态。",
   "platforms": {
     "macos": {
@@ -32,7 +32,55 @@
           "verification": "source",
           "evidence": "The Homebrew 5ire cask lists ~/Library/Application Support/5ire. 5ire v0.15.1 writes 5ire.db, lancedb.db and mcp.json under Electron userData: https://github.com/nanbingxyz/5ire/tree/v0.15.1/src/main"
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "5ire-app",
+            "displayName": "5ire 应用（5ire.app）",
+            "paths": [
+              "{applications}/5ire.app",
+              "{home}/Applications/5ire.app"
+            ],
+            "bundleId": "app.5ire.desktop",
+            "processNames": [
+              "5ire"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "5ire-brew-cask",
+            "displayName": "Homebrew cask：5ire",
+            "manager": "brew",
+            "name": "5ire",
+            "kind": "cask",
+            "processNames": [
+              "5ire"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "5ire-residue-logs",
+            "displayName": "5ire 日志目录（~/Library/Logs/5ire）",
+            "path": "{logs}/5ire"
+          },
+          {
+            "id": "5ire-residue-preferences",
+            "displayName": "旧版 bundle id 偏好文件（com.5ire.5ire.plist，官方 cask zap 清单所列）",
+            "path": "{home}/Library/Preferences/com.5ire.5ire.plist"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "5ire-data-appsupport",
+            "displayName": "5ire 应用数据（~/Library/Application Support/5ire：5ire.db 聊天数据库、lancedb.db 知识库、mcp.json MCP 配置、本地设置与登录状态；删除后需重新配置，不可恢复）",
+            "path": "{appSupport}/5ire",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
