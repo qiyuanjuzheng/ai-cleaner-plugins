@@ -1,5 +1,5 @@
 {
-  "description": "macOS window restoration state for BoltAI",
+  "description": "macOS window restoration state for BoltAI, plus machine-verified uninstall paths (app bundle, Homebrew cask, data roots and residual files)",
   "protectedSummary": "Keeps the chat database, attachments, configuration, app container, and Keychain credentials.",
   "rules": {
     "boltai-window-state": {
@@ -18,5 +18,14 @@
       "displayName": "BoltAI Local Data Directory",
       "explanation": "Keeps BoltAI local data stored under the home directory."
     }
+  },
+  "installEntries": {
+    "boltai-app": "BoltAI app (BoltAI.app)",
+    "boltai-brew-cask": "Homebrew cask: boltai",
+    "boltai-residue-scripts": "Application Scripts directory (Application Scripts/co.podzim.boltai-mobile)",
+    "boltai-residue-saved-state": "Window restoration state (co.podzim.boltai-mobile.savedState)",
+    "boltai-data-appsupport": "BoltAI application data (~/Library/Application Support/BoltAI: local database and attachments; reconfiguration required after removal, irrecoverable)",
+    "boltai-data-container": "BoltAI app container (~/Library/Containers/co.podzim.boltai-mobile: in-container local data and settings; reconfiguration required after removal)",
+    "boltai-data-home": "BoltAI local data (~/.boltai: app-owned data root under the home directory; reconfiguration required after removal, irrecoverable)"
   }
 }

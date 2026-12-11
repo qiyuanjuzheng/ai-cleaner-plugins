@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "chatwise",
   "kind": "client",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "ChatWise",
   "homepage": "https://chatwise.app/",
-  "description": "ChatWise 官方文档列出的 macOS 缓存",
+  "description": "ChatWise 官方文档列出的 macOS 缓存，并声明实机核实过的卸载路径（应用、Homebrew cask、应用数据根与残留文件）",
   "protectedSummary": "保留会话、设置数据库和聊天附件。",
   "platforms": {
     "macos": {
@@ -32,7 +32,60 @@
           "verification": "docs",
           "evidence": "ChatWise lists app.db, app.db-shm, app.db-wal and files/ under ~/Library/Application Support/app.chatwise: https://docs.chatwise.app/backup-and-export"
         }
-      ]
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "chatwise-app",
+            "displayName": "ChatWise 应用（ChatWise.app）",
+            "paths": [
+              "{applications}/ChatWise.app",
+              "{home}/Applications/ChatWise.app"
+            ],
+            "bundleId": "app.chatwise",
+            "processNames": [
+              "ChatWise"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "chatwise-brew-cask",
+            "displayName": "Homebrew cask：chatwise",
+            "manager": "brew",
+            "name": "chatwise",
+            "kind": "cask",
+            "processNames": [
+              "ChatWise"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "chatwise-residue-caches",
+            "displayName": "应用缓存（~/Library/Caches/app.chatwise）",
+            "path": "{caches}/app.chatwise"
+          },
+          {
+            "id": "chatwise-residue-saved-state",
+            "displayName": "窗口状态（app.chatwise.savedState）",
+            "path": "{home}/Library/Saved Application State/app.chatwise.savedState"
+          },
+          {
+            "id": "chatwise-residue-webkit",
+            "displayName": "WebKit 网页视图数据（~/Library/WebKit/app.chatwise）",
+            "path": "{home}/Library/WebKit/app.chatwise"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "chatwise-data-appsupport",
+            "displayName": "ChatWise 应用数据（~/Library/Application Support/app.chatwise：app.db 会话与设置数据库及 SQLite 辅助文件、files 聊天附件；删除后需重新配置，不可恢复）",
+            "path": "{appSupport}/app.chatwise",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
