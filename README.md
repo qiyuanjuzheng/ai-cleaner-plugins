@@ -24,6 +24,7 @@ The community marketplace in the desktop app reads [`registry.json`](registry.js
 | [`cc-switch`](plugins/cc-switch/) | `client` | macOS | CC Switch desktop client (Tauri 2) WKWebView network caches, app run logs & uninstall (leaves the third-party configs it manages untouched) |
 | [`opencat`](plugins/opencat/) | `client` | macOS | OpenCat desktop AI chat client (native) URLSession network caches, Crashlytics & StoreKit/RevenueCat metadata caches, TipKit onboarding store & uninstall (conversation store and iCloud data protected) |
 | [`cmd`](plugins/cmd/) | `client` | macOS | cmd (AI assistant for development in Xcode, getcmd.dev) URLSession network caches & app logs, Bugsnag diagnostics storage & uninstall (chat history database and login state protected) |
+| [`orca`](plugins/orca/) | `client` | macOS | Orca (stablyai desktop agent platform, Electron) rendering/shader caches, app logs & crash dumps, Squirrel self-update download cache & uninstall (agent session history, ai-vault and bot data protected) |
 
 See [Plugin logo sources](SOURCES.md) for attribution.
 
