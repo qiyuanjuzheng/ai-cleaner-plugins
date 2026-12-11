@@ -1,5 +1,5 @@
 {
-  "description": "Diagnostic log that Auggie CLI writes to the user temp directory",
+  "description": "Diagnostic log that Auggie CLI writes to the user temp directory, plus machine-verified uninstall paths (npm distribution and the ~/.augment data root)",
   "protectedSummary": "Keeps resumable sessions (sessions-v2), sign-in credentials (auth.json), and everything else under ~/.augment. This pack only attributes the augment-log.txt diagnostic log in the temp directory.",
   "rules": {
     "auggie-protected-sessions": {
@@ -10,5 +10,9 @@
       "displayName": "Auggie Sign-in Credentials",
       "explanation": "Stores local sign-in credentials. Deleting it requires signing in again."
     }
+  },
+  "installEntries": {
+    "auggie-npm": "npm package: @augmentcode/auggie",
+    "auggie-data-home": "Auggie data root (~/.augment: auth.json sign-in credentials, settings.json/daemon-config.json config, resumable sessions under sessions-v2/ and sessions/ are irrecoverable, plus knowledgebase/agents/commands/skills/events/vfs/worktrees user content and sub-agent schedules)"
   }
 }
