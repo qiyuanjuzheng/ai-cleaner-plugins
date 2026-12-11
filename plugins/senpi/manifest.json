@@ -3,11 +3,11 @@
   "schemaVersion": "1.0",
   "id": "senpi",
   "kind": "client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minCoreVersion": "2.0.0",
   "name": "Senpi",
   "homepage": "https://github.com/code-yeongyu/senpi",
-  "description": "Senpi 默认数据目录中的调试日志",
+  "description": "Senpi 默认数据目录中的调试日志，并声明实机核实过的卸载路径（npm 包与 ~/.senpi 用户数据根）",
   "protectedSummary": "保留会话、历史数据库、凭据、配置、扩展和工作区。此插件仅扫描 Senpi 默认数据目录中的指定日志。",
   "platforms": {
     "macos": {
@@ -23,7 +23,29 @@
           "verification": "source",
           "evidence": "Verified with npm @code-yeongyu/senpi 2026.12.5 on macOS 26.5.2 arm64. Interactive /debug wrote senpi-debug.log in the default agent directory and recreated it after the previous log was moved aside. The same package's pi bin wrote the same filename in both the default directory and the SENPI_CODING_AGENT_DIR override. https://github.com/code-yeongyu/senpi/blob/v2026.12.5/packages/coding-agent/src/config.ts#L575-L748"
         }
-      ]
+      ],
+      "uninstall": {
+        "packages": [
+          {
+            "id": "senpi-npm",
+            "displayName": "npm 包：@code-yeongyu/senpi",
+            "manager": "npm",
+            "name": "@code-yeongyu/senpi",
+            "processNames": [
+              "senpi",
+              "pi"
+            ]
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "senpi-data-home",
+            "displayName": "Senpi 用户数据（~/.senpi：agent 运行目录（auth.json 登录凭据、cache、runtime、extensions）、.omo/.pi 迁移兼容子目录、senpi-debug.log/senpi-crash.log；删除后需重新登录并重建运行环境，不可恢复）",
+            "path": "{home}/.senpi",
+            "tier": "credentials"
+          }
+        ]
+      }
     }
   }
 }
