@@ -27,6 +27,7 @@ AI Cleaner 桌面端的「客户端插件 → 社区市场」读取本仓库的 
 | [`orca`](plugins/orca/) | `client` | macOS | Orca（stablyai 桌面 agent 平台，Electron）的渲染/着色器缓存、应用日志与崩溃转储、Squirrel 自更新缓存与卸载（agent 会话历史、ai-vault 与 bot 数据受保护） |
 | [`devin-cli`](plugins/devin-cli/) | `client` | macOS | Devin CLI（Cognition 官方终端编码代理，Rust 实现）的会话运行日志、辅助工具缓存与遥测状态及卸载（用户 config.json、sessions.db 会话历史与 MCP OAuth 凭据受保护） |
 | [`devin-desktop`](plugins/devin-desktop/) | `client` | macOS | Devin Desktop（Cognition 出品的 Agentic IDE，Windsurf/Code OSS 外壳）的 V8 与 Chromium 缓存、扩展扫描缓存、会话日志与崩溃转储、URLSession 缓存与 Squirrel 更新器状态及卸载（工作区设置、扩展、聊天历史与登录态受保护；共享的 `~/.codeium/windsurf` 不触碰） |
+| [`amazon-quick`](plugins/amazon-quick/) | `client` | macOS | Amazon Quick（AWS 出品的 Agentic AI 工作区桌面助手，Electron）的 Chromium HTTP/编译/GPU/着色器缓存与 blob 分片存储及卸载（登录态、网页会话数据与 Quick 代理 OAuth/线程会话受保护；旧版 Amazon Q CLI 残留明确排除） |
 
 图标来源及署名见 [SOURCES.md](SOURCES.md)。
 

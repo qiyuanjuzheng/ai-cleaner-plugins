@@ -1,0 +1,129 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "amazon-quick",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Amazon Quick",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://aws.amazon.com/quick/desktop/",
+  "accentColor": "#BD01B9",
+  "description": "Amazon Quick（AWS 出品的 Agentic AI 工作区桌面助手，用户亦称 AWS Quick，Electron 应用）的可再生缓存：Chromium HTTP/编译/GPU/Dawn 着色器缓存与 blob 分片存储（App Support/quickwork）。登录态、会话数据与 Quick 代理 OAuth 会话（magpie-aws-quick）一律不清理。非 Homebrew cask 安装，无 cask 卸载项。",
+  "protectedSummary": "保护 App Support/quickwork 下的登录态与会话数据（Cookies、Local Storage、Session Storage、IndexedDB、Trust Tokens、TransportSecurity 等）与 magpie-aws-quick（OAuth 账户与代理线程会话）：整目录不清理，仅进入卸载 dataRoots。~/.aws 为 AWS 共享配置不进入本插件；App Support/amazon-q 属已下线的旧版 Amazon Q CLI（本机已无 Amazon Q.app），不清理也不卸载。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "amazon-quick-http-cache",
+          "displayName": "网络缓存（App Support/quickwork/Cache）",
+          "path": "{appSupport}/quickwork/Cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Chromium HTTP 磁盘缓存（实测 16 KB，应用闲置时体积很小）。清理后按需重新拉取静态资源与网页数据，不影响登录状态与对话数据。建议退出 Amazon Quick 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Amazon Quick 1.2.4757 (bundle ID com.amazon.QuickWork.mac, Electron app, macOS 27.2.1 arm64, 2026-12-12): ~/Library/Application Support/quickwork/Cache (16 KB observed while idle) was moved aside while the app was quit and was recreated by the app within 45s of the next launch."
+        },
+        {
+          "id": "amazon-quick-code-cache",
+          "displayName": "脚本编译缓存（App Support/quickwork/Code Cache）",
+          "path": "{appSupport}/quickwork/Code Cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "V8/JavaScript 与 WASM 编译缓存（electron-preload、js、wasm 分目录，实测 64 KB）。下次启动自动重建，仅首启动稍慢，不影响任何用户数据。建议退出 Amazon Quick 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Amazon Quick 1.2.4757 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/quickwork/Code Cache (64 KB, electron-preload/js/wasm subdirectories) was moved aside while the app was quit and was recreated by the app within 45s of the next launch."
+        },
+        {
+          "id": "amazon-quick-gpu-cache",
+          "displayName": "GPU 渲染缓存（App Support/quickwork/GPUCache）",
+          "path": "{appSupport}/quickwork/GPUCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Chromium 图形管线缓存（实测 548 KB，是 quickwork 数据目录中最大的一块可再生缓存）。重启自动重建，不影响渲染正确性与用户数据。建议退出 Amazon Quick 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Amazon Quick 1.2.4757 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/quickwork/GPUCache (548 KB) was moved aside while the app was quit and was recreated by the app within 45s of the next launch."
+        },
+        {
+          "id": "amazon-quick-dawn-graphite-cache",
+          "displayName": "Graphite 着色器缓存（App Support/quickwork/DawnGraphiteCache）",
+          "path": "{appSupport}/quickwork/DawnGraphiteCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "WebGPU Dawn 后端 Graphite 管线缓存（实测 548 KB）。清理后按需重建，不影响用户数据。建议退出 Amazon Quick 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Amazon Quick 1.2.4757 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/quickwork/DawnGraphiteCache (548 KB) was moved aside while the app was quit and was recreated by the app within 45s of the next launch."
+        },
+        {
+          "id": "amazon-quick-dawn-webgpu-cache",
+          "displayName": "WebGPU 着色器缓存（App Support/quickwork/DawnWebGPUCache）",
+          "path": "{appSupport}/quickwork/DawnWebGPUCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "WebGPU Dawn 后端着色器/管线缓存（实测 548 KB）。清理后按需重建，不影响用户数据。建议退出 Amazon Quick 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Amazon Quick 1.2.4757 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/quickwork/DawnWebGPUCache (548 KB) was moved aside while the app was quit and was recreated by the app within 45s of the next launch."
+        },
+        {
+          "id": "amazon-quick-blob-storage",
+          "displayName": "Blob 分片存储（App Support/quickwork/blob_storage）",
+          "path": "{appSupport}/quickwork/blob_storage",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Chromium 为网页 blob 数据创建的分片目录（实测为空目录，仅在使用 blob 时短暂存在分片）。清理后按需重建，不影响登录状态与会话数据。建议退出 Amazon Quick 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Amazon Quick 1.2.4757 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/quickwork/blob_storage (an empty shard directory at verification time) was moved aside while the app was quit and was recreated by the app within 45s of the next launch."
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "amazon-quick-app",
+            "displayName": "Amazon Quick 桌面应用（Amazon Quick.app，显示名 AWS Quick）",
+            "paths": [
+              "{applications}/Amazon Quick.app",
+              "{home}/Applications/Amazon Quick.app"
+            ],
+            "bundleId": "com.amazon.QuickWork.mac",
+            "processNames": [
+              "Amazon Quick",
+              "AWS Quick Helper",
+              "AWS Quick Helper (GPU)",
+              "AWS Quick Helper (Plugin)",
+              "AWS Quick Helper (Renderer)",
+              "quickwork-agent",
+              "quickwork-sandbox"
+            ]
+          }
+        ],
+        "residues": [
+          {
+            "id": "amazon-quick-residue-plist",
+            "displayName": "偏好设置残留（com.amazon.QuickWork.mac.plist）",
+            "path": "{home}/Library/Preferences/com.amazon.QuickWork.mac.plist"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "amazon-quick-data-root-app-support",
+            "displayName": "应用数据根（App Support/quickwork：Cookies、Local Storage、Session Storage、IndexedDB、Trust Tokens 为登录态与网页会话数据，window-settings.json 为窗口状态，删除不可恢复、或需重新登录；其中的 Cache/Code Cache/GPUCache/Dawn 着色器缓存/blob_storage 为可再生缓存）",
+            "path": "{appSupport}/quickwork",
+            "tier": "userData"
+          },
+          {
+            "id": "amazon-quick-data-root-magpie",
+            "displayName": "Quick 代理会话与凭据（App Support/magpie-aws-quick：oauth-sessions.json 为 OAuth 账户登录会话，thread-sessions.json 为代理线程会话，删除不可恢复、需重新登录）",
+            "path": "{appSupport}/magpie-aws-quick",
+            "tier": "credentials"
+          }
+        ]
+      }
+    }
+  }
+}
