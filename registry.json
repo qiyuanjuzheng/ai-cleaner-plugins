@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-11T10:59:26Z",
+  "generatedAt": "2026-12-12T02:28:47Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -439,6 +439,43 @@
       },
       "homepage": "https://www.deutschlandgpt.de/",
       "descriptionEn": "WKWebView network caches and the react-query persistence cache of the DeutschlandGPT desktop client (Tauri 2)"
+    },
+    {
+      "id": "devin-desktop",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Devin Desktop",
+      "description": "Devin Desktop（Cognition 出品的 Agentic IDE，基于 Windsurf/Code OSS 外壳）的可再生缓存与诊断数据：V8 代码缓存、Chromium HTTP/编译/GPU/着色器缓存、扩展扫描缓存、会话日志与崩溃转储（App Support/Devin）、URLSession 缓存与 Squirrel 更新器状态。工作区设置、扩展、聊天历史与登录态一律不清理。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "046ac5be502aa8b6ba6124048ae0664f052bef955cd8aef66722ff9c8d71fadc",
+          "bytes": 6712
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "a0513f624cd7120821afda1d387964bf60c24f3b459a966b0f10f0407afb9f13",
+          "bytes": 6686
+        },
+        "logo-dark.png": {
+          "sha256": "283f4fa74bf45db60436fe2b006e63846315b578e215d3c21d3f7f6dc4709aa4",
+          "bytes": 15116
+        },
+        "logo-light.png": {
+          "sha256": "283f4fa74bf45db60436fe2b006e63846315b578e215d3c21d3f7f6dc4709aa4",
+          "bytes": 15116
+        },
+        "manifest.json": {
+          "sha256": "44ffeb123a48e25af6629bb1670d285eaf3de0558c1312b94966caa8d2c9e456",
+          "bytes": 15186
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://devin.ai/desktop",
+      "descriptionEn": "Renewable caches and diagnostics for Devin Desktop (Cognition's Agentic IDE built on the Windsurf/Code OSS shell, Electron): V8 startup code cache (CachedData), Chromium HTTP/compile/GPU/shader caches, blob storage, extension scan caches, per-session logs and crash dumps (App Support/Devin), and the URLSession network cache plus Squirrel ShipIt updater state (Caches/com.exafunction.windsurf). Workspace settings, extensions, chat history, and login state are never cleaned."
     },
     {
       "id": "factory-desktop",
