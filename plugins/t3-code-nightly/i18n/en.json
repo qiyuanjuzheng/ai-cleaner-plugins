@@ -1,0 +1,34 @@
+{
+  "name": "T3 Code (Nightly)",
+  "description": "Renewable caches for T3 Code (Nightly) (pingdotgg/t3code's GUI for AI code agents, an Electron app distributed and self-updated through the GitHub Releases nightly channel): the preview partition's HTTP and compilation caches, the persistent GPU cache and blob shard storage (App Support/t3code-v2), plus the updater's download cache (Caches/t3code-updater). Sessions and login state (Cookies, Local Storage, IndexedDB, etc.) are never cleaned. The Nightly build shares its bundle ID and data directory with the stable app, so this plugin anchors on the Nightly app path and process names only. The app is not distributed as a Homebrew cask, so no cask uninstall entry exists.",
+  "protectedSummary": "Protects the login and session data under App Support/t3code-v2 (Cookies, Local Storage, IndexedDB, Session Storage, Service Worker, Trust Tokens, WebStorage, Local State, etc.): whole directories are never declared for cleanup and only appear as uninstall data roots. t3code-v2 is the Electron user-data directory shared by all production flavors (stable/Beta/Nightly, as fixed by the app's resolveUserDataPath), so this plugin never declares it for cleanup as a whole; ~/.t3 (the T3 server home) likewise appears only in uninstall.",
+  "rules": {
+    "t3-code-nightly-updater-cache": {
+      "displayName": "Updater download cache (Caches/t3code-updater)",
+      "explanation": "electron-updater's installer download cache (the app's own app-update.yml declares updaterCacheDirName as t3code-updater). The nightly channel ships frequently and every self-update leaves a full installer package (hundreds of MB) here — the app's largest renewable block. No user data is affected. Quit T3 Code (Nightly) before cleaning."
+    },
+    "t3-code-nightly-preview-http-cache": {
+      "displayName": "Preview partition HTTP cache (t3code-v2/Partitions/t3code-preview-*/Cache)",
+      "explanation": "Chromium HTTP disk cache of the app's built-in preview session partition (t3code-preview-<hash>; 0 KB observed while idle, grows when previewing real web apps). Preview resources are re-fetched on demand; login state and agent sessions are unaffected. Quit T3 Code (Nightly) before cleaning."
+    },
+    "t3-code-nightly-preview-code-cache": {
+      "displayName": "Preview partition compilation cache (t3code-v2/Partitions/t3code-preview-*/Code Cache)",
+      "explanation": "V8/JavaScript and WASM compilation cache inside the preview partition (js/ and wasm/ subdirectories; 16 KB observed). Rebuilt automatically on the next launch at a slightly slower first start; no user data is affected. Quit T3 Code (Nightly) before cleaning."
+    },
+    "t3-code-nightly-gpu-persistent-cache": {
+      "displayName": "Persistent GPU cache (t3code-v2/GPUPersistentCache)",
+      "explanation": "Chromium persistent GPU cache. The app itself clears every GPU cache directory (GPUCache, GrShaderCache, ShaderCache, DawnGraphiteCache, DawnWebGPUCache, GPUPersistentCache — version-gated by its gpu-cache-electron-version marker) when the Electron version changes, so the other GPU cache directories normally don't exist and only appear between versions. Rebuilt on demand; user data is unaffected. Quit T3 Code (Nightly) before cleaning."
+    },
+    "t3-code-nightly-blob-storage": {
+      "displayName": "Blob shard storage (t3code-v2/blob_storage)",
+      "explanation": "Shard directory Chromium creates for web blob data (an empty directory at verification time; shards exist only while pages use blobs). Rebuilt on demand; login state and session data are unaffected. Quit T3 Code (Nightly) before cleaning."
+    }
+  },
+  "installEntries": {
+    "t3-code-nightly-app": "T3 Code (Nightly) desktop app (T3 Code (Nightly).app)",
+    "t3-code-nightly-residue-plist": "Preferences residue (com.t3tools.t3code.plist)",
+    "t3-code-nightly-data-root-user-data": "T3 Code app data (App Support/t3code-v2: Cookies, Local Storage, IndexedDB, Session Storage, Service Worker, and Trust Tokens hold login state and agent session data — irrecoverable, sign-in required again; the stable/Beta/Nightly production flavors share this directory, so deleting it affects every installed flavor)",
+    "t3-code-nightly-data-root-recovery": "Backend crash-recovery records (App Support/t3code-backend-recovery: launch audit-token recovery records of the background backend processes, ≤512-byte JSON each, auto-consumed after a normal restart — irrecoverable)",
+    "t3-code-nightly-data-root-t3-home": "T3 server home (~/.t3: default home of the bundled t3 CLI/server, holding agent sessions and project data — irrecoverable; shared between the desktop apps and the t3 command-line toolchain, so deleting it affects all T3 tooling; the directory had not been created on the verification machine yet)"
+  }
+}
