@@ -69,6 +69,9 @@
     },
     "brew-cask:chatglm": "2026-12-04T03:49:04Z",
     "brew-cask:chatwise": "2026-12-04T03:49:04Z",
+    "brew-cask:claude-duet": {
+      "firstSeen": "2026-12-12T08:45:43Z"
+    },
     "brew-cask:cline-app": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "ad891783538c",
@@ -288,6 +291,13 @@
       "fp": "a2e4c16e4c84",
       "judgedAt": "2026-12-04T07:32:47Z",
       "reason": "自托管的 AI coding agent 守护进程，属远程访问/编排基础设施，非终端用户直接对话的客户端",
+      "verdict": "none"
+    },
+    "brew-cask:pickle-app": {
+      "firstSeen": "2026-12-12T08:45:43Z",
+      "fp": "c2527fea4a0d",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "pickle.com 实际是 AI 视频分身（会议替身/虚拟摄像头）类产品，并非聊天或编程客户端，不在支持范围",
       "verdict": "none"
     },
     "brew-cask:poe": "2026-12-04T03:49:04Z",
@@ -803,7 +813,13 @@
     },
     "npm:@dash0/agent-skills": "2026-12-04T00:50:55Z",
     "npm:@dbx-app/mcp-server": "2026-12-04T00:50:55Z",
-    "npm:@deepseek-harness-tui/dsh-tui": "2026-12-04T00:50:55Z",
+    "npm:@deepseek-harness-tui/dsh-tui": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "1707f2e900db",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "DeepSeek Harness 的 TUI 前端插件（dsh-plugin），客户端本体是 deepseek-harness 桌面应用（已单独判定），无需为其建独立插件",
+      "verdict": "none"
+    },
     "npm:@didit-protocol/mcp-server": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -836,7 +852,11 @@
       "firstSeen": "2026-12-08T05:41:39Z"
     },
     "npm:@genie-react/cli": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "b5a4141ab535",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "供编程 agent 调用的 React 验证/调试工具，本身不是客户端",
+      "verdict": "none"
     },
     "npm:@genspark/gencode": "2026-12-04T00:50:55Z",
     "npm:@genspark/gencode-darwin-arm64": "2026-12-04T00:50:55Z",
@@ -876,7 +896,13 @@
     "npm:@hagicode/cli": {
       "firstSeen": "2026-12-04T23:53:54Z"
     },
-    "npm:@halcyonlabs/app": "2026-12-04T00:50:55Z",
+    "npm:@halcyonlabs/app": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "5b209881a251",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "仅为 Moonlet 桌面应用的 npx 启动器包，主体疑似多 agent 工作台，缺乏它是直接对话客户端的证据",
+      "verdict": "none"
+    },
     "npm:@hasna/domains": "2026-12-04T00:50:55Z",
     "npm:@hasna/emails": "2026-12-04T00:50:55Z",
     "npm:@hasna/files": "2026-12-04T00:50:55Z",
@@ -1111,7 +1137,13 @@
     "npm:@mushi-mushi/web": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
-    "npm:@nanmicoder/dsh-agent-teams": "2026-12-04T00:50:55Z",
+    "npm:@nanmicoder/dsh-agent-teams": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "c7699aa7392e",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "DeepSeek Harness 的多 agent 协作编排插件，属编排面板/插件而非客户端",
+      "verdict": "none"
+    },
     "npm:@nano-step/nano-brain": {
       "firstSeen": "2026-12-05T23:14:31Z"
     },
@@ -1138,7 +1170,13 @@
     "npm:@nxuss/lemma": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
-    "npm:@oatnil/ud": "2026-12-04T00:50:55Z",
+    "npm:@oatnil/ud": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "ee4662b0b7b3",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "任务/笔记/报销类自托管工作区的管理 CLI，AI agent 只是从任务评论派发的附属功能，不是聊天客户端",
+      "verdict": "none"
+    },
     "npm:@office-open/docx": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "e0068ad2b4ef",
@@ -1417,7 +1455,13 @@
     "npm:ai-trust": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
-    "npm:aiplug": "2026-12-04T00:50:55Z",
+    "npm:aiplug": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "b0643e36f1db",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "统一多 provider 的 OpenAI 兼容 API 网关/运行时库，属基础设施而非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:aiterm-mcp": "2026-12-04T00:50:55Z",
     "npm:akm-cli": "2026-12-04T00:50:55Z",
     "npm:akm-opencode": {
@@ -1676,7 +1720,11 @@
     "npm:jeo-code": "2026-12-04T00:50:55Z",
     "npm:juno-cua": "2026-12-04T00:50:55Z",
     "npm:kiku-agent": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "73c06cad8a45",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "同时是 MCP server 的粉丝向小众终端 agent，缺乏产生大量会话/缓存数据的证据，需下次复核",
+      "verdict": "none"
     },
     "npm:lacy": "2026-12-04T00:50:55Z",
     "npm:lazycow": {
@@ -1690,7 +1738,13 @@
       "verdict": "none"
     },
     "npm:local-mcp": "2026-12-04T00:50:55Z",
-    "npm:loki-mode": "2026-12-04T00:50:55Z",
+    "npm:loki-mode": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "ecfcb60533e7",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "基于 Claude Code 的多 agent 编排/自动化框架，属编排库而非客户端",
+      "verdict": "none"
+    },
     "npm:lousho": "2026-12-04T00:50:55Z",
     "npm:mcp-tenant-isolation": "2026-12-04T00:50:55Z",
     "npm:metaharness": {
@@ -1806,7 +1860,13 @@
       "reason": "Pi 编程助手的扩展包，本身不是独立客户端",
       "verdict": "none"
     },
-    "npm:pi-simplify": "2026-12-04T00:50:55Z",
+    "npm:pi-simplify": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2f6cd7680d73",
+      "judgedAt": "2026-12-12T08:49:25Z",
+      "reason": "已内置客户端 Pi 的扩展包，本身不是独立客户端",
+      "verdict": "none"
+    },
     "npm:pi-tuck": "2026-12-04T00:50:55Z",
     "npm:pi-until-loop": "2026-12-04T00:50:55Z",
     "npm:pi-web-ui": "2026-12-04T00:50:55Z",
@@ -1916,11 +1976,11 @@
     },
     "brew-cask:codex": {
       "clientId": "codex",
-      "version": "0.177.0"
+      "version": "0.177.3"
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
-      "version": "1.0.124"
+      "version": "1.0.125"
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
@@ -1928,7 +1988,7 @@
     },
     "brew-cask:ollama-app": {
       "clientId": "ollama",
-      "version": "0.40.21"
+      "version": "0.40.22"
     },
     "brew-cask:warp": {
       "clientId": "warp",
@@ -1964,19 +2024,19 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.50"
+      "version": "sdk-typescript-v0.1.51"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
-      "version": "v1.9.1"
+      "version": "v1.10.0"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
-      "version": "v1.9.1"
+      "version": "v1.10.0"
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
-      "version": "v1.0.124"
+      "version": "v1.0.125"
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -1984,23 +2044,23 @@
     },
     "github-release:openai/codex": {
       "clientId": "codex",
-      "version": "rust-v0.177.1"
+      "version": "rust-v0.177.3"
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.8"
+      "version": "v2026.12.10"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.341"
+      "version": "2.1.346"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
-      "version": "1.9.1"
+      "version": "1.10.0"
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
-      "version": "1.0.124"
+      "version": "1.0.125"
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2012,19 +2072,19 @@
     },
     "npm:@openai/codex": {
       "clientId": "codex",
-      "version": "0.177.1"
+      "version": "0.177.3"
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.29.9"
+      "version": "0.29.10"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1796961643-g2f103c"
+      "version": "0.0.1797062441-ga02fa1"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.8"
+      "version": "2026.12.10"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2036,5 +2096,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T08:34:31Z"
+  "updatedAt": "2026-12-12T08:49:25Z"
 }
