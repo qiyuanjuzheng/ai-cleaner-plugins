@@ -1,0 +1,222 @@
+{
+  "$schema": "../../protocol/client-pack-v1.schema.json",
+  "schemaVersion": "1.0",
+  "id": "devin-desktop",
+  "kind": "client",
+  "version": "1.0.0",
+  "minCoreVersion": "2.0.0",
+  "name": "Devin Desktop",
+  "author": "qiyuanjuzheng",
+  "homepage": "https://devin.ai/desktop",
+  "description": "Devin Desktop（Cognition 出品的 Agentic IDE，基于 Windsurf/Code OSS 外壳）的可再生缓存与诊断数据：V8 代码缓存、Chromium HTTP/编译/GPU/着色器缓存、扩展扫描缓存、会话日志与崩溃转储（App Support/Devin）、URLSession 缓存与 Squirrel 更新器状态。工作区设置、扩展、聊天历史与登录态一律不清理。",
+  "protectedSummary": "保护 App Support/Devin 下的用户数据（User/ 设置、globalStorage、workspaceStorage、History、snippets、Backups，Cookies 等登录态与 machineid）与 ~/.devin（extensions/、argv.json）：整目录不声明清理，仅出现在卸载 dataRoots。~/.codeium/windsurf 是 Devin 语言服务器与 Windsurf 编辑器共享的索引数据库根，不清理也不进入卸载。",
+  "platforms": {
+    "macos": {
+      "rules": [
+        {
+          "id": "devin-cached-data",
+          "displayName": "V8 代码缓存（App Support/Devin/CachedData）",
+          "path": "{appSupport}/Devin/CachedData",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "V8/Node 的启动代码缓存，以构建 commit 哈希命名（a165b2eb…），实测 54 MB，是 Devin 数据目录中最大的一块。升级版本后旧哈希目录失效残留；清理后下次启动重建，仅首启动稍慢，不影响任何用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 (cask commit a165b2eb0a68542b92a3c89cc68b4700e819a409, bundle ID com.exafunction.windsurf, Code OSS base 1.141.2) on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/CachedData (54 MB, one directory keyed by the build commit hash) was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-http-cache",
+          "displayName": "网络缓存（App Support/Devin/Cache）",
+          "path": "{appSupport}/Devin/Cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Chromium HTTP 磁盘缓存。清理后按需重新拉取静态资源与网页数据，不影响工作区设置与登录状态。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/Cache was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-code-cache",
+          "displayName": "脚本编译缓存（App Support/Devin/Code Cache）",
+          "path": "{appSupport}/Devin/Code Cache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "V8/JavaScript 与 WASM 编译缓存（js、wasm）。下次启动自动重建，仅首启动稍慢，不影响任何用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/Code Cache was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-gpu-cache",
+          "displayName": "GPU 渲染缓存（App Support/Devin/GPUCache）",
+          "path": "{appSupport}/Devin/GPUCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Chromium 图形管线缓存（实测约 548 KB）。重启自动重建，不影响渲染正确性与用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/GPUCache was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-dawn-graphite-cache",
+          "displayName": "Graphite 着色器缓存（App Support/Devin/DawnGraphiteCache）",
+          "path": "{appSupport}/Devin/DawnGraphiteCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "WebGPU Dawn 后端 Graphite 管线缓存（实测约 548 KB）。清理后按需重建，不影响用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/DawnGraphiteCache was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-dawn-webgpu-cache",
+          "displayName": "WebGPU 着色器缓存（App Support/Devin/DawnWebGPUCache）",
+          "path": "{appSupport}/Devin/DawnWebGPUCache",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "WebGPU Dawn 后端着色器缓存（实测约 548 KB）。清理后按需重建，不影响用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/DawnWebGPUCache was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-blob-storage",
+          "displayName": "Blob 分片存储（App Support/Devin/blob_storage）",
+          "path": "{appSupport}/Devin/blob_storage",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Chromium 为网页 blob 数据创建的分片目录，仅在页面使用 blob 时短暂存在。清理后按需重建，不影响工作区与登录状态。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/blob_storage was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-cached-profiles",
+          "displayName": "扩展扫描缓存（App Support/Devin/CachedProfilesData）",
+          "path": "{appSupport}/Devin/CachedProfilesData",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "扩展系统的扫描结果缓存（__default__profile__/extensions.builtin.cache、extensions.user.en.cache 等）。下次启动重新扫描重建，仅首启动稍慢，不删除任何已安装扩展。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/CachedProfilesData holds __default__profile__/extensions.builtin(.en).cache and extensions.user.en.cache scan results; the directory was moved aside while the app was quit and was recreated by the app within 30s of the next launch, with ~/.devin/extensions/extensions.json untouched."
+        },
+        {
+          "id": "devin-logs",
+          "displayName": "会话日志（App Support/Devin/logs）",
+          "path": "{appSupport}/Devin/logs",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "按会话时间戳命名的运行日志目录（如 20261212T095837/ 下 network-shared.log、editSessions.log、userDataSync.log 等）。日志随后续会话重建，仅影响排障历史，不影响任何用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/logs holds per-session timestamped directories (20261212T095837 with network-shared.log, editSessions.log, userDataSync.log); the directory was moved aside while the app was quit and was recreated with a fresh session directory within 30s of the next launch."
+        },
+        {
+          "id": "devin-crashpad",
+          "displayName": "崩溃转储（App Support/Devin/Crashpad）",
+          "path": "{appSupport}/Devin/Crashpad",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Crashpad 崩溃收集器目录（reports/pending/completed/attachments 与 settings.dat），是应用 chrome_crashpad_handler 进程的 --database 目标。清理后目录按需重建，仅丢失本地崩溃记录。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Application Support/Devin/Crashpad (attachments, completed, new, pending, settings.dat) is the --database target of the app's chrome_crashpad_handler process; the directory was moved aside while the app was quit and was recreated by the app within 30s of the next launch."
+        },
+        {
+          "id": "devin-urlsession-cache",
+          "displayName": "URLSession 网络缓存（Caches/com.exafunction.windsurf）",
+          "path": "{caches}/com.exafunction.windsurf",
+          "category": "cache",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "macOS 网络栈为应用创建的 URLSession HTTP 缓存（Cache.db 及附属 -shm/-wal，bundle ID 命名沿用 Windsurf 外壳的 com.exafunction.windsurf）。清理后按需重建，不影响工作区与登录状态。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Caches/com.exafunction.windsurf (Cache.db + Cache.db-shm + Cache.db-wal) appears after launch; the bundle-id-named directory is the OS URLSession cache and the directory was moved aside while the app was quit and was recreated within 30s of the next launch."
+        },
+        {
+          "id": "devin-shipit-cache",
+          "displayName": "Squirrel 更新器状态（Caches/com.exafunction.windsurf.ShipIt）",
+          "path": "{caches}/com.exafunction.windsurf.ShipIt",
+          "category": "logs",
+          "mode": "directory",
+          "recommendation": "recommended",
+          "explanation": "Squirrel macOS 更新框架（ShipIt）的暂存与运行状态目录（update.* 临时目录；应用自更新走 windsurf-stable.codeium.com 通道）。清理后下次更新检查时重建，不影响应用本体与用户数据。建议退出 Devin 后再清理。",
+          "verification": "source",
+          "evidence": "Verified with the official Devin Desktop 3.14.30833 on macOS 27.2.1 arm64 (2026-12-12): ~/Library/Caches/com.exafunction.windsurf.ShipIt (update.xAZjJSb staging directory) appears after launch; the bundle's Squirrel.framework and the in-bundle product.json (updateUrl windsurf-stable.codeium.com) drive the updater, and the directory was moved aside while the app was quit and was recreated within 30s of the next launch."
+        }
+      ],
+      "uninstall": {
+        "apps": [
+          {
+            "id": "devin-app",
+            "displayName": "Devin 桌面应用（Devin.app）",
+            "paths": [
+              "{applications}/Devin.app",
+              "{home}/Applications/Devin.app"
+            ],
+            "bundleId": "com.exafunction.windsurf",
+            "processNames": [
+              "Devin",
+              "Devin Helper",
+              "Devin Helper (GPU)",
+              "Devin Helper (Plugin)",
+              "Devin Helper (Renderer)",
+              "devin-desktop"
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "devin-brew-cask",
+            "displayName": "Homebrew cask：devin-desktop（同时安装 devin-desktop 命令行入口）",
+            "manager": "brew",
+            "name": "devin-desktop",
+            "kind": "cask"
+          }
+        ],
+        "residues": [
+          {
+            "id": "devin-residue-plist",
+            "displayName": "偏好设置残留（com.exafunction.windsurf.plist）",
+            "path": "{home}/Library/Preferences/com.exafunction.windsurf.plist"
+          },
+          {
+            "id": "devin-residue-url-cache",
+            "displayName": "URLSession 网络缓存（Caches/com.exafunction.windsurf）",
+            "path": "{caches}/com.exafunction.windsurf"
+          },
+          {
+            "id": "devin-residue-shipit",
+            "displayName": "Squirrel 更新器状态（Caches/com.exafunction.windsurf.ShipIt）",
+            "path": "{caches}/com.exafunction.windsurf.ShipIt"
+          },
+          {
+            "id": "devin-residue-httpstorages",
+            "displayName": "HTTPStorages 网络元数据（HTTPStorages/com.exafunction.windsurf）",
+            "path": "{home}/Library/HTTPStorages/com.exafunction.windsurf"
+          },
+          {
+            "id": "devin-residue-binarycookies",
+            "displayName": "HTTPStorages Cookie 元数据（HTTPStorages/com.exafunction.windsurf.binarycookies）",
+            "path": "{home}/Library/HTTPStorages/com.exafunction.windsurf.binarycookies"
+          }
+        ],
+        "dataRoots": [
+          {
+            "id": "devin-data-root-app-support",
+            "displayName": "应用数据根（App Support/Devin：User/ 设置、globalStorage、workspaceStorage、History、snippets、chatLanguageModels.json 与 Backups 未保存文件为用户数据，Cookies/Local Storage/Session Storage/Trust Tokens 为登录态，machineid 为设备标识，删除不可恢复；其中的 Cache/Code Cache/GPU 与 Dawn 着色器缓存/CachedData/CachedProfilesData/blob_storage/logs/Crashpad 为可再生缓存）",
+            "path": "{appSupport}/Devin",
+            "tier": "userData"
+          },
+          {
+            "id": "devin-data-root-dot-devin",
+            "displayName": "用户扩展与配置根（~/.devin：extensions/ 用户已安装扩展、argv.json 常驻 CLI 参数配置；删除不可恢复，扩展需重新安装）",
+            "path": "{home}/.devin",
+            "tier": "userData"
+          }
+        ]
+      }
+    }
+  }
+}
