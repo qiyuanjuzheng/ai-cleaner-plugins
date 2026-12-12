@@ -1,0 +1,37 @@
+{
+  "name": "Amazon Quick",
+  "description": "Renewable caches and diagnostics for Amazon Quick (AWS's Agentic AI workspace desktop assistant, also called AWS Quick, an Electron app): Chromium HTTP cache, V8/WASM compilation cache, GPU and Dawn/WebGPU shader caches, and blob shard storage (App Support/quickwork). Sessions and login state (Cookies, Local Storage, Session Storage, IndexedDB, Trust Tokens) and the Quick agent's OAuth sessions (App Support/magpie-aws-quick) are never cleaned. The app is not distributed as a Homebrew cask, so no cask uninstall entry exists.",
+  "protectedSummary": "Protects the Chromium login and session data under App Support/quickwork (Cookies, Local Storage, Session Storage, IndexedDB, Trust Tokens, TransportSecurity, Network Persistent State, WebStorage, SharedStorage, Preferences, and window-settings.json window state) and App Support/magpie-aws-quick (the Quick agent's OAuth account sessions in oauth-sessions.json and thread sessions in thread-sessions.json): whole directories are never declared for cleanup and only appear as uninstall data roots. ~/.aws is shared AWS configuration and is not part of this plugin. ~/Library/Application Support/amazon-q was verified to belong to the retired legacy Amazon Q CLI (no Amazon Q.app exists on this machine; its shell snippets reference a dead ~/.local/bin/q, and the Quick app bundle never references it), so it is neither cleaned nor included in uninstall.",
+  "rules": {
+    "amazon-quick-http-cache": {
+      "displayName": "Network cache (App Support/quickwork/Cache)",
+      "explanation": "Chromium HTTP disk cache (16 KB observed — small while the app is idle). Static assets and web data are re-fetched on demand; login state and conversations are unaffected. Quit Amazon Quick before cleaning."
+    },
+    "amazon-quick-code-cache": {
+      "displayName": "Script compilation cache (App Support/quickwork/Code Cache)",
+      "explanation": "V8/JavaScript and WASM compilation cache (electron-preload, js, wasm subdirectories; 64 KB observed). Rebuilt on the next launch at a slightly slower first start; no user data is affected. Quit Amazon Quick before cleaning."
+    },
+    "amazon-quick-gpu-cache": {
+      "displayName": "GPU rendering cache (App Support/quickwork/GPUCache)",
+      "explanation": "Chromium graphics pipeline cache (548 KB observed — the largest renewable block in the quickwork data directory). Rebuilt automatically; rendering correctness and user data are unaffected. Quit Amazon Quick before cleaning."
+    },
+    "amazon-quick-dawn-graphite-cache": {
+      "displayName": "Graphite shader cache (App Support/quickwork/DawnGraphiteCache)",
+      "explanation": "WebGPU Dawn backend Graphite pipeline cache (548 KB observed). Rebuilt on demand; user data is unaffected. Quit Amazon Quick before cleaning."
+    },
+    "amazon-quick-dawn-webgpu-cache": {
+      "displayName": "WebGPU shader cache (App Support/quickwork/DawnWebGPUCache)",
+      "explanation": "WebGPU Dawn backend shader/pipeline cache (548 KB observed). Rebuilt on demand; user data is unaffected. Quit Amazon Quick before cleaning."
+    },
+    "amazon-quick-blob-storage": {
+      "displayName": "Blob shard storage (App Support/quickwork/blob_storage)",
+      "explanation": "Shard directory Chromium creates for web blob data (an empty directory at verification time; shards exist only while pages use blobs). Rebuilt on demand; login state and session data are unaffected. Quit Amazon Quick before cleaning."
+    }
+  },
+  "installEntries": {
+    "amazon-quick-app": "Amazon Quick desktop app (Amazon Quick.app, displayed as AWS Quick)",
+    "amazon-quick-residue-plist": "Preferences residue (com.amazon.QuickWork.mac.plist)",
+    "amazon-quick-data-root-app-support": "App data root (App Support/quickwork: Cookies, Local Storage, Session Storage, IndexedDB, and Trust Tokens are login state and web session data; window-settings.json is window state — irrecoverable, sign-in required again; the Cache/Code Cache/GPUCache/Dawn shader caches/blob_storage inside it are renewable caches)",
+    "amazon-quick-data-root-magpie": "Quick agent sessions & credentials (App Support/magpie-aws-quick: oauth-sessions.json holds OAuth account sign-in sessions, thread-sessions.json holds agent thread sessions — irrecoverable, sign-in required again)"
+  }
+}

@@ -27,6 +27,7 @@ The community marketplace in the desktop app reads [`registry.json`](registry.js
 | [`orca`](plugins/orca/) | `client` | macOS | Orca (stablyai desktop agent platform, Electron) rendering/shader caches, app logs & crash dumps, Squirrel self-update download cache & uninstall (agent session history, ai-vault and bot data protected) |
 | [`devin-cli`](plugins/devin-cli/) | `client` | macOS | Devin CLI (Cognition terminal coding agent, Rust) per-run session logs, helper-tool cache & telemetry state, uninstall (user config.json, sessions.db session history and MCP OAuth credentials protected) |
 | [`devin-desktop`](plugins/devin-desktop/) | `client` | macOS | Devin Desktop (Cognition Agentic IDE, Windsurf/Code OSS shell) V8 & Chromium caches, extension scan caches, session logs & crash dumps, URLSession cache & Squirrel updater state, uninstall (workspace settings, extensions, chat history and login state protected; shared `~/.codeium/windsurf` untouched) |
+| [`amazon-quick`](plugins/amazon-quick/) | `client` | macOS | Amazon Quick (AWS Agentic AI workspace desktop assistant, Electron) Chromium HTTP/compile/GPU/shader caches & blob storage, uninstall (login state, web session data and the Quick agent's OAuth/thread sessions protected; legacy Amazon Q CLI residue explicitly excluded) |
 
 See [Plugin logo sources](SOURCES.md) for attribution.
 
