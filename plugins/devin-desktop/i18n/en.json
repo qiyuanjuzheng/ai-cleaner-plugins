@@ -1,0 +1,66 @@
+{
+  "name": "Devin Desktop",
+  "description": "Renewable caches and diagnostics for Devin Desktop (Cognition's Agentic IDE built on the Windsurf/Code OSS shell, Electron): V8 startup code cache (CachedData), Chromium HTTP/compile/GPU/shader caches, blob storage, extension scan caches, per-session logs and crash dumps (App Support/Devin), and the URLSession network cache plus Squirrel ShipIt updater state (Caches/com.exafunction.windsurf). Workspace settings, extensions, chat history, and login state are never cleaned.",
+  "protectedSummary": "Protects the user data under App Support/Devin (User/ settings, globalStorage, workspaceStorage, History, snippets, chatLanguageModels.json, Backups of unsaved files, plus Cookies/Local Storage/Session Storage/Trust Tokens login state and machineid) and ~/.devin (user-installed extensions/, argv.json CLI args config): whole directories are never declared for cleanup and only appear as uninstall data roots. ~/.codeium/windsurf/ is the Devin language server's indexing/context database root and is also shared with the Windsurf editor, so it is neither declared for cleanup nor included in uninstall. Preferences plist and HTTPStorages are removed by uninstall only.",
+  "rules": {
+    "devin-cached-data": {
+      "displayName": "V8 startup code cache (App Support/Devin/CachedData)",
+      "explanation": "V8/Node startup code cache keyed by the build commit hash (a165b2eb…), ~54 MB observed — the largest block in the Devin data directory. Old hash directories are stranded after upgrades; rebuilt on the next launch at a slightly slower first start, no user data affected. Quit Devin before cleaning."
+    },
+    "devin-http-cache": {
+      "displayName": "Network cache (App Support/Devin/Cache)",
+      "explanation": "Chromium HTTP disk cache. Static assets and web data are re-fetched on demand; workspace settings and login state are unaffected. Quit Devin before cleaning."
+    },
+    "devin-code-cache": {
+      "displayName": "Script compilation cache (App Support/Devin/Code Cache)",
+      "explanation": "V8/JavaScript and WASM compilation cache (js, wasm). Rebuilt on the next launch at a slightly slower first start; no user data is affected. Quit Devin before cleaning."
+    },
+    "devin-gpu-cache": {
+      "displayName": "GPU rendering cache (App Support/Devin/GPUCache)",
+      "explanation": "Chromium graphics pipeline cache (~548 KB observed). Rebuilt automatically; rendering correctness and user data are unaffected. Quit Devin before cleaning."
+    },
+    "devin-dawn-graphite-cache": {
+      "displayName": "Graphite shader cache (App Support/Devin/DawnGraphiteCache)",
+      "explanation": "WebGPU Dawn backend Graphite pipeline cache (~548 KB observed). Rebuilt on demand; user data is unaffected. Quit Devin before cleaning."
+    },
+    "devin-dawn-webgpu-cache": {
+      "displayName": "WebGPU shader cache (App Support/Devin/DawnWebGPUCache)",
+      "explanation": "WebGPU Dawn backend shader/pipeline cache (~548 KB observed). Rebuilt on demand; user data is unaffected. Quit Devin before cleaning."
+    },
+    "devin-blob-storage": {
+      "displayName": "Blob shard storage (App Support/Devin/blob_storage)",
+      "explanation": "Shard directory Chromium creates for web blob data, only present while pages use blobs. Rebuilt on demand; workspace state and login state are unaffected. Quit Devin before cleaning."
+    },
+    "devin-cached-profiles": {
+      "displayName": "Extension scan caches (App Support/Devin/CachedProfilesData)",
+      "explanation": "Extension system scan-result caches (__default__profile__/extensions.builtin.cache, extensions.user.en.cache, etc.). Rescanned and rebuilt on the next launch at a slightly slower first start; no installed extension is deleted. Quit Devin before cleaning."
+    },
+    "devin-logs": {
+      "displayName": "Session logs (App Support/Devin/logs)",
+      "explanation": "Per-session timestamped run log directories (e.g. 20261212T095837/ with network-shared.log, editSessions.log, userDataSync.log). Logs rebuild during subsequent sessions; only troubleshooting history is lost. Quit Devin before cleaning."
+    },
+    "devin-crashpad": {
+      "displayName": "Crash dumps (App Support/Devin/Crashpad)",
+      "explanation": "Crashpad collector directory (reports/pending/completed/attachments plus settings.dat); it is the --database target of the app's chrome_crashpad_handler process. Rebuilt on demand; only local crash records are lost. Quit Devin before cleaning."
+    },
+    "devin-urlsession-cache": {
+      "displayName": "URLSession network cache (Caches/com.exafunction.windsurf)",
+      "explanation": "URLSession HTTP cache created by the OS network stack for the app (Cache.db plus -shm/-wal; the bundle-id name com.exafunction.windsurf is inherited from the Windsurf shell). Rebuilt on demand; workspace state and login state are unaffected. Quit Devin before cleaning."
+    },
+    "devin-shipit-cache": {
+      "displayName": "Squirrel updater state (Caches/com.exafunction.windsurf.ShipIt)",
+      "explanation": "Staging and run state of the Squirrel macOS updater framework (ShipIt; update.* temp directories; self-updates flow through the windsurf-stable.codeium.com channel). Rebuilt at the next update check; the app itself and user data are unaffected. Quit Devin before cleaning."
+    }
+  },
+  "installEntries": {
+    "devin-app": "Devin desktop app (Devin.app)",
+    "devin-brew-cask": "Homebrew cask: devin-desktop (also installs the devin-desktop CLI entry point)",
+    "devin-residue-plist": "Preferences residue (com.exafunction.windsurf.plist)",
+    "devin-residue-url-cache": "URLSession network cache (Caches/com.exafunction.windsurf)",
+    "devin-residue-shipit": "Squirrel updater state (Caches/com.exafunction.windsurf.ShipIt)",
+    "devin-residue-httpstorages": "HTTPStorages network metadata (HTTPStorages/com.exafunction.windsurf)",
+    "devin-residue-binarycookies": "HTTPStorages cookie metadata (HTTPStorages/com.exafunction.windsurf.binarycookies)",
+    "devin-data-root-app-support": "App data root (App Support/Devin: User/ settings, globalStorage, workspaceStorage, History, snippets, chatLanguageModels.json, and Backups of unsaved files are user data; Cookies/Local Storage/Session Storage/Trust Tokens are login state; machineid is the device identity — irrecoverable; the Cache/Code Cache/GPU and Dawn shader caches/CachedData/CachedProfilesData/blob_storage/logs/Crashpad inside it are renewable caches)",
+    "devin-data-root-dot-devin": "User extensions & config root (~/.devin: extensions/ user-installed extensions, argv.json persistent CLI args config; irrecoverable, extensions must be reinstalled)"
+  }
+}
