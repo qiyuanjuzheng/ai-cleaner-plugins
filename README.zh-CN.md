@@ -25,6 +25,8 @@ AI Cleaner 桌面端的「客户端插件 → 社区市场」读取本仓库的 
 | [`opencat`](plugins/opencat/) | `client` | macOS | OpenCat 桌面 AI 聊天客户端（原生）的 URL 网络缓存、Crashlytics 与 StoreKit/RevenueCat 元数据缓存、新手引导 tips 存储与卸载（会话主库与 iCloud 数据受保护） |
 | [`cmd`](plugins/cmd/) | `client` | macOS | cmd（getcmd.dev，Xcode 内 AI 编程助手）的 URL 网络缓存与应用日志、Bugsnag 诊断存储与卸载（会话历史数据库与登录态受保护） |
 | [`orca`](plugins/orca/) | `client` | macOS | Orca（stablyai 桌面 agent 平台，Electron）的渲染/着色器缓存、应用日志与崩溃转储、Squirrel 自更新缓存与卸载（agent 会话历史、ai-vault 与 bot 数据受保护） |
+| [`devin-cli`](plugins/devin-cli/) | `client` | macOS | Devin CLI（Cognition 官方终端编码代理，Rust 实现）的会话运行日志、辅助工具缓存与遥测状态及卸载（用户 config.json、sessions.db 会话历史与 MCP OAuth 凭据受保护） |
+
 
 图标来源及署名见 [SOURCES.md](SOURCES.md)。
 

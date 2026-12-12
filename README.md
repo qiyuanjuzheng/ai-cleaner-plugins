@@ -25,6 +25,8 @@ The community marketplace in the desktop app reads [`registry.json`](registry.js
 | [`opencat`](plugins/opencat/) | `client` | macOS | OpenCat desktop AI chat client (native) URLSession network caches, Crashlytics & StoreKit/RevenueCat metadata caches, TipKit onboarding store & uninstall (conversation store and iCloud data protected) |
 | [`cmd`](plugins/cmd/) | `client` | macOS | cmd (AI assistant for development in Xcode, getcmd.dev) URLSession network caches & app logs, Bugsnag diagnostics storage & uninstall (chat history database and login state protected) |
 | [`orca`](plugins/orca/) | `client` | macOS | Orca (stablyai desktop agent platform, Electron) rendering/shader caches, app logs & crash dumps, Squirrel self-update download cache & uninstall (agent session history, ai-vault and bot data protected) |
+| [`devin-cli`](plugins/devin-cli/) | `client` | macOS | Devin CLI (Cognition terminal coding agent, Rust) per-run session logs, helper-tool cache & telemetry state, uninstall (user config.json, sessions.db session history and MCP OAuth credentials protected) |
+
 
 See [Plugin logo sources](SOURCES.md) for attribution.
 

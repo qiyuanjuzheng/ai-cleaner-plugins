@@ -1,0 +1,22 @@
+{
+  "name": "Devin CLI",
+  "description": "Renewable diagnostics for Devin CLI (Cognition's official terminal coding agent, a Rust binary): per-run session logs (~/.local/share/devin/cli/logs) plus the tool cache and telemetry state (~/.cache/devin). User config.json, sessions.db session history, and MCP OAuth credentials are never cleaned.",
+  "protectedSummary": "Protects ~/.config/devin/config.json (user-wide defaults and global AGENTS.md rules), the sessions.db session history and mcp/oauth credentials under ~/.local/share/devin: none are declared for cleanup and they only appear as uninstall data roots. The .devin/ directory inside your projects is team configuration committed to the repo and is never touched; ~/.devin belongs to Devin Desktop and is not part of this pack.",
+  "rules": {
+    "devin-cli-logs": {
+      "displayName": "Session & run logs (~/.local/share/devin/cli/logs)",
+      "explanation": "Every command run writes a devin_YYYYMMDD-HHMMSS_PID.log diagnostic log (plus the .log-maintenance.lock maintenance lock). Logs rebuild on the next command; only troubleshooting history is affected — session records (sessions.db) and user config are untouched. No need to quit anything before cleaning."
+    },
+    "devin-cli-cache": {
+      "displayName": "Tool & telemetry cache (~/.cache/devin)",
+      "explanation": "The CLI's XDG cache root: on-demand helper tools (cli/tools/fd and similar) and telemetry_state.json. Re-provisioned and rebuilt on demand after cleaning — only the first use is slightly slower; config, session history, and login state are unaffected. No need to quit anything before cleaning."
+    }
+  },
+  "installEntries": {
+    "devin-cli-brew-cask": "Homebrew cask: devin-cli (Caskroom payload and the /opt/homebrew/bin/devin link)",
+    "devin-cli-binary": "Official install-script entry point (~/.local/bin/devin)",
+    "devin-cli-cache-residue": "Tool & telemetry cache residue (~/.cache/devin)",
+    "devin-cli-config-root": "User config root (~/.config/devin: config.json with model/permission/theme defaults and global AGENTS.md rules — deleted configs must be set up again)",
+    "devin-cli-data-root": "Session data root (~/.local/share/devin: sessions.db session history, mcp/oauth authorization credentials, installation_id device identity, plugins_cache, and logs — irrecoverable; re-login and re-authorization required)"
+  }
+}
