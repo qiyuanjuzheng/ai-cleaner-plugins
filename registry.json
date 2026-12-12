@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-12T06:05:16Z",
+  "generatedAt": "2026-12-12T06:25:10Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -62,6 +62,44 @@
       },
       "homepage": "https://alma.now/",
       "descriptionEn": "App logs, gallery cache, and the self-update download cache of the Alma desktop client (native UI + built-in alma-server)"
+    },
+    {
+      "id": "amazon-quick",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Amazon Quick",
+      "description": "Amazon Quick（AWS 出品的 Agentic AI 工作区桌面助手，用户亦称 AWS Quick，Electron 应用）的可再生缓存：Chromium HTTP/编译/GPU/Dawn 着色器缓存与 blob 分片存储（App Support/quickwork）。登录态、会话数据与 Quick 代理 OAuth 会话（magpie-aws-quick）一律不清理。非 Homebrew cask 安装，无 cask 卸载项。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "7cf828691783d5da296f4bc8fb8cd8a58695e112edc335f61a0836ffdbee0dd8",
+          "bytes": 4357
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "e5d5cbc92cec21862c988a2e9d39de848dd2a2bfee31d8b3d061bbb8d2b323b7",
+          "bytes": 4250
+        },
+        "logo-dark.png": {
+          "sha256": "97f784bcc64dfaaf924084a4e78d2354ef4978c164504542c8c4f29087660a45",
+          "bytes": 52079
+        },
+        "logo-light.png": {
+          "sha256": "97f784bcc64dfaaf924084a4e78d2354ef4978c164504542c8c4f29087660a45",
+          "bytes": 52079
+        },
+        "manifest.json": {
+          "sha256": "b683f14e84b44696118ddc09a6507873871676871474e269c2015d83a5a0c85a",
+          "bytes": 8352
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://aws.amazon.com/quick/desktop/",
+      "accentColor": "#BD01B9",
+      "descriptionEn": "Renewable caches and diagnostics for Amazon Quick (AWS's Agentic AI workspace desktop assistant, also called AWS Quick, an Electron app): Chromium HTTP cache, V8/WASM compilation cache, GPU and Dawn/WebGPU shader caches, and blob shard storage (App Support/quickwork). Sessions and login state (Cookies, Local Storage, Session Storage, IndexedDB, Trust Tokens) and the Quick agent's OAuth sessions (App Support/magpie-aws-quick) are never cleaned. The app is not distributed as a Homebrew cask, so no cask uninstall entry exists."
     },
     {
       "id": "atomcode",
