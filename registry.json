@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-12T06:25:10Z",
+  "generatedAt": "2026-12-12T13:40:20Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -851,6 +851,44 @@
       },
       "homepage": "https://github.com/code-yeongyu/senpi",
       "descriptionEn": "Debug log in Senpi's default data directory, plus machine-verified uninstall paths (npm package & the ~/.senpi user data root)"
+    },
+    {
+      "id": "t3-code-nightly",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "T3 Code (Nightly)",
+      "description": "T3 Code (Nightly)（pingdotgg/t3code 的 AI 编程代理 GUI，GitHub nightly 渠道分发的 Electron 应用）的可再生缓存：预览分区 HTTP/编译缓存、GPU 持久缓存、blob 存储（App Support/t3code-v2）与更新器下载缓存（Caches/t3code-updater）。登录态与会话数据（Cookies、IndexedDB 等）不清理。Nightly 与稳定版共用 bundle ID 与数据目录，仅按应用路径与进程名锚定。无 Homebrew cask 卸载项。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "a223f9e64b75f173c9ce2faae7a1c3aff2f2d4e5b15699a3bf073f0ddd8da051",
+          "bytes": 4839
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "4a169da2ed9315a20a5ce752d0fe23d47c8566f2dde283625145e89dca7a11a9",
+          "bytes": 4516
+        },
+        "logo-dark.png": {
+          "sha256": "9f26f913bec4ff7e76f7c53030f1c1b1f735c0b7bbdd56c224c7e26f605894c4",
+          "bytes": 47838
+        },
+        "logo-light.png": {
+          "sha256": "9f26f913bec4ff7e76f7c53030f1c1b1f735c0b7bbdd56c224c7e26f605894c4",
+          "bytes": 47838
+        },
+        "manifest.json": {
+          "sha256": "4219707b7d3ba3d329e8ee41de37a9e0a2ede1147b69d79efc316ccd3acce6bb",
+          "bytes": 9455
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://t3.codes/",
+      "accentColor": "#5B4B9E",
+      "descriptionEn": "Renewable caches for T3 Code (Nightly) (pingdotgg/t3code's GUI for AI code agents, an Electron app distributed and self-updated through the GitHub Releases nightly channel): the preview partition's HTTP and compilation caches, the persistent GPU cache and blob shard storage (App Support/t3code-v2), plus the updater's download cache (Caches/t3code-updater). Sessions and login state (Cookies, Local Storage, IndexedDB, etc.) are never cleaned. The Nightly build shares its bundle ID and data directory with the stable app, so this plugin anchors on the Nightly app path and process names only. The app is not distributed as a Homebrew cask, so no cask uninstall entry exists."
     },
     {
       "id": "workdaddy",
