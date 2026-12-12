@@ -1,6 +1,6 @@
 {
   "registryVersion": "1.0",
-  "generatedAt": "2026-12-12T02:28:47Z",
+  "generatedAt": "2026-12-12T06:05:16Z",
   "baseUrl": "https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/",
   "plugins": [
     {
@@ -439,6 +439,43 @@
       },
       "homepage": "https://www.deutschlandgpt.de/",
       "descriptionEn": "WKWebView network caches and the react-query persistence cache of the DeutschlandGPT desktop client (Tauri 2)"
+    },
+    {
+      "id": "devin-cli",
+      "kind": "client",
+      "version": "1.0.0",
+      "minCoreVersion": "2.0.0",
+      "name": "Devin CLI",
+      "description": "Devin CLI（Cognition 官方终端编码代理，Rust 实现）的可再生诊断数据：会话/运行日志（~/.local/share/devin/cli/logs）与工具缓存、遥测状态（~/.cache/devin）。config.json 用户配置、sessions.db 会话历史与 MCP OAuth 凭据一律不清理。",
+      "platforms": [
+        "macos"
+      ],
+      "hasUninstall": true,
+      "files": {
+        "i18n/en.json": {
+          "sha256": "a540a72905368beeeaa409b436451c1963477694784435e2df21e4a3490a1758",
+          "bytes": 2399
+        },
+        "i18n/zh-CN.json": {
+          "sha256": "2352720773e66350516490b923f6b9cfc73e53a28cbbd8f0ddfdc3629ff00eb7",
+          "bytes": 2207
+        },
+        "logo-dark.png": {
+          "sha256": "1edecfb1151c6f7ed2c88bef6b25d52e071c04e6077df0022b35e8594430e5ca",
+          "bytes": 15152
+        },
+        "logo-light.png": {
+          "sha256": "1edecfb1151c6f7ed2c88bef6b25d52e071c04e6077df0022b35e8594430e5ca",
+          "bytes": 15152
+        },
+        "manifest.json": {
+          "sha256": "4865ca3e7146e7b7c07a186be18792158ac84b716443e01116df95b26c25e266",
+          "bytes": 4603
+        }
+      },
+      "author": "qiyuanjuzheng",
+      "homepage": "https://docs.devin.ai/cli",
+      "descriptionEn": "Renewable diagnostics for Devin CLI (Cognition's official terminal coding agent, a Rust binary): per-run session logs (~/.local/share/devin/cli/logs) plus the tool cache and telemetry state (~/.cache/devin). User config.json, sessions.db session history, and MCP OAuth credentials are never cleaned."
     },
     {
       "id": "devin-desktop",
