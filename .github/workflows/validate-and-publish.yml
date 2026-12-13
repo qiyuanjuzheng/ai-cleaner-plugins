@@ -30,6 +30,8 @@ concurrency:
 
 env:
   REGISTRY_BASE_URL: https://raw.githubusercontent.com/qiyuanjuzheng/ai-cleaner-plugins/main/plugins/
+  # Raw Ed25519 public key (hex) pinned in the desktop host; must match REGISTRY_SIGNING_KEY.
+  REGISTRY_PUBLIC_KEY_HEX: db5a3cffdc3dea3f63e3b309136f1118a53d2c5e20c54e5b05086a9a95ee7701
 
 jobs:
   validate:
@@ -77,7 +79,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install validator dependencies
-        run: python3 -m pip install --quiet jsonschema==4.23.0
+        run: python3 -m pip install --quiet jsonschema==4.23.0 cryptography
 
       - name: Validate packs and build registry.json
         run: |
@@ -93,6 +95,8 @@ jobs:
           if-no-files-found: error
 
       - name: Commit and publish updated registry.json
+        env:
+          REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
         run: |
           CHANGED="$(python3 - <<'PY'
           import json
@@ -110,7 +114,7 @@ jobs:
               capture_output=True,
               text=True,
           )
-          if old_proc.returncode != 0:
+          if old_proc.returncode != 0 or not Path("registry.json.sig").exists():
               print("true")
           elif normalized(old_proc.stdout) != normalized(new_text):
               print("true")
@@ -125,8 +129,10 @@ jobs:
             exit 0
           fi
 
+          python3 scripts/sign-registry.py registry.json --verify-pubkey "${REGISTRY_PUBLIC_KEY_HEX}"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add registry.json
+          git add registry.json registry.json.sig
           git commit -m "chore(registry): publish updated registry.json [skip ci]"
           git push origin HEAD:main
