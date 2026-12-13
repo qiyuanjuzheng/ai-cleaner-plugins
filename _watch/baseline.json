@@ -362,8 +362,14 @@
       "firstSeen": "2026-12-06T23:20:17Z"
     },
     "github:AetherLabsAI/GameAnything": "2026-12-04T00:50:57Z",
+    "github:AgriciDaniel/prompting-master-brain": {
+      "firstSeen": "2026-12-13T06:51:49Z"
+    },
     "github:ArjunKheni/autonomous-software-agency": {
       "firstSeen": "2026-12-08T05:41:40Z"
+    },
+    "github:Carm1ne6/jailbreak-every-ai": {
+      "firstSeen": "2026-12-13T06:51:49Z"
     },
     "github:Krocean/PPHTML-BD": "2026-12-04T00:50:57Z",
     "github:Larusajs/Handoff-Check": "2026-12-04T00:50:57Z",
@@ -390,6 +396,9 @@
     },
     "github:erkamyaman/safe-anything": "2026-12-04T00:50:57Z",
     "github:eust-w/open-robotics-plugin": "2026-12-04T00:50:57Z",
+    "github:fivetaku/oheasy": {
+      "firstSeen": "2026-12-13T06:51:49Z"
+    },
     "github:iamaanahmad/everything-muse": {
       "firstSeen": "2026-12-11T08:32:13Z"
     },
@@ -411,6 +420,9 @@
     },
     "github:ozanazhuang-eng/coregold-usdt-vcc-mcp-cli-developer-toolchain-subscriptions-guide": "2026-12-04T00:50:57Z",
     "github:sherwinvishesh/clara": "2026-12-04T00:50:57Z",
+    "github:taskdeskdev/taskdesk": {
+      "firstSeen": "2026-12-13T06:51:49Z"
+    },
     "github:withabdul/eling": {
       "firstSeen": "2026-12-09T02:35:05Z"
     },
@@ -498,6 +510,9 @@
       "firstSeen": "2026-12-11T08:32:12Z"
     },
     "npm:@agimon-ai/po-ios": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-lang": {
+      "firstSeen": "2026-12-13T06:51:48Z"
+    },
     "npm:@agimon-ai/po-lang-zh": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -823,7 +838,13 @@
     "npm:@didit-protocol/mcp-server": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
-    "npm:@donmai/core": "2026-12-04T00:50:55Z",
+    "npm:@donmai/core": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "d467dc9dd9ac",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "多 agent 编排/机群管理库，属编排组件",
+      "verdict": "none"
+    },
     "npm:@doubleagent-so/agent-detector": "2026-12-04T00:50:55Z",
     "npm:@dudko.dev/agent-web": {
       "firstSeen": "2026-12-04T23:53:54Z"
@@ -905,15 +926,42 @@
     },
     "npm:@hasna/domains": "2026-12-04T00:50:55Z",
     "npm:@hasna/emails": "2026-12-04T00:50:55Z",
-    "npm:@hasna/files": "2026-12-04T00:50:55Z",
-    "npm:@hasna/mementos": "2026-12-04T00:50:55Z",
-    "npm:@hasna/projects": "2026-12-04T00:50:55Z",
-    "npm:@hasna/todos": "2026-12-04T00:50:55Z",
+    "npm:@hasna/files": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "7844af6c2d94",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "文件管理 CLI + MCP server，属周边工具",
+      "verdict": "none"
+    },
+    "npm:@hasna/mementos": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "06ebfeb47414",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "面向 agent 的记忆系统（CLI + MCP server + 库 API），属周边组件",
+      "verdict": "none"
+    },
+    "npm:@hasna/projects": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "086cd801e47f",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "项目管理 CLI + MCP server + SDK，agent 编排/周边工具",
+      "verdict": "none"
+    },
+    "npm:@hasna/todos": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "86ca9415e3aa",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "服务 coding agent 的任务管理 CLI + MCP server，属周边工具而非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@haven_ai/mcp": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
     "npm:@haven_ai/sdk": "2026-12-04T00:50:55Z",
     "npm:@haven_ai/signer": "2026-12-04T00:50:55Z",
+    "npm:@hcmai/cli": {
+      "firstSeen": "2026-12-13T06:51:48Z"
+    },
     "npm:@hcmai/sdk": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -1131,6 +1179,9 @@
     "npm:@mozilla/firefox-devtools-mcp": "2026-12-04T00:50:55Z",
     "npm:@muggleai/works": "2026-12-04T00:50:55Z",
     "npm:@mulmoclaude/core": "2026-12-04T00:50:55Z",
+    "npm:@mushi-mushi/cli": {
+      "firstSeen": "2026-12-13T06:51:48Z"
+    },
     "npm:@mushi-mushi/mcp": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -1400,7 +1451,13 @@
       "verdict": "none"
     },
     "npm:adhdev": "2026-12-04T00:50:55Z",
-    "npm:adminforth": "2026-12-04T00:50:55Z",
+    "npm:adminforth": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "99ec8c172e44",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "admin panel 开发框架（CRUD/backoffice），不是 AI 客户端",
+      "verdict": "none"
+    },
     "npm:agent-afk": "2026-12-04T00:50:55Z",
     "npm:agent-device": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1663,7 +1720,11 @@
     },
     "npm:genaicode": "2026-12-04T00:50:55Z",
     "npm:genie-react": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "e11d2745029a",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "运行在用户应用内的 React 验证/调试库，供 agent 调用，非 AI 客户端",
+      "verdict": "none"
     },
     "npm:gentle-engram": "2026-12-04T00:50:55Z",
     "npm:getpatter": "2026-12-04T00:50:55Z",
@@ -1675,7 +1736,13 @@
       "reason": "代码索引/知识图谱工具，通过 MCP 供其他 agent 使用，属于 MCP server/代码智能工具而非 AI 客户端",
       "verdict": "none"
     },
-    "npm:glm-acp-agent": "2026-12-04T00:50:55Z",
+    "npm:glm-acp-agent": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "bad2e383efa5",
+      "judgedAt": "2026-12-13T06:55:15Z",
+      "reason": "ACP 协议后端 agent，需编辑器等前端调用，属协议适配器而非直接使用的客户端",
+      "verdict": "none"
+    },
     "npm:gondi": "2026-12-04T00:50:55Z",
     "npm:graphjin": {
       "firstSeen": "2026-12-11T08:32:12Z"
@@ -1976,7 +2043,7 @@
     },
     "brew-cask:codex": {
       "clientId": "codex",
-      "version": "0.177.3"
+      "version": "0.177.4"
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
@@ -2044,7 +2111,7 @@
     },
     "github-release:openai/codex": {
       "clientId": "codex",
-      "version": "rust-v0.177.3"
+      "version": "rust-v0.177.4"
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
@@ -2072,7 +2139,7 @@
     },
     "npm:@openai/codex": {
       "clientId": "codex",
-      "version": "0.177.3"
+      "version": "0.177.4"
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
@@ -2080,7 +2147,7 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797062441-ga02fa1"
+      "version": "0.0.1797134443-g419ea7"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -2096,5 +2163,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T08:49:25Z"
+  "updatedAt": "2026-12-13T06:55:15Z"
 }
