@@ -266,7 +266,13 @@
       "verdict": "none"
     },
     "brew-cask:opencat": "2026-12-04T03:49:04Z",
-    "brew-cask:openchamber": "2026-12-04T03:49:04Z",
+    "brew-cask:openchamber": {
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "5e7f94578476",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "面向 OpenCode AI agent 的第三方桌面/Web 界面封装工具，偏配套周边 UI 而非独立客户端，保守暂不纳入。",
+      "verdict": "none"
+    },
     "brew-cask:opencode-desktop": "2026-12-04T03:49:04Z",
     "brew-cask:openhuman": "2026-12-04T03:49:04Z",
     "brew-cask:openworker": {
@@ -391,6 +397,9 @@
     "github:boracomet/ohmyGO": {
       "firstSeen": "2026-12-08T05:41:40Z"
     },
+    "github:crispens/fanqiecli": {
+      "firstSeen": "2026-12-14T07:03:10Z"
+    },
     "github:dohocanis673-source/coregold-usdt-vcc-gemini-4-hydrogen-agentic-coding-billing-guide": {
       "firstSeen": "2026-12-04T13:35:51Z"
     },
@@ -454,7 +463,11 @@
       "firstSeen": "2026-12-08T05:41:39Z"
     },
     "npm:@agentgates/cli": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "e32f9fcc151c",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "面向 AI Agent 与用户的加密货币钱包操作 CLI 工具，并非 AI 对话或编程客户端",
+      "verdict": "none"
     },
     "npm:@agentic-kit/agent-conversation": "2026-12-04T00:50:55Z",
     "npm:@agentic-kit/cli": "2026-12-04T00:50:55Z",
@@ -822,7 +835,13 @@
       "verdict": "none"
     },
     "npm:@cyanheads/pubmed-mcp-server": "2026-12-04T00:50:55Z",
-    "npm:@czottmann/pi-automode": "2026-12-04T00:50:55Z",
+    "npm:@czottmann/pi-automode": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2f95a659917b",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "已有客户端 pi 的第三方扩展包（guardrail 插件），并非独立的 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@danielsogl/lighthouse-mcp": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -987,7 +1006,13 @@
       "reason": "把 coding agent 接到 Inference.net 模型的连接器/配置工具，本身不是客户端",
       "verdict": "none"
     },
-    "npm:@ironbee-ai/cli": "2026-12-04T00:50:55Z",
+    "npm:@ironbee-ai/cli": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "3f1ada01684b",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "面向 Agent 开发的验证与浏览器测试/MCP 工具，并非终端用户直接使用的 AI 聊天或编程客户端",
+      "verdict": "none"
+    },
     "npm:@jeffs-brain/memory": "2026-12-04T00:50:55Z",
     "npm:@jmfederico/pi-web": "2026-12-04T00:50:55Z",
     "npm:@kabmo-labs/kabmo": {
@@ -1379,6 +1404,9 @@
     "npm:@telora/daemon": {
       "firstSeen": "2026-12-11T08:32:12Z"
     },
+    "npm:@testmuai/kane-cli": {
+      "firstSeen": "2026-12-14T07:03:09Z"
+    },
     "npm:@thothdev/pink": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
@@ -1480,7 +1508,13 @@
       "reason": "供 agent 使用的网页注解 UI 组件库，非客户端",
       "verdict": "none"
     },
-    "npm:agentcat": "2026-12-04T00:50:55Z",
+    "npm:agentcat": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "1b02e98af11d",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "用于追踪 MCP 服务器与 Agent 工具调用的分析/可观测性 SDK，并非终端 AI 客户端",
+      "verdict": "none"
+    },
     "npm:agentfootprint": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "3b0e98fb09d5",
@@ -1575,7 +1609,13 @@
       "reason": "用于构建聊天机器人与 AI agent 的多平台 TypeScript SDK，不是终端 AI 客户端。",
       "verdict": "none"
     },
-    "npm:chat-adapter-zaileys": "2026-12-04T00:50:55Z",
+    "npm:chat-adapter-zaileys": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "53187db5115c",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "Chat SDK 的 WhatsApp 平台适配器库，属于开发框架/适配器而非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:chat-agent-toolkit": "2026-12-04T00:50:55Z",
     "npm:claude-all-config": "2026-12-04T00:50:55Z",
     "npm:clavue-v1": "2026-12-04T00:50:55Z",
@@ -1653,6 +1693,9 @@
     "npm:dsh-code-security": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
+    "npm:dsh-drawai": {
+      "firstSeen": "2026-12-14T07:03:09Z"
+    },
     "npm:dsh-email": "2026-12-04T00:50:55Z",
     "npm:dsh-ffmpeg": "2026-12-04T00:50:55Z",
     "npm:dsh-hyperframes": "2026-12-04T00:50:55Z",
@@ -1665,7 +1708,13 @@
     },
     "npm:dsh-immune-system": "2026-12-04T00:50:55Z",
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
-    "npm:dsh-ppt": "2026-12-04T00:50:55Z",
+    "npm:dsh-ppt": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "5720af9daa37",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "DeepSeek Harness 的演示文稿生成插件，属于客户端插件而非独立 AI 客户端",
+      "verdict": "none"
+    },
     "npm:dsh-qq-onebot": "2026-12-04T00:50:55Z",
     "npm:dsh-remotion": "2026-12-04T00:50:55Z",
     "npm:dsh-rss": {
@@ -1848,7 +1897,13 @@
     },
     "npm:omnirush": "2026-12-04T00:50:55Z",
     "npm:omnius": "2026-12-04T00:50:55Z",
-    "npm:omowright": "2026-12-04T00:50:55Z",
+    "npm:omowright": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "6b9aad040dd6",
+      "judgedAt": "2026-12-14T07:04:02Z",
+      "reason": "Chromium CDP 浏览器自动化库，属于明确排除的浏览器自动化工具而非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:omsago": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -2079,7 +2134,7 @@
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
-      "version": "0.40.21"
+      "version": "0.40.22"
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
@@ -2091,7 +2146,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.51"
+      "version": "sdk-typescript-v0.1.52"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -2143,11 +2198,11 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.29.10"
+      "version": "0.30.0"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797134443-g419ea7"
+      "version": "0.0.1797220838-ge3d90f"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -2163,5 +2218,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13T06:55:15Z"
+  "updatedAt": "2026-12-14T07:04:02Z"
 }
