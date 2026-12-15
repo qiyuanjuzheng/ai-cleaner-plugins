@@ -386,7 +386,13 @@
       "firstSeen": "2026-12-06T23:20:17Z"
     },
     "github:Roberts-wei-60/continue-dev-pro-2026": "2026-12-04T00:50:57Z",
+    "github:SakanaAI/SakanaCode": {
+      "firstSeen": "2026-12-15T13:18:27Z"
+    },
     "github:ScienceGradient/shoal": "2026-12-04T00:50:57Z",
+    "github:Silk-Compute/silkcompute-cli": {
+      "firstSeen": "2026-12-15T13:18:27Z"
+    },
     "github:Tommyd01we/GemPro-AI": {
       "firstSeen": "2026-12-06T23:20:17Z"
     },
@@ -407,6 +413,9 @@
     "github:eust-w/open-robotics-plugin": "2026-12-04T00:50:57Z",
     "github:fivetaku/oheasy": {
       "firstSeen": "2026-12-13T06:51:49Z"
+    },
+    "github:garcia-kai/coge": {
+      "firstSeen": "2026-12-15T13:18:27Z"
     },
     "github:iamaanahmad/everything-muse": {
       "firstSeen": "2026-12-11T08:32:13Z"
@@ -434,6 +443,9 @@
     },
     "github:withabdul/eling": {
       "firstSeen": "2026-12-09T02:35:05Z"
+    },
+    "github:zeeekh35k/ai-trading-agent": {
+      "firstSeen": "2026-12-15T13:18:27Z"
     },
     "npm:100xprompt-cli": {
       "firstSeen": "2026-12-04T07:27:22Z"
@@ -494,9 +506,21 @@
     "npm:@agimon-ai/po-build": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-cache": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-calendar": "2026-12-04T00:50:55Z",
-    "npm:@agimon-ai/po-codemode": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-codemode": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "6ef05254b155",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "Po 会话的 code mode 运行时库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-computer-use": "2026-12-04T00:50:55Z",
-    "npm:@agimon-ai/po-config": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-config": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "025263e4ff3a",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "配置加载/校验与宿主服务库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-container-runtime-linux-arm64": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-container-runtime-linux-x64": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-core": {
@@ -544,6 +568,13 @@
     "npm:@agimon-ai/po-preset": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-profile": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-prompt": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-provider": {
+      "firstSeen": "2026-12-15T13:18:26Z",
+      "fp": "009cb80afcc0",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "模型 provider 契约与 wire helper 库，属 SDK/框架而非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-read": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-remote": {
       "firstSeen": "2026-12-06T23:20:15Z"
@@ -573,7 +604,18 @@
     "npm:@agimon-ai/po-template-desktop": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-template-elegant": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-theme": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "4cf747dc8217",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "纯主题 token 库，无运行时，非客户端",
+      "verdict": "none"
+    },
+    "npm:@agimon-ai/po-transport": {
+      "firstSeen": "2026-12-15T13:18:26Z",
+      "fp": "11968741e13e",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "协议传输实现库，非终端用户客户端",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-ui": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-user-feedback": "2026-12-04T00:50:55Z",
@@ -583,7 +625,13 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:@agimon-ai/po-web": "2026-12-04T00:50:55Z",
-    "npm:@agimon-ai/po-web-components": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-web-components": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "8690b20c8236",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "Web 组件/设计系统库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-web-dashboard": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-web-search": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-web-security": {
@@ -670,6 +718,9 @@
       "judgedAt": "2026-12-04T23:56:56Z",
       "reason": "React XLSX 编辑/渲染组件库，不是 AI 客户端",
       "verdict": "none"
+    },
+    "npm:@bivy/bivy": {
+      "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@blade-ai/orca": "2026-12-04T00:50:55Z",
     "npm:@bpinternal/overwatch": "2026-12-04T00:50:55Z",
@@ -845,7 +896,13 @@
     "npm:@danielsogl/lighthouse-mcp": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
-    "npm:@dash0/agent-skills": "2026-12-04T00:50:55Z",
+    "npm:@dash0/agent-skills": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "4e1a5e4cf8ae",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "OpenTelemetry 技能与参考文档包，非客户端",
+      "verdict": "none"
+    },
     "npm:@dbx-app/mcp-server": "2026-12-04T00:50:55Z",
     "npm:@deepseek-harness-tui/dsh-tui": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -865,11 +922,20 @@
       "verdict": "none"
     },
     "npm:@doubleagent-so/agent-detector": "2026-12-04T00:50:55Z",
+    "npm:@dudko.dev/agent": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:@dudko.dev/agent-web": {
       "firstSeen": "2026-12-04T23:53:54Z"
     },
+    "npm:@dudko.dev/agent-web-react": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:@earendil-works/pi-coding-agent": "2026-12-04T00:50:55Z",
     "npm:@eduardo191labs/opencode-actions": "2026-12-04T00:50:55Z",
+    "npm:@elitedcs/ghl-mcp": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:@elu-labs/elu": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
@@ -1191,7 +1257,11 @@
       "firstSeen": "2026-12-08T05:41:39Z"
     },
     "npm:@microvac/hermes-paperclip-adapter": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "07f2505cdf3b",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "agent 编排/平台适配器，明确属排除类别",
+      "verdict": "none"
     },
     "npm:@miller-tech/uap": "2026-12-04T00:50:55Z",
     "npm:@moonshot-ai/kimi-code": {
@@ -1212,6 +1282,15 @@
     },
     "npm:@mushi-mushi/web": {
       "firstSeen": "2026-12-09T02:35:04Z"
+    },
+    "npm:@namzu/cli": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
+    "npm:@namzu/openai": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
+    "npm:@namzu/sdk": {
+      "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@nanmicoder/dsh-agent-teams": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1286,6 +1365,9 @@
     "npm:@ory/argus": "2026-12-04T00:50:55Z",
     "npm:@ory/claude-code": "2026-12-04T00:50:55Z",
     "npm:@ory/mcp-server": "2026-12-04T00:50:55Z",
+    "npm:@osdlc/agent-call": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:@osfactory/har": {
       "firstSeen": "2026-12-05T23:14:31Z"
     },
@@ -1330,6 +1412,9 @@
       "firstSeen": "2026-12-06T23:20:15Z"
     },
     "npm:@pontia/pi-client-plugin": "2026-12-04T00:50:55Z",
+    "npm:@prestyj/cli": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:@prevalentware/opencode-goal-plugin": "2026-12-04T00:50:55Z",
     "npm:@provian/agent-sdk": {
       "firstSeen": "2026-12-10T06:51:31Z"
@@ -1341,7 +1426,13 @@
     "npm:@raidiant/notifai": {
       "firstSeen": "2026-12-04T13:35:50Z"
     },
-    "npm:@reason-machines/cli": "2026-12-04T00:50:55Z",
+    "npm:@reason-machines/cli": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "d3a5634802a5",
+      "judgedAt": "2026-12-15T13:21:41Z",
+      "reason": "描述指向会话/coding agent/本地设备的平台编排 CLI，无法确认为终端用户直接使用的 AI 客户端，保守判 none",
+      "verdict": "none"
+    },
     "npm:@rembr/client": "2026-12-04T00:50:55Z",
     "npm:@rembr/vscode": "2026-12-04T00:50:55Z",
     "npm:@remnic/connector-weclone": "2026-12-04T00:50:55Z",
@@ -1370,6 +1461,9 @@
     "npm:@sagentlab/navarch-runtime": "2026-12-04T00:50:55Z",
     "npm:@scotthuang/agent-knock-knock": "2026-12-04T00:50:55Z",
     "npm:@se-studio/contentful-cms": "2026-12-04T00:50:55Z",
+    "npm:@sealant/mend": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:@seanhogg/builderforce-memory": "2026-12-04T00:50:55Z",
     "npm:@selesai/code": "2026-12-04T00:50:55Z",
     "npm:@seoagent-official/seoagent": {
@@ -1445,6 +1539,9 @@
     "npm:@weppy/roblox-mcp": "2026-12-04T00:50:55Z",
     "npm:@windyroad/architect": {
       "firstSeen": "2026-12-09T02:35:04Z"
+    },
+    "npm:@windyroad/itil": {
+      "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@workit-dev/pi": "2026-12-04T00:50:55Z",
     "npm:@xgamesfun/solana": "2026-12-04T00:50:55Z",
@@ -1753,6 +1850,9 @@
     },
     "npm:execbro": "2026-12-04T00:50:55Z",
     "npm:expo-thinking-orbs": "2026-12-04T00:50:55Z",
+    "npm:failproofai": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:filecat": "2026-12-04T00:50:55Z",
     "npm:fintech-algorithms": "2026-12-04T00:50:55Z",
     "npm:fire-code-cli": "2026-12-04T00:50:55Z",
@@ -1911,6 +2011,9 @@
       "firstSeen": "2026-12-11T08:32:12Z"
     },
     "npm:oonacode": "2026-12-04T00:50:55Z",
+    "npm:open-agents-ai": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:open-tag-staging": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "4289d243da7a",
@@ -1929,6 +2032,9 @@
     "npm:opencode-self-improvement": "2026-12-04T00:50:55Z",
     "npm:opencode-supermemory": "2026-12-04T00:50:55Z",
     "npm:openloops": "2026-12-04T00:50:55Z",
+    "npm:openqodex": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:openskills": "2026-12-04T00:50:55Z",
     "npm:opentakeoff-mcp": "2026-12-04T00:50:55Z",
     "npm:orquestra-mcp": "2026-12-04T00:50:55Z",
@@ -2075,6 +2181,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:usebeeline": "2026-12-04T00:50:55Z",
+    "npm:vcorp-chrome": {
+      "firstSeen": "2026-12-15T13:18:26Z"
+    },
     "npm:venira-mcp": "2026-12-04T00:50:55Z",
     "npm:vexp-cli": "2026-12-04T00:50:55Z",
     "npm:wherever-dev": {
@@ -2094,7 +2203,7 @@
     },
     "brew-cask:claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.332"
+      "version": "2.1.345"
     },
     "brew-cask:codex": {
       "clientId": "codex",
@@ -2102,7 +2211,7 @@
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
-      "version": "1.0.125"
+      "version": "1.0.126"
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
@@ -2146,7 +2255,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.52"
+      "version": "sdk-typescript-v0.1.53"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -2158,7 +2267,7 @@
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
-      "version": "v1.0.125"
+      "version": "v1.0.127"
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2170,11 +2279,11 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.10"
+      "version": "v2026.12.12"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.346"
+      "version": "2.1.347"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -2182,7 +2291,7 @@
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
-      "version": "1.0.125"
+      "version": "1.0.127"
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2198,15 +2307,15 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.30.0"
+      "version": "0.30.1"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797220838-ge3d90f"
+      "version": "0.0.1797321638-gbd5d08"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.10"
+      "version": "2026.12.12"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2218,5 +2327,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14T07:04:02Z"
+  "updatedAt": "2026-12-15T13:21:41Z"
 }
