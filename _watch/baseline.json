@@ -200,6 +200,13 @@
       "reason": "面向 AI 编程优化的终端模拟器，属于周边终端工具而非 AI 客户端本身",
       "verdict": "none"
     },
+    "brew-cask:kettu": {
+      "firstSeen": "2026-12-16T08:02:28Z",
+      "fp": "4c7b68e41032",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "多 coding agent 并行编排工作台，属周边编排面板，按规则明确排除",
+      "verdict": "none"
+    },
     "brew-cask:llamachat": "2026-12-04T03:49:04Z",
     "brew-cask:lody": {
       "firstSeen": "2026-12-04T03:49:04Z",
@@ -364,6 +371,9 @@
       "verdict": "none"
     },
     "brew-cask:witsy": "2026-12-04T03:49:04Z",
+    "github:0xnuu/herdr-web": {
+      "firstSeen": "2026-12-16T08:02:27Z"
+    },
     "github:441777523/gemini-local-master-hub": {
       "firstSeen": "2026-12-06T23:20:17Z"
     },
@@ -444,11 +454,17 @@
     "github:withabdul/eling": {
       "firstSeen": "2026-12-09T02:35:05Z"
     },
+    "github:woodti/noda": {
+      "firstSeen": "2026-12-16T08:02:27Z"
+    },
     "github:zeeekh35k/ai-trading-agent": {
       "firstSeen": "2026-12-15T13:18:27Z"
     },
     "npm:100xprompt-cli": {
       "firstSeen": "2026-12-04T07:27:22Z"
+    },
+    "npm:@021.is/airport": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@100xprompt/sdk": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -473,6 +489,9 @@
     },
     "npm:@agent-link/agent": {
       "firstSeen": "2026-12-08T05:41:39Z"
+    },
+    "npm:@agent-link/server": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@agentgates/cli": {
       "firstSeen": "2026-12-10T06:51:31Z",
@@ -523,6 +542,13 @@
     },
     "npm:@agimon-ai/po-container-runtime-linux-arm64": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-container-runtime-linux-x64": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-contract": {
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "ad397bf98b7f",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "纯契约/类型库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-core": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "8d0378925b8e",
@@ -550,6 +576,9 @@
     "npm:@agimon-ai/po-lang": {
       "firstSeen": "2026-12-13T06:51:48Z"
     },
+    "npm:@agimon-ai/po-lang-vi": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@agimon-ai/po-lang-zh": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -564,6 +593,13 @@
     "npm:@agimon-ai/po-native-dashboard": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-network": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-notification": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-persist": {
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "516124ec2ce7",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "Po agent 的会话持久化内部库，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-plan": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-preset": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-profile": "2026-12-04T00:50:55Z",
@@ -651,6 +687,12 @@
       "verdict": "none"
     },
     "npm:@aiiware/aii": "2026-12-04T00:50:55Z",
+    "npm:@aikdna/kdna-core": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
+    "npm:@ainative/cody-cli": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@alicloud/autowonder": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "e57c970e03f8",
@@ -669,6 +711,9 @@
     "npm:@assistant-ui/react-pi": "2026-12-04T00:50:55Z",
     "npm:@augmentcode/auggie": "2026-12-04T00:50:55Z",
     "npm:@augmentcode/onison": "2026-12-04T00:50:55Z",
+    "npm:@averyyy/pi-coding-agent": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@bastani/atomic": "2026-12-04T00:50:55Z",
     "npm:@beads/bd": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -739,7 +784,13 @@
       "reason": "数据库 MCP server，非终端用户直接使用的 AI 客户端",
       "verdict": "none"
     },
-    "npm:@cachly-dev/mcp-server": "2026-12-04T00:50:55Z",
+    "npm:@cachly-dev/mcp-server": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "88915c4a607e",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "MCP server（项目规则记忆库），明确排除",
+      "verdict": "none"
+    },
     "npm:@caddis/cli": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -997,7 +1048,11 @@
       "verdict": "none"
     },
     "npm:@gugu-acp/zcode-acp": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "90e3b1273dff",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "ACP 桥接器（供 Zed/JetBrains 接入 zcode agent），属平台适配器，非客户端本体",
+      "verdict": "none"
     },
     "npm:@hagicode/cli": {
       "firstSeen": "2026-12-04T23:53:54Z"
@@ -1051,6 +1106,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:@hivemagnus/ardent": "2026-12-04T00:50:55Z",
+    "npm:@humanjs/core": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@humanspeak/svelte-markdown": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "dc38a48f0126",
@@ -1272,16 +1330,25 @@
       "verdict": "none"
     },
     "npm:@mozilla/firefox-devtools-mcp": "2026-12-04T00:50:55Z",
+    "npm:@mrcodium/pocket-agent": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@muggleai/works": "2026-12-04T00:50:55Z",
     "npm:@mulmoclaude/core": "2026-12-04T00:50:55Z",
     "npm:@mushi-mushi/cli": {
       "firstSeen": "2026-12-13T06:51:48Z"
+    },
+    "npm:@mushi-mushi/core": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@mushi-mushi/mcp": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:@mushi-mushi/web": {
       "firstSeen": "2026-12-09T02:35:04Z"
+    },
+    "npm:@n24q02m/email": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@namzu/cli": {
       "firstSeen": "2026-12-15T13:18:26Z"
@@ -1303,6 +1370,9 @@
       "firstSeen": "2026-12-05T23:14:31Z"
     },
     "npm:@nanobpm/nano-coder": "2026-12-04T00:50:55Z",
+    "npm:@nathapp/nax-agent-acp": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@neralabs/rerail": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
@@ -1315,6 +1385,9 @@
     },
     "npm:@neralabs/rerail-pack-javascript": {
       "firstSeen": "2026-12-09T02:35:04Z"
+    },
+    "npm:@neralabs/rerail-pack-typescript": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@nestjs/ai": "2026-12-04T00:50:55Z",
     "npm:@nizos/probity": "2026-12-04T00:50:55Z",
@@ -1345,6 +1418,9 @@
       "judgedAt": "2026-12-04T06:51:51Z",
       "reason": "疑似已有客户端 Pi 的新包名或衍生包（can1357/oh-my-pi）",
       "verdict": "none"
+    },
+    "npm:@oneie/cli": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@oneie/sdk": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -1412,6 +1488,9 @@
       "firstSeen": "2026-12-06T23:20:15Z"
     },
     "npm:@pontia/pi-client-plugin": "2026-12-04T00:50:55Z",
+    "npm:@praex/cli": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@prestyj/cli": {
       "firstSeen": "2026-12-15T13:18:26Z"
     },
@@ -1419,7 +1498,13 @@
     "npm:@provian/agent-sdk": {
       "firstSeen": "2026-12-10T06:51:31Z"
     },
-    "npm:@pushary/agent-hooks": "2026-12-04T00:50:55Z",
+    "npm:@pushary/agent-hooks": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "e26dea85558c",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "agent 审批推送 hooks，服务其他客户端的周边工具，非客户端",
+      "verdict": "none"
+    },
     "npm:@quebragalho/cli": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
@@ -1446,6 +1531,9 @@
     "npm:@rigour-labs/core": {
       "firstSeen": "2026-12-10T06:51:31Z"
     },
+    "npm:@rigour-labs/mcp": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@rivet-dev/pi": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "249ec9267a74",
@@ -1465,6 +1553,9 @@
       "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@seanhogg/builderforce-memory": "2026-12-04T00:50:55Z",
+    "npm:@sedge-hq/sedge": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:@selesai/code": "2026-12-04T00:50:55Z",
     "npm:@seoagent-official/seoagent": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -1554,6 +1645,9 @@
     },
     "npm:@yahyahammad/venastine": {
       "firstSeen": "2026-12-09T02:35:04Z"
+    },
+    "npm:@yanzc/claude-pro": {
+      "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@zaofan/dsh-qqbot": "2026-12-04T00:50:55Z",
     "npm:@zereight/mcp-gitlab": {
@@ -1650,7 +1744,13 @@
       "reason": "统一多 provider 的 OpenAI 兼容 API 网关/运行时库，属基础设施而非终端用户客户端",
       "verdict": "none"
     },
-    "npm:aiterm-mcp": "2026-12-04T00:50:55Z",
+    "npm:aiterm-mcp": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "741a4a952470",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "MCP server 兼持久终端复用器，属周边工具，明确排除",
+      "verdict": "none"
+    },
     "npm:akm-cli": "2026-12-04T00:50:55Z",
     "npm:akm-opencode": {
       "firstSeen": "2026-12-08T05:41:39Z"
@@ -1680,6 +1780,9 @@
       "verdict": "none"
     },
     "npm:bellpull": "2026-12-04T00:50:55Z",
+    "npm:bitfolk": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:brilliant-directories-mcp": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "9d72ed5691a7",
@@ -1804,6 +1907,9 @@
       "verdict": "none"
     },
     "npm:dsh-immune-system": "2026-12-04T00:50:55Z",
+    "npm:dsh-macro-memory": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
     "npm:dsh-ppt": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1824,6 +1930,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:dsh-voice": "2026-12-04T00:50:55Z",
+    "npm:dsh-zen-remote": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:e2e": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "1c16105a036a",
@@ -1840,6 +1949,9 @@
     },
     "npm:elite-longterm-memory": "2026-12-04T00:50:55Z",
     "npm:emdash-emit": "2026-12-04T00:50:55Z",
+    "npm:engine7": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:eve-channel-blooio": "2026-12-04T00:50:55Z",
     "npm:evmole": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1899,10 +2011,19 @@
     "npm:grepmax": {
       "firstSeen": "2026-12-10T06:51:31Z"
     },
+    "npm:guessit-js": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:harness-everything": {
       "firstSeen": "2026-12-10T06:51:31Z"
     },
-    "npm:harness-mcp-v2": "2026-12-04T00:50:55Z",
+    "npm:harness-mcp-v2": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "91a910997e23",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "Harness.io 平台的 MCP server，明确排除",
+      "verdict": "none"
+    },
     "npm:hermes-agent": "2026-12-04T00:50:55Z",
     "npm:hermes-paperclip-adapter": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1913,6 +2034,9 @@
     },
     "npm:hermes-web-ui": "2026-12-04T00:50:55Z",
     "npm:hippo-memory": "2026-12-04T00:50:55Z",
+    "npm:hodl-wallet": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:howtocode": {
       "firstSeen": "2026-12-11T08:32:12Z"
     },
@@ -2042,6 +2166,9 @@
     "npm:patchwork-os": {
       "firstSeen": "2026-12-04T13:35:50Z"
     },
+    "npm:pi-autoresearch": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:pi-background-tasks": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "d0e781f7789c",
@@ -2110,6 +2237,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:postiz": "2026-12-04T00:50:55Z",
+    "npm:ppio-sandbox": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:ptbk": "2026-12-04T00:50:55Z",
     "npm:pushary": "2026-12-04T00:50:55Z",
     "npm:pwragent": {
@@ -2147,7 +2277,13 @@
     },
     "npm:sage-mem": "2026-12-04T00:50:55Z",
     "npm:saibo-kanban": "2026-12-04T00:50:55Z",
-    "npm:sailfork": "2026-12-04T00:50:55Z",
+    "npm:sailfork": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "6aaf92bbf1bc",
+      "judgedAt": "2026-12-16T08:06:47Z",
+      "reason": "git 托管平台的 TypeScript SDK，明确排除",
+      "verdict": "none"
+    },
     "npm:sbuilder-mcp": "2026-12-04T00:50:55Z",
     "npm:scrapercity": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -2180,6 +2316,9 @@
     "npm:tokensafe-ui": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
+    "npm:upload-post": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:usebeeline": "2026-12-04T00:50:55Z",
     "npm:vcorp-chrome": {
       "firstSeen": "2026-12-15T13:18:26Z"
@@ -2193,6 +2332,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:x-agent-sdk": "2026-12-04T00:50:55Z",
+    "npm:yaver-cli": {
+      "firstSeen": "2026-12-16T08:02:26Z"
+    },
     "npm:zcode-acp-server": "2026-12-04T00:50:55Z",
     "npm:zcode-app-cli": "2026-12-04T00:50:55Z"
   },
@@ -2207,11 +2349,11 @@
     },
     "brew-cask:codex": {
       "clientId": "codex",
-      "version": "0.177.4"
+      "version": "0.178.0"
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
-      "version": "1.0.126"
+      "version": "1.0.127"
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
@@ -2255,7 +2397,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.53"
+      "version": "sdk-typescript-v0.1.55"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -2271,11 +2413,11 @@
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
-      "version": "v0.73.0"
+      "version": "v0.74.0"
     },
     "github-release:openai/codex": {
       "clientId": "codex",
-      "version": "rust-v0.177.4"
+      "version": "rust-v0.178.0"
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
@@ -2283,7 +2425,7 @@
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.347"
+      "version": "2.1.348"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -2295,7 +2437,7 @@
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
-      "version": "0.73.0"
+      "version": "0.74.0"
     },
     "npm:@mariozechner/pi-coding-agent": {
       "clientId": "pi",
@@ -2303,15 +2445,15 @@
     },
     "npm:@openai/codex": {
       "clientId": "codex",
-      "version": "0.177.4"
+      "version": "0.178.0"
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.30.1"
+      "version": "0.30.3"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797321638-gbd5d08"
+      "version": "0.0.1797393636-g379582"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -2327,5 +2469,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T13:21:41Z"
+  "updatedAt": "2026-12-16T08:06:47Z"
 }

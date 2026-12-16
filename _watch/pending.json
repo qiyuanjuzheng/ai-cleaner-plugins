@@ -2,18 +2,26 @@
   "items": {
     "new-plugin:@augmentcode/auggie": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'Coding agent CLI with read, bash, edit, write tools and session management'；npm 周下载 42331",
+      "confidence": "medium",
+      "evidence": "description: \"Coding agent CLI with read, bash, edit, write tools and session management\"; weeklyDownloads: 42331",
       "firstSeen": "2026-12-06T23:22:26Z",
-      "reason": "Augment Code 的终端编程 agent CLI，明确带会话管理，属终端用户直接使用的客户端，非内置产品",
+      "reason": "Augment Code 的终端编程助手 CLI，明确带会话管理，周下载 4.2 万，非 SDK/MCP",
       "subject": "@augmentcode/auggie"
+    },
+    "new-plugin:@kenkaiiii/ggcoder": {
+      "action": "new-plugin",
+      "confidence": "low",
+      "evidence": "description: \"The engine and CLI behind the GG Coder desktop app: a lean coding agent\"; weeklyDownloads: 10472",
+      "firstSeen": "2026-12-16T08:06:48Z",
+      "reason": "GG Coder 桌面应用背后的引擎+CLI，本身是可直接使用的编程 agent CLI，但独立数据目录及与桌面版的关系需人工核实",
+      "subject": "@kenkaiiii/ggcoder"
     },
     "new-plugin:@kilocode/cli": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'The AI coding agent built for the terminal'；repo Kilo-Org/kilocode；npm 周下载 38786",
+      "confidence": "medium",
+      "evidence": "description: \"The AI coding agent built for the terminal\"; repositorySlug: Kilo-Org/kilocode; weeklyDownloads: 38786",
       "firstSeen": "2026-12-04T23:56:56Z",
-      "reason": "Kilo Code 官方终端编程 agent CLI，用户直接在终端与模型交互，非内置客户端",
+      "reason": "Kilo Code 的终端 AI 编程助手 CLI，面向终端用户，周下载 3.9 万，非已有客户端的新包名",
       "subject": "@kilocode/cli"
     },
     "new-plugin:@lnyoc/ai4j": {
@@ -50,26 +58,26 @@
     },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: \"Anthropic's AI agent desktop app\"；homepage https://claude.com/product/claude-duet",
+      "confidence": "high",
+      "evidence": "cask description: \"Anthropic's AI agent desktop app\"; homepage: https://claude.com/product/claude-duet",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Anthropic 的桌面 AI agent 应用，与内置的 Claude Code 是不同产品，属终端用户客户端",
+      "reason": "Anthropic 官方 AI agent 桌面应用，用户直接使用的客户端，与 Claude Code/Claude Desktop 是不同产品",
       "subject": "claude-duet"
     },
     "new-plugin:craft-agents": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'AI assistant for connecting and working across data sources'；homepage https://agents.craft.do/",
+      "evidence": "cask description: \"AI assistant for connecting and working across data sources\"; homepage: https://agents.craft.do/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "桌面 AI assistant 应用，用户直接在其中对话/处理数据，非周边工具",
+      "reason": "Craft 的桌面 AI 助手应用，用户直接在其中工作，属终端用户客户端",
       "subject": "craft-agents"
     },
     "new-plugin:deepseek-harness": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'Plugin-based AI agent desktop application'；homepage https://www.deepseek.com/harness/",
+      "evidence": "cask description: \"Plugin-based AI agent desktop application\"; homepage: https://www.deepseek.com/harness/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "DeepSeek 的插件化桌面 AI agent 应用，属终端用户客户端",
+      "reason": "DeepSeek 官方插件化 AI agent 桌面应用，用户直接运行 agent 的客户端本体",
       "subject": "deepseek-harness"
     },
     "new-plugin:eigent": {
@@ -82,10 +90,10 @@
     },
     "new-plugin:flowdown": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: 'AI agent'；homepage https://flowdown.ai/",
+      "confidence": "low",
+      "evidence": "cask description: \"AI agent\"; homepage: https://flowdown.ai/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "macOS 桌面 AI agent/聊天客户端，非周边工具",
+      "reason": "macOS 桌面 AI agent/聊天客户端，描述信息少，数据目录需人工核实",
       "subject": "flowdown"
     },
     "new-plugin:glean": {
@@ -99,49 +107,49 @@
     "new-plugin:hark": {
       "action": "new-plugin",
       "confidence": "low",
-      "evidence": "description: 'AI assistant'；homepage https://hark.com/mac；本地存储路径 unknown",
+      "evidence": "cask description: \"AI assistant\"; homepage: https://hark.com/mac",
       "firstSeen": "2026-12-11T08:34:31Z",
-      "reason": "描述为 macOS AI assistant 桌面应用，符合客户端特征，但信息有限需人工复核",
+      "reason": "macOS 桌面 AI 助手客户端，描述信息少，数据目录需人工核实",
       "subject": "hark"
     },
     "new-plugin:hermes-desktop": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'Open-source desktop AI agent'；homepage https://hermesagent.com/desktop",
+      "evidence": "cask description: \"Open-source desktop AI agent\"; homepage: https://hermesagent.com/desktop",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "开源桌面 AI agent 客户端，用户直接在其中交互",
+      "reason": "开源桌面 AI agent 应用，用户直接在其中运行/交互 agent，属客户端本体",
       "subject": "hermes-desktop"
     },
     "new-plugin:highlight-ai": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'Context-aware AI assistant'；homepage https://highlightai.com/",
+      "evidence": "cask description: \"Context-aware AI assistant\"; homepage: https://highlightai.com/",
       "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "上下文感知的桌面 AI assistant，属终端用户客户端而非周边工具",
+      "reason": "上下文感知的桌面 AI 助手客户端，用户直接对话使用",
       "subject": "highlight-ai"
     },
     "new-plugin:llamachat": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'Client for LLaMA models'；homepage https://llamachat.app/",
+      "evidence": "description: \"Client for LLaMA models\"; homepage: https://llamachat.app/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "LLaMA 本地模型聊天客户端（本地模型运行器），聊天记录通常存于本地",
+      "reason": "面向终端用户的 LLaMA 桌面聊天客户端，用户直接在其中与模型对话，会产生本地会话/缓存数据",
       "subject": "llamachat"
     },
     "new-plugin:lumo": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'AI assistant'，homepage https://proton.me/lumo",
+      "evidence": "description: \"AI assistant\"; homepage: https://proton.me/lumo",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "Proton 官方桌面 AI 助手，用户直接与模型对话，属终端用户聊天客户端",
+      "reason": "Proton 官方桌面 AI 助手应用，属用户直接对话的聊天客户端",
       "subject": "lumo"
     },
     "new-plugin:macai": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "cask 描述 'Native chat application for all major LLM APIs'，homepage https://github.com/Renset/macai",
+      "evidence": "description: \"Native chat application for all major LLM APIs\"; https://github.com/Renset/macai",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "原生 LLM 聊天客户端，会话与 API 配置会存于本地用户目录",
+      "reason": "描述明确是面向主流 LLM API 的原生桌面聊天应用，会在 Application Support 下存储会话与配置",
       "subject": "macai"
     },
     "new-plugin:manus": {
@@ -163,33 +171,33 @@
     "new-plugin:microsoft-copilot": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "cask 描述 'AI assistant'，homepage https://www.microsoft.com/en-us/copilot/download-copilot-app",
+      "evidence": "homepage: https://www.microsoft.com/en-us/copilot/download-copilot-app",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "微软 Copilot 官方桌面 AI 助手应用，典型聊天客户端",
+      "reason": "微软官方 Copilot 桌面聊天应用，用户量大，本机缓存/会话数据可观",
       "subject": "microsoft-copilot"
     },
     "new-plugin:mistral-vibe-app": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "cask 描述 'AI chat and coding agent'，homepage https://mistral.ai/products/vibe/",
+      "evidence": "description: \"AI chat and coding agent\"; homepage: https://mistral.ai/products/vibe/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "Mistral 官方 AI 聊天+编程 agent 桌面应用，兼聊天与编码两类数据",
+      "reason": "Mistral 官方 AI 聊天与编程 agent 桌面应用，同时具备聊天与编码会话数据",
       "subject": "mistral-vibe-app"
     },
     "new-plugin:muse-code": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'Interactive terminal coding agent'，homepage https://dev.meta.ai/",
+      "evidence": "description: \"Interactive terminal coding agent\"; homepage: https://dev.meta.ai/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "终端交互式编程 agent，与 Claude Code 同类，会在用户目录留存会话记录",
+      "reason": "交互式终端编程 agent（Meta 出品），形态类似 Claude Code，会产生会话与日志数据",
       "subject": "muse-code"
     },
     "new-plugin:nativ": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'Run AI models locally'，homepage https://blaizzy.github.io/nativ/",
+      "evidence": "description: \"Run AI models locally\"; homepage: https://blaizzy.github.io/nativ/",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "本地模型运行器，会向用户目录下载大体积模型与缓存，属明确支持类别",
+      "reason": "本地模型运行器类桌面 GUI，模型与运行时数据写入用户目录，符合候选范围中的本地模型运行器类别",
       "subject": "nativ"
     },
     "new-plugin:nod": {
@@ -203,9 +211,9 @@
     "new-plugin:onit-sidekick": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'AI chat panel'，homepage https://www.cloudless.so/ai-sidebar",
+      "evidence": "description: \"AI chat panel\"; homepage: https://www.cloudless.so/ai-sidebar",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "AI 聊天侧栏面板，用户直接与模型对话，非周边工具（非监控/切换器/会话浏览器）",
+      "reason": "AI 聊天面板应用，用户直接在其中与模型对话，本身即聊天客户端而非周边监控工具",
       "subject": "onit-sidekick"
     },
     "new-plugin:openchamber": {
@@ -219,49 +227,49 @@
     "new-plugin:opencode-desktop": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'AI coding agent desktop client'，homepage https://opencode.ai/",
+      "evidence": "description: \"AI coding agent desktop client\"; homepage: https://opencode.ai/",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "OpenCode 编程 agent 的桌面客户端，需确认是否已有 opencode CLI 插件（若有可按 extension 追加桌面路径）",
+      "reason": "opencode 编程 agent 的桌面客户端；若内置规则已支持 opencode CLI，实现时需核对共享配置路径避免重复",
       "subject": "opencode-desktop"
     },
     "new-plugin:openhuman": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'Personal AI assistant with local memory and integrations'，homepage https://tinyhumans.ai/openhuman",
+      "evidence": "description: \"Personal AI assistant with local memory and integrations\"; homepage: https://tinyhumans.ai/openhuman",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "带本地记忆的个人 AI 助手，本地记忆数据量可观，属终端用户客户端",
+      "reason": "带本地记忆的个人 AI 助手桌面应用，明确在用户目录写入记忆与集成数据",
       "subject": "openhuman"
     },
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'AI assistant for research, writing and code review'，homepage https://openworker.com/",
+      "evidence": "description: \"AI assistant for research, writing and code review\"; homepage: https://openworker.com/",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "reason": "面向研究/写作/代码审查的 AI 助手桌面应用，用户直接交互",
+      "reason": "面向研究、写作与代码审查的 AI 助手桌面应用，属终端用户直接使用的客户端",
       "subject": "openworker"
     },
     "new-plugin:poe": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "cask 描述 'AI chat client'，homepage https://poe.com/",
+      "evidence": "description: \"AI chat client\"; homepage: https://poe.com/",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "Poe 官方 AI 聊天客户端，典型聊天应用",
+      "reason": "Quora 旗下知名 AI 聊天客户端，用户直接对话，桌面版会在本机留下缓存与会话数据",
       "subject": "poe"
     },
     "new-plugin:witsy": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "cask 描述 'BYOK (Bring Your Own Keys) AI assistant'，homepage https://witsyai.com/",
+      "confidence": "medium",
+      "evidence": "description: \"BYOK (Bring Your Own Keys) AI assistant\"; homepage: https://witsyai.com/",
       "firstSeen": "2026-12-04T13:38:58Z",
-      "reason": "BYOK 桌面 AI 聊天客户端，会话与密钥配置存于本地",
+      "reason": "BYOK 桌面 AI 助手客户端，用户直接对话，本地保存 API 配置与聊天历史",
       "subject": "witsy"
     },
     "new-plugin:zcode-app-cli": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: 'Unofficial terminal client for the ZCode agent runtime'；keywords 含 glm/z-ai/zcode；npm 周下载 22503",
+      "confidence": "low",
+      "evidence": "description: \"Unofficial terminal client for the ZCode agent runtime\"; repositorySlug: kingsword09/zcode-cli; weeklyDownloads: 22503",
       "firstSeen": "2026-12-13T06:55:15Z",
-      "reason": "ZCode/GLM 的终端客户端，用户直接交互的 coding agent，非内置产品；非官方包，需复核存储路径",
+      "reason": "ZCode (Z.ai/GLM) 的非官方终端客户端，属终端用户 AI 客户端，但会话数据存于自有目录还是 zcode runtime 目录需人工核实",
       "subject": "zcode-app-cli"
     }
   },
