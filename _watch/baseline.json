@@ -264,6 +264,13 @@
       "reason": "属于终端复用器与多 coding agent 画布编排工具，是周边辅助工具而非 AI 客户端本体",
       "verdict": "none"
     },
+    "brew-cask:omnigent": {
+      "firstSeen": "2026-12-16T23:26:13Z",
+      "fp": "ebe5ee9e08b7",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "多 agent 编排面板，服务 AI 客户端但本身不是客户端，属需排除的周边工具",
+      "verdict": "none"
+    },
     "brew-cask:onit-sidekick": "2026-12-04T03:49:04Z",
     "brew-cask:open-island": {
       "firstSeen": "2026-12-04T03:49:04Z",
@@ -433,6 +440,9 @@
     "github:ichikuruma22-star/agent-hub": {
       "firstSeen": "2026-12-08T05:41:40Z"
     },
+    "github:icodehq/icode-dive": {
+      "firstSeen": "2026-12-16T23:26:13Z"
+    },
     "github:itsthecsguy/ratchet": "2026-12-04T00:50:57Z",
     "github:josazar/skill-endless-scene": {
       "firstSeen": "2026-12-11T08:32:13Z"
@@ -462,6 +472,9 @@
     },
     "npm:100xprompt-cli": {
       "firstSeen": "2026-12-04T07:27:22Z"
+    },
+    "npm:4runr-os": {
+      "firstSeen": "2026-12-16T23:26:12Z"
     },
     "npm:@021.is/airport": {
       "firstSeen": "2026-12-16T08:02:26Z"
@@ -509,12 +522,19 @@
     "npm:@agentic-kit/run-log-gate": "2026-12-04T00:50:55Z",
     "npm:@agentmemory/agentmemory": {
       "firstSeen": "2026-12-04T00:50:55Z",
-      "fp": "74eedfa1759e",
-      "judgedAt": "2026-12-09T02:38:37Z",
-      "reason": "为 coding agent 提供持久记忆的存储组件/服务，服务客户端但本身不是客户端",
+      "fp": "1e9e88accff3",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "面向 AI agent 的本地记忆层，通过 MCP/REST 提供服务，属 MCP server/库而非终端用户客户端",
       "verdict": "none"
     },
     "npm:@agimon-ai/po": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-agent": {
+      "firstSeen": "2026-12-16T23:26:12Z",
+      "fp": "f88c695c8a9d",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "agent 持久化运行时/SDK（Storage contract、conformance kit），且为 0.0.0-alpha 版本，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-approval": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-artifact": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-auth-server": "2026-12-04T00:50:55Z",
@@ -997,7 +1017,13 @@
     "npm:@enderfga/claw-orchestrator": "2026-12-04T00:50:55Z",
     "npm:@evomap/atp-sdk": "2026-12-04T00:50:55Z",
     "npm:@evomap/gep-sdk": "2026-12-04T00:50:55Z",
-    "npm:@f5-sales-demo/xcsh": "2026-12-04T00:50:55Z",
+    "npm:@f5-sales-demo/xcsh": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "aa6c2a7814a0",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "scope 为 f5-sales-demo 且描述与 @augmentcode/auggie 逐字相同，疑为销售演示用内部重新打包，非独立客户端",
+      "verdict": "none"
+    },
     "npm:@ff-labs/pi-fff": "2026-12-04T00:50:55Z",
     "npm:@fitchmultz/pi-mcp-adapter": "2026-12-04T00:50:55Z",
     "npm:@framers/agentos-skills": "2026-12-04T00:50:55Z",
@@ -1167,7 +1193,13 @@
     "npm:@kilocode/cli-linux-x64-musl": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-windows-x64": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-windows-x64-baseline": "2026-12-04T00:50:55Z",
-    "npm:@koda-sl/baker-bridge": "2026-12-04T00:50:55Z",
+    "npm:@koda-sl/baker-bridge": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "881db8501cee",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "包装 Claude Agent SDK 的 HTTP 服务/桥接组件，聊天事件持久化到 Convex 云端，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@langchain/langsmith-pi-extension": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "a71e3492d49e",
@@ -1300,6 +1332,13 @@
       "fp": "e68333bff33b",
       "judgedAt": "2026-12-04T23:56:56Z",
       "reason": "模型微调数据导出工具，不是 AI 客户端",
+      "verdict": "none"
+    },
+    "npm:@metrue/volo": {
+      "firstSeen": "2026-12-16T23:26:12Z",
+      "fp": "6a315ad9fdb7",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "一条命令启动并远程接入既有 agent CLI（Claude Code/Codex/Pi/Cursor）的工具，属编排/远程接入器，本身不是客户端",
       "verdict": "none"
     },
     "npm:@michengai/dsh-automation": "2026-12-04T00:50:55Z",
@@ -1518,6 +1557,9 @@
       "reason": "描述指向会话/coding agent/本地设备的平台编排 CLI，无法确认为终端用户直接使用的 AI 客户端，保守判 none",
       "verdict": "none"
     },
+    "npm:@reliantlabs/forge": {
+      "firstSeen": "2026-12-16T23:26:12Z"
+    },
     "npm:@rembr/client": "2026-12-04T00:50:55Z",
     "npm:@rembr/vscode": "2026-12-04T00:50:55Z",
     "npm:@remnic/connector-weclone": "2026-12-04T00:50:55Z",
@@ -1575,7 +1617,13 @@
     "npm:@stwd/sdk": "2026-12-04T00:50:55Z",
     "npm:@superclawd-ai/fda": "2026-12-04T00:50:55Z",
     "npm:@superclawd-ai/pipelines": "2026-12-04T00:50:55Z",
-    "npm:@tangle-network/agent-app": "2026-12-04T00:50:55Z",
+    "npm:@tangle-network/agent-app": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "9f60d40970da",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "构建 agent 应用的框架/SDK（typed chat、tools、sandboxes、billing、eval），非客户端",
+      "verdict": "none"
+    },
     "npm:@tangle-network/create-agent-app": "2026-12-04T00:50:55Z",
     "npm:@tangle-network/traces": "2026-12-04T00:50:55Z",
     "npm:@tanstack/ai-sandbox": {
@@ -1584,6 +1632,9 @@
       "judgedAt": "2026-12-04T07:32:47Z",
       "reason": "TanStack AI 的沙箱 SDK 层，属框架/运行时库，非终端用户客户端",
       "verdict": "none"
+    },
+    "npm:@taptap/instant-games-open-mcp": {
+      "firstSeen": "2026-12-16T23:26:12Z"
     },
     "npm:@tavus/embed": "2026-12-04T00:50:55Z",
     "npm:@telora/daemon": {
@@ -1819,6 +1870,9 @@
     "npm:chat-agent-toolkit": "2026-12-04T00:50:55Z",
     "npm:claude-all-config": "2026-12-04T00:50:55Z",
     "npm:clavue-v1": "2026-12-04T00:50:55Z",
+    "npm:clay-server": {
+      "firstSeen": "2026-12-16T23:26:12Z"
+    },
     "npm:clerk": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "89ea688bcf32",
@@ -2241,7 +2295,13 @@
       "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:ptbk": "2026-12-04T00:50:55Z",
-    "npm:pushary": "2026-12-04T00:50:55Z",
+    "npm:pushary": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "144f172dfa0b",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "为既有 agent 提供人工审批推送的 MCP server/钩子工具，属周边工具而非客户端",
+      "verdict": "none"
+    },
     "npm:pwragent": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
@@ -2336,7 +2396,13 @@
       "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:zcode-acp-server": "2026-12-04T00:50:55Z",
-    "npm:zcode-app-cli": "2026-12-04T00:50:55Z"
+    "npm:zcode-app-cli": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "80f2b95d6f07",
+      "judgedAt": "2026-12-16T23:28:33Z",
+      "reason": "非官方第三方终端前端，会话数据可能归属 ZCode 运行时而非本包，无法确认其独立产生大量本地数据，暂保守处理",
+      "verdict": "none"
+    }
   },
   "packages": {
     "brew-cask:block-goose": {
@@ -2353,7 +2419,7 @@
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
-      "version": "1.0.127"
+      "version": "1.0.128"
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
@@ -2369,7 +2435,7 @@
     },
     "brew-cask:zed": {
       "clientId": "zed",
-      "version": "1.32.0"
+      "version": "1.33.0"
     },
     "brew-formula:aider": {
       "clientId": "aider",
@@ -2409,7 +2475,7 @@
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
-      "version": "v1.0.127"
+      "version": "v1.0.128"
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2421,11 +2487,11 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.12"
+      "version": "v2026.12.13"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.348"
+      "version": "2.1.351"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -2433,7 +2499,7 @@
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
-      "version": "1.0.127"
+      "version": "1.0.128"
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2453,11 +2519,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797393636-g379582"
+      "version": "0.0.1797451238-g7e537c"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.12"
+      "version": "2026.12.13"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2469,5 +2535,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T08:06:47Z"
+  "updatedAt": "2026-12-16T23:28:33Z"
 }
