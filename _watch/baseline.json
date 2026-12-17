@@ -174,7 +174,11 @@
     },
     "brew-cask:grok-build": "2026-12-04T03:49:04Z",
     "brew-cask:hark": {
-      "firstSeen": "2026-12-11T08:32:13Z"
+      "firstSeen": "2026-12-11T08:32:13Z",
+      "fp": "7d0df716b98e",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "描述过于笼统（仅 'AI assistant'）且版本极早期（0.1.29），无法确认是否为独立对话客户端，建议下次复核",
+      "verdict": "none"
     },
     "brew-cask:herdr-app": {
       "firstSeen": "2026-12-04T03:49:04Z",
@@ -410,11 +414,17 @@
     "github:Silk-Compute/silkcompute-cli": {
       "firstSeen": "2026-12-15T13:18:27Z"
     },
+    "github:Tingsokolov/unity-muse": {
+      "firstSeen": "2026-12-17T21:11:33Z"
+    },
     "github:Tommyd01we/GemPro-AI": {
       "firstSeen": "2026-12-06T23:20:17Z"
     },
     "github:agnogad/ohmyrust": {
       "firstSeen": "2026-12-06T23:20:17Z"
+    },
+    "github:altiulian4-bit/coregold-usdt-vcc-newtwen-microcontroller-edge-ai-developer-tooling-guide": {
+      "firstSeen": "2026-12-17T21:11:33Z"
     },
     "github:andrewngcanton-gif/MCP-SuperAssistant-G": "2026-12-04T00:50:57Z",
     "github:boracomet/ohmyGO": {
@@ -974,7 +984,13 @@
       "reason": "OpenTelemetry 技能与参考文档包，非客户端",
       "verdict": "none"
     },
-    "npm:@dbx-app/mcp-server": "2026-12-04T00:50:55Z",
+    "npm:@dbx-app/mcp-server": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "674cbf881507",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "MCP server，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@deepseek-harness-tui/dsh-tui": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "1707f2e900db",
@@ -1024,10 +1040,22 @@
       "reason": "scope 为 f5-sales-demo 且描述与 @augmentcode/auggie 逐字相同，疑为销售演示用内部重新打包，非独立客户端",
       "verdict": "none"
     },
-    "npm:@ff-labs/pi-fff": "2026-12-04T00:50:55Z",
+    "npm:@ff-labs/pi-fff": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "603daf5ee784",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "已有客户端 Pi 的扩展插件（模糊搜索），非独立客户端",
+      "verdict": "none"
+    },
     "npm:@fitchmultz/pi-mcp-adapter": "2026-12-04T00:50:55Z",
     "npm:@framers/agentos-skills": "2026-12-04T00:50:55Z",
-    "npm:@fungi.computer/spore": "2026-12-04T00:50:55Z",
+    "npm:@fungi.computer/spore": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "53596e7e430c",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "疑似 agent 生态组件（ACP agent 后端），无仓库信息，无法确认是否为独立终端客户端，建议下次复核",
+      "verdict": "none"
+    },
     "npm:@gaiventures/pilotfish-mcp": "2026-12-04T00:50:55Z",
     "npm:@gaiventures/pilotfish-mcp-managed": "2026-12-04T00:50:55Z",
     "npm:@gajae-code/coding-agent": "2026-12-04T00:50:55Z",
@@ -1189,8 +1217,20 @@
       "reason": "@kilocode/cli 的另一平台二进制分发包，不是独立客户端",
       "verdict": "none"
     },
-    "npm:@kilocode/cli-linux-x64-baseline-musl": "2026-12-04T00:50:55Z",
-    "npm:@kilocode/cli-linux-x64-musl": "2026-12-04T00:50:55Z",
+    "npm:@kilocode/cli-linux-x64-baseline-musl": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "d51fda756fca",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "主包 @kilocode/cli 的平台二进制附属包，随主包规则处理",
+      "verdict": "none"
+    },
+    "npm:@kilocode/cli-linux-x64-musl": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "60929f3168ec",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "主包 @kilocode/cli 的 linux-x64 平台二进制附属包，无需单独建规则",
+      "verdict": "none"
+    },
     "npm:@kilocode/cli-windows-x64": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-windows-x64-baseline": "2026-12-04T00:50:55Z",
     "npm:@koda-sl/baker-bridge": {
@@ -1428,7 +1468,13 @@
     "npm:@neralabs/rerail-pack-typescript": {
       "firstSeen": "2026-12-16T08:02:26Z"
     },
-    "npm:@nestjs/ai": "2026-12-04T00:50:55Z",
+    "npm:@nestjs/ai": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2e2de74a6579",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "NestJS 的 LLM SDK/框架，供开发者集成，非终端用户客户端",
+      "verdict": "none"
+    },
     "npm:@nizos/probity": "2026-12-04T00:50:55Z",
     "npm:@node9/proxy": "2026-12-04T00:50:55Z",
     "npm:@nomad-e/bluma-cli": {
@@ -1617,6 +1663,9 @@
     "npm:@stwd/sdk": "2026-12-04T00:50:55Z",
     "npm:@superclawd-ai/fda": "2026-12-04T00:50:55Z",
     "npm:@superclawd-ai/pipelines": "2026-12-04T00:50:55Z",
+    "npm:@suveren/gateway": {
+      "firstSeen": "2026-12-17T21:11:32Z"
+    },
     "npm:@tangle-network/agent-app": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "9f60d40970da",
@@ -1728,7 +1777,13 @@
       "reason": "admin panel 开发框架（CRUD/backoffice），不是 AI 客户端",
       "verdict": "none"
     },
-    "npm:agent-afk": "2026-12-04T00:50:55Z",
+    "npm:agent-afk": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "f6b49bca9f06",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "定位为 coding-agent harness/编排运行时，属 agent 编排库而非终端用户直接使用的客户端",
+      "verdict": "none"
+    },
     "npm:agent-device": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "1bf1924cc7f8",
@@ -2140,7 +2195,13 @@
       "verdict": "none"
     },
     "npm:lousho": "2026-12-04T00:50:55Z",
-    "npm:mcp-tenant-isolation": "2026-12-04T00:50:55Z",
+    "npm:mcp-tenant-isolation": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "4edf3ffaeb6f",
+      "judgedAt": "2026-12-17T21:14:13Z",
+      "reason": "静态分析扫描器 + MCP server，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:metaharness": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "7f5a82b933bf",
@@ -2260,6 +2321,9 @@
       "reason": "已有客户端 Pi 的 MCP 扩展，属 MCP/插件类，非客户端",
       "verdict": "none"
     },
+    "npm:pi-outpost": {
+      "firstSeen": "2026-12-17T21:11:32Z"
+    },
     "npm:pi-pocket": "2026-12-04T02:33:37Z",
     "npm:pi-powerline-footer": "2026-12-04T00:50:55Z",
     "npm:pi-rtk-optimizer": {
@@ -2293,6 +2357,9 @@
     "npm:postiz": "2026-12-04T00:50:55Z",
     "npm:ppio-sandbox": {
       "firstSeen": "2026-12-16T08:02:26Z"
+    },
+    "npm:protect-mcp": {
+      "firstSeen": "2026-12-17T21:11:32Z"
     },
     "npm:ptbk": "2026-12-04T00:50:55Z",
     "npm:pushary": {
@@ -2427,7 +2494,7 @@
     },
     "brew-cask:ollama-app": {
       "clientId": "ollama",
-      "version": "0.40.22"
+      "version": "0.40.23"
     },
     "brew-cask:warp": {
       "clientId": "warp",
@@ -2447,11 +2514,11 @@
     },
     "brew-formula:gemini-cli": {
       "clientId": "gemini-antigravity",
-      "version": "0.73.0"
+      "version": "0.74.0"
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
-      "version": "0.40.22"
+      "version": "0.40.23"
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
@@ -2463,7 +2530,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.55"
+      "version": "sdk-typescript-v0.1.57"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -2479,7 +2546,7 @@
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
-      "version": "v0.74.0"
+      "version": "v0.74.1"
     },
     "github-release:openai/codex": {
       "clientId": "codex",
@@ -2487,11 +2554,11 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.13"
+      "version": "v2026.12.14"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.351"
+      "version": "2.1.352"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -2503,7 +2570,7 @@
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
-      "version": "0.74.0"
+      "version": "0.74.1"
     },
     "npm:@mariozechner/pi-coding-agent": {
       "clientId": "pi",
@@ -2515,15 +2582,15 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.30.3"
+      "version": "0.30.6"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797451238-g7e537c"
+      "version": "0.0.1797523251-g6f595b"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.13"
+      "version": "2026.12.14"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2535,5 +2602,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T23:28:33Z"
+  "updatedAt": "2026-12-17T21:14:13Z"
 }
