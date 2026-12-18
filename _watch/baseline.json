@@ -325,6 +325,13 @@
       "verdict": "none"
     },
     "brew-cask:poe": "2026-12-04T03:49:04Z",
+    "brew-cask:raycast-agents": {
+      "firstSeen": "2026-12-18T21:08:40Z",
+      "fp": "1dfbaa20343f",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "疑似 coding agent 的控制/编排面板，会话数据主要归属底层 agent（如 Claude Code），本身非独立客户端",
+      "verdict": "none"
+    },
     "brew-cask:sonarqube-cli": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "9e0478eb01b5",
@@ -441,6 +448,9 @@
     "github:fivetaku/oheasy": {
       "firstSeen": "2026-12-13T06:51:49Z"
     },
+    "github:ftooling/fcode": {
+      "firstSeen": "2026-12-18T21:08:40Z"
+    },
     "github:garcia-kai/coge": {
       "firstSeen": "2026-12-15T13:18:27Z"
     },
@@ -467,6 +477,9 @@
       "firstSeen": "2026-12-06T23:20:17Z"
     },
     "github:ozanazhuang-eng/coregold-usdt-vcc-mcp-cli-developer-toolchain-subscriptions-guide": "2026-12-04T00:50:57Z",
+    "github:rustyardorg/rustyard": {
+      "firstSeen": "2026-12-18T21:08:40Z"
+    },
     "github:sherwinvishesh/clara": "2026-12-04T00:50:57Z",
     "github:taskdeskdev/taskdesk": {
       "firstSeen": "2026-12-13T06:51:49Z"
@@ -616,8 +629,21 @@
     "npm:@agimon-ai/po-log": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-mcp": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-mcp-proxy": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-mesh": {
+      "firstSeen": "2026-12-18T21:08:38Z",
+      "fp": "cef154eb7f30",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "库/核心组件（网络选举核心与模拟器），不是终端用户直接使用的客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-minor-mode": "2026-12-04T00:50:55Z",
-    "npm:@agimon-ai/po-mode": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-mode": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "29b3f2ade812",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "模式/会话生命周期管理库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-model-guidance": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-native-components": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-native-dashboard": "2026-12-04T00:50:55Z",
@@ -656,7 +682,13 @@
     "npm:@agimon-ai/po-runner-rtk-linux-x64": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-sandbox": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-scaffold": "2026-12-04T00:50:55Z",
-    "npm:@agimon-ai/po-session": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-session": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "4ab943e5e4fd",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "会话运行时服务/契约库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-session-mcp": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-skill": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-space": "2026-12-04T00:50:55Z",
@@ -1196,6 +1228,13 @@
     "npm:@kabmo-labs/kabmo": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
+    "npm:@kalpesh05/newleaf": {
+      "firstSeen": "2026-12-18T21:08:38Z",
+      "fp": "0a6753c21471",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "JS/TS 升级与迁移 CLI（codemod 工具），非对话式 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@kenkaiiii/ggcoder": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-darwin-arm64": "2026-12-04T00:50:55Z",
@@ -1382,7 +1421,13 @@
       "verdict": "none"
     },
     "npm:@michengai/dsh-automation": "2026-12-04T00:50:55Z",
-    "npm:@michengai/dsh-im-connect": "2026-12-04T00:50:55Z",
+    "npm:@michengai/dsh-im-connect": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "98f60b60d46d",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "把 IM 平台接入本机 agent 的桥接器/适配器，非客户端本身",
+      "verdict": "none"
+    },
     "npm:@michengai/dsh-skills-manager": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "d5a3463cb783",
@@ -1524,7 +1569,13 @@
     },
     "npm:@ornexus/neocortex": "2026-12-04T00:50:55Z",
     "npm:@ory/argus": "2026-12-04T00:50:55Z",
-    "npm:@ory/claude-code": "2026-12-04T00:50:55Z",
+    "npm:@ory/claude-code": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "2bae5e90c6d2",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "已有客户端 Claude Code 的第三方插件，非独立客户端",
+      "verdict": "none"
+    },
     "npm:@ory/mcp-server": "2026-12-04T00:50:55Z",
     "npm:@osdlc/agent-call": {
       "firstSeen": "2026-12-15T13:18:26Z"
@@ -1673,7 +1724,13 @@
       "reason": "构建 agent 应用的框架/SDK（typed chat、tools、sandboxes、billing、eval），非客户端",
       "verdict": "none"
     },
-    "npm:@tangle-network/create-agent-app": "2026-12-04T00:50:55Z",
+    "npm:@tangle-network/create-agent-app": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "97d5b17de375",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "create-* 脚手架工具，非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@tangle-network/traces": "2026-12-04T00:50:55Z",
     "npm:@tanstack/ai-sandbox": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1840,6 +1897,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:ai-hist": "2026-12-04T00:50:55Z",
+    "npm:ai-sdk-sandbox-runtime": {
+      "firstSeen": "2026-12-18T21:08:38Z"
+    },
     "npm:ai-trust": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
@@ -2220,6 +2280,13 @@
       "verdict": "none"
     },
     "npm:nano-brain": "2026-12-04T00:50:55Z",
+    "npm:newleaf-core": {
+      "firstSeen": "2026-12-18T21:08:38Z",
+      "fp": "23d5c7a12abf",
+      "judgedAt": "2026-12-18T21:10:54Z",
+      "reason": "NewLeaf 的核心引擎库（codemod/迁移），非 AI 客户端",
+      "verdict": "none"
+    },
     "npm:node9-ai": "2026-12-04T00:50:55Z",
     "npm:notion-mcp-server": "2026-12-04T00:50:55Z",
     "npm:novita-sandbox": {
@@ -2474,7 +2541,7 @@
   "packages": {
     "brew-cask:block-goose": {
       "clientId": "goose",
-      "version": "1.63.0"
+      "version": "1.64.0"
     },
     "brew-cask:claude-code": {
       "clientId": "claude-code",
@@ -2482,11 +2549,11 @@
     },
     "brew-cask:codex": {
       "clientId": "codex",
-      "version": "0.178.0"
+      "version": "0.179.0"
     },
     "brew-cask:copilot-cli": {
       "clientId": "copilot",
-      "version": "1.0.128"
+      "version": "1.0.129"
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
@@ -2494,11 +2561,11 @@
     },
     "brew-cask:ollama-app": {
       "clientId": "ollama",
-      "version": "0.40.23"
+      "version": "0.40.24"
     },
     "brew-cask:warp": {
       "clientId": "warp",
-      "version": "0.2026.12.09.08.19.stable_01"
+      "version": "0.2026.12.16.08.18.stable_00"
     },
     "brew-cask:zed": {
       "clientId": "zed",
@@ -2510,7 +2577,7 @@
     },
     "brew-formula:block-goose-cli": {
       "clientId": "goose",
-      "version": "1.63.0"
+      "version": "1.64.0"
     },
     "brew-formula:gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2518,7 +2585,7 @@
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
-      "version": "0.40.23"
+      "version": "0.40.24"
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
@@ -2542,7 +2609,7 @@
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
-      "version": "v1.0.128"
+      "version": "v1.0.129"
     },
     "github-release:google-gemini/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2550,15 +2617,15 @@
     },
     "github-release:openai/codex": {
       "clientId": "codex",
-      "version": "rust-v0.178.0"
+      "version": "rust-v0.179.0"
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.14"
+      "version": "v2026.12.15"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.352"
+      "version": "2.1.353"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -2566,7 +2633,7 @@
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
-      "version": "1.0.128"
+      "version": "1.0.129"
     },
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
@@ -2578,7 +2645,7 @@
     },
     "npm:@openai/codex": {
       "clientId": "codex",
-      "version": "0.178.0"
+      "version": "0.179.0"
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
@@ -2586,11 +2653,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797523251-g6f595b"
+      "version": "0.0.1797609642-ga1092b"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.14"
+      "version": "2026.12.15"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2602,5 +2669,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17T21:14:13Z"
+  "updatedAt": "2026-12-18T21:10:54Z"
 }
