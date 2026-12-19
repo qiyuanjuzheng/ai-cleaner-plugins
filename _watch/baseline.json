@@ -434,6 +434,9 @@
       "firstSeen": "2026-12-17T21:11:33Z"
     },
     "github:andrewngcanton-gif/MCP-SuperAssistant-G": "2026-12-04T00:50:57Z",
+    "github:aninstein/openskydive": {
+      "firstSeen": "2026-12-19T20:15:01Z"
+    },
     "github:boracomet/ohmyGO": {
       "firstSeen": "2026-12-08T05:41:40Z"
     },
@@ -669,7 +672,11 @@
     },
     "npm:@agimon-ai/po-read": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-remote": {
-      "firstSeen": "2026-12-06T23:20:15Z"
+      "firstSeen": "2026-12-06T23:20:15Z",
+      "fp": "03a8ddc8f62f",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "Po / Pi 编程助手的远程访问网关扩展，非独立 AI 客户端",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-runner": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-runner-rmux-darwin-arm64": "2026-12-04T00:50:55Z",
@@ -720,7 +727,11 @@
     "npm:@agimon-ai/po-vault": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-voice": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-wake": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "fb70aeaba758",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "Po / Pi 编程助手的唤醒检查辅助插件，非独立 AI 客户端",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-web": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-web-components": {
@@ -1374,7 +1385,11 @@
       "verdict": "none"
     },
     "npm:@mearl/client": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "91b942f921fa",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "浏览器与设备自动化 SDK/CLI 库，非终端用户 AI 客户端",
+      "verdict": "none"
     },
     "npm:@mearl/mcp-server": {
       "firstSeen": "2026-12-11T08:32:12Z"
@@ -1610,7 +1625,11 @@
       "verdict": "none"
     },
     "npm:@planu/cli": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "3f9187eeee27",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "MCP server 工具，非终端用户 AI 客户端",
+      "verdict": "none"
     },
     "npm:@polyhook/sdk": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1668,7 +1687,11 @@
       "firstSeen": "2026-12-10T06:51:31Z"
     },
     "npm:@rigour-labs/core": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "2db05116e932",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "面向编码助手的静态分析与代码质量门禁库，非 AI 客户端",
+      "verdict": "none"
     },
     "npm:@rigour-labs/mcp": {
       "firstSeen": "2026-12-16T08:02:26Z"
@@ -2063,7 +2086,11 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:dsh-drawai": {
-      "firstSeen": "2026-12-14T07:03:09Z"
+      "firstSeen": "2026-12-14T07:03:09Z",
+      "fp": "ef8a454ae73e",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "DeepSeek Harness 的附属插件而非独立 AI 客户端",
+      "verdict": "none"
     },
     "npm:dsh-email": "2026-12-04T00:50:55Z",
     "npm:dsh-ffmpeg": "2026-12-04T00:50:55Z",
@@ -2077,7 +2104,11 @@
     },
     "npm:dsh-immune-system": "2026-12-04T00:50:55Z",
     "npm:dsh-macro-memory": {
-      "firstSeen": "2026-12-16T08:02:26Z"
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "e480f4a0ed27",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "供 DSH 与 MCP agent 使用的记忆插件/MCP 工具，非独立 AI 客户端",
+      "verdict": "none"
     },
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
     "npm:dsh-ppt": {
@@ -2174,6 +2205,13 @@
       "verdict": "none"
     },
     "npm:gondi": "2026-12-04T00:50:55Z",
+    "npm:google-mcp-suite": {
+      "firstSeen": "2026-12-19T20:15:00Z",
+      "fp": "7857e8583add",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "MCP server 工具，非终端用户直接使用的 AI 客户端",
+      "verdict": "none"
+    },
     "npm:graphjin": {
       "firstSeen": "2026-12-11T08:32:12Z"
     },
@@ -2181,7 +2219,11 @@
       "firstSeen": "2026-12-10T06:51:31Z"
     },
     "npm:guessit-js": {
-      "firstSeen": "2026-12-16T08:02:26Z"
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "29f5745f2d40",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "媒体文件名解析库，与 AI 客户端无关",
+      "verdict": "none"
     },
     "npm:harness-everything": {
       "firstSeen": "2026-12-10T06:51:31Z"
@@ -2247,6 +2289,13 @@
       "verdict": "none"
     },
     "npm:local-mcp": "2026-12-04T00:50:55Z",
+    "npm:localmcp-cli": {
+      "firstSeen": "2026-12-19T20:15:00Z",
+      "fp": "9ee4f3580a42",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "MCP server 与隧道/多 agent 编排工具，不属于直接对话或写代码的 AI 客户端",
+      "verdict": "none"
+    },
     "npm:loki-mode": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "ecfcb60533e7",
@@ -2464,7 +2513,11 @@
     },
     "npm:run402": "2026-12-04T00:50:55Z",
     "npm:ryugi-artifacts": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "5460a80ea4ff",
+      "judgedAt": "2026-12-19T20:15:21Z",
+      "reason": "用于展示编码助手产物的配套服务端与查看器，属于周边辅助工具而非 AI 客户端",
+      "verdict": "none"
     },
     "npm:safari-mcp": {
       "firstSeen": "2026-12-11T08:32:12Z"
@@ -2545,7 +2598,7 @@
     },
     "brew-cask:claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.345"
+      "version": "2.1.352"
     },
     "brew-cask:codex": {
       "clientId": "codex",
@@ -2621,7 +2674,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.15"
+      "version": "v2026.12.16"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -2653,11 +2706,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797609642-ga1092b"
+      "version": "0.0.1797681644-gfa46c7"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.15"
+      "version": "2026.12.16"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2669,5 +2722,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T21:10:54Z"
+  "updatedAt": "2026-12-19T20:15:21Z"
 }

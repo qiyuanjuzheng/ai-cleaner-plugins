@@ -43,9 +43,9 @@
     "new-plugin:@lnyocly/ai4j": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述：AI4J CLI & TUI — Java AI Agent Terminal Workbench (thin launcher powered by GitHub Releases & JDK 25 LTS)；npm 周下载 11,759",
+      "evidence": "https://www.npmjs.com/package/@lnyocly/ai4j (weeklyDownloads: 11759; AI4J CLI & TUI — Java AI Agent Terminal Workbench)",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Java AI Agent 终端工作台 CLI/TUI，用户直接与 agent 交互，启动器从 GitHub Releases 拉取运行时会留缓存",
+      "reason": "面向终端用户的 CLI/TUI 编程 Agent 工作台，周下载量较高且通过 GitHub Releases 拉取运行产物，通常会在本地写入缓存、日志与会话数据",
       "subject": "@lnyocly/ai4j"
     },
     "new-plugin:@reason-machines/cli": {
@@ -66,10 +66,10 @@
     },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "cask 描述：Anthropic's AI agent desktop app；homepage https://claude.com/product/claude-duet",
+      "confidence": "high",
+      "evidence": "https://formulae.brew.sh/cask/claude-duet (Anthropic's AI agent desktop app; https://claude.com/product/claude-duet)",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Anthropic 的 AI agent 桌面应用，与内置的 Claude Code 是不同产品形态，值得新建插件",
+      "reason": "Anthropic 官方 macOS 桌面 AI Agent 应用，终端用户直接交互，具备自动更新且会在系统目录产生应用缓存、日志与会话数据",
       "subject": "claude-duet"
     },
     "new-plugin:craft-agents": {
@@ -251,9 +251,9 @@
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'AI assistant for research, writing and code review'，homepage https://openworker.com/",
+      "evidence": "https://formulae.brew.sh/cask/openworker (AI assistant for research, writing and code review; https://openworker.com/)",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "reason": "面向研究/写作/代码审查的 AI 助手桌面应用，用户直接使用，会产生会话与缓存",
+      "reason": "macOS 桌面 AI 助手应用，直接用于研究、写作与代码审查，属于桌面客户端并会在本机产生缓存、日志及工作数据",
       "subject": "openworker"
     },
     "new-plugin:poe": {
