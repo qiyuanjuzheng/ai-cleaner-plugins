@@ -1,5 +1,13 @@
 {
   "items": {
+    "new-plugin:@acefelix/jarvis": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "描述：'可对话、可操作电脑、可后台常驻、能听会说'，repository aceFelix/jarvis，weeklyDownloads 9795；数据路径待确认",
+      "firstSeen": "2026-12-20T20:35:39Z",
+      "reason": "桌面 AI 助手，可对话、可操作电脑、后台常驻，属用户直接使用的 AI 客户端",
+      "subject": "@acefelix/jarvis"
+    },
     "new-plugin:@augmentcode/auggie": {
       "action": "new-plugin",
       "confidence": "high",
@@ -43,9 +51,9 @@
     "new-plugin:@lnyocly/ai4j": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "https://www.npmjs.com/package/@lnyocly/ai4j (weeklyDownloads: 11759; AI4J CLI & TUI — Java AI Agent Terminal Workbench)",
+      "evidence": "repository LnYo-Cly/ai4j，描述 'Java AI Agent Terminal Workbench (thin launcher)'，weeklyDownloads 10340；本体从 GitHub Releases 下载，数据目录待确认",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "面向终端用户的 CLI/TUI 编程 Agent 工作台，周下载量较高且通过 GitHub Releases 拉取运行产物，通常会在本地写入缓存、日志与会话数据",
+      "reason": "Java AI Agent 终端工作台（CLI & TUI），是用户直接对话/干活的客户端，npm 包仅为启动器",
       "subject": "@lnyocly/ai4j"
     },
     "new-plugin:@reason-machines/cli": {
@@ -66,10 +74,10 @@
     },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "https://formulae.brew.sh/cask/claude-duet (Anthropic's AI agent desktop app; https://claude.com/product/claude-duet)",
+      "confidence": "medium",
+      "evidence": "brew cask 描述 'Anthropic's AI agent desktop app'，homepage https://claude.com/product/claude-duet，autoUpdates true",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Anthropic 官方 macOS 桌面 AI Agent 应用，终端用户直接交互，具备自动更新且会在系统目录产生应用缓存、日志与会话数据",
+      "reason": "Anthropic 官方 AI agent 桌面应用，用户直接与模型交互，会产生本地缓存/会话数据；是独立产品而非已有客户端的新包名",
       "subject": "claude-duet"
     },
     "new-plugin:craft-agents": {
@@ -224,6 +232,14 @@
       "reason": "AI 聊天面板，用户直接对话的客户端，会在 Application Support 存对话与缓存",
       "subject": "onit-sidekick"
     },
+    "new-plugin:open-agents-ai": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "描述：'interactive TUI with agentic tool-calling loop'，weeklyDownloads 10925；repositorySlug 为空，实际数据路径需安装后确认",
+      "firstSeen": "2026-12-20T20:35:39Z",
+      "reason": "交互式 TUI 编程 agent，属终端用户直接使用的 AI 客户端，有足够下载量",
+      "subject": "open-agents-ai"
+    },
     "new-plugin:openchamber": {
       "action": "new-plugin",
       "confidence": "low",
@@ -251,9 +267,9 @@
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "https://formulae.brew.sh/cask/openworker (AI assistant for research, writing and code review; https://openworker.com/)",
+      "evidence": "brew cask 描述 'AI assistant for research, writing and code review'，homepage https://openworker.com/，autoUpdates true",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "reason": "macOS 桌面 AI 助手应用，直接用于研究、写作与代码审查，属于桌面客户端并会在本机产生缓存、日志及工作数据",
+      "reason": "面向研究/写作/代码审查的桌面 AI 助手，用户直接在其中与模型对话，属终端用户客户端",
       "subject": "openworker"
     },
     "new-plugin:poe": {

@@ -473,6 +473,9 @@
     "github:kevin-2023-code/job-agent": "2026-12-04T00:50:57Z",
     "github:koorchik/swarmy": "2026-12-04T00:50:57Z",
     "github:lumtekvn/lumreels": "2026-12-04T00:50:57Z",
+    "github:melih-unsal/nightskill": {
+      "firstSeen": "2026-12-20T20:34:40Z"
+    },
     "github:mibgb65-cloud/OmniMail-APP": "2026-12-04T00:50:58Z",
     "github:mocasus/unprompted": "2026-12-04T00:50:57Z",
     "github:narmi924/slipwing": "2026-12-04T00:50:58Z",
@@ -616,11 +619,19 @@
     "npm:@agimon-ai/po-identity": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-image-gen": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-infinite-canvas": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "44d7b62b22b6",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "Po/pi-coding-agent 的扩展包（pi-package），非独立客户端",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-ios": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-lang": {
-      "firstSeen": "2026-12-13T06:51:48Z"
+      "firstSeen": "2026-12-13T06:51:48Z",
+      "fp": "89be69eea12e",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "Po 的 i18n 语言包，非客户端",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-lang-vi": {
       "firstSeen": "2026-12-16T08:02:26Z"
@@ -700,7 +711,11 @@
     "npm:@agimon-ai/po-skill": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-space": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-spreadsheet": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "f0a3f0895681",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "Po/pi-coding-agent 的表格扩展包，非独立客户端",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-style-system": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-task": "2026-12-04T00:50:55Z",
@@ -771,6 +786,13 @@
       "fp": "e57c970e03f8",
       "judgedAt": "2026-12-04T13:38:58Z",
       "reason": "执行 agent 调度包的本地 daemon/runtime，属编排基础设施而非用户直接对话的客户端",
+      "verdict": "none"
+    },
+    "npm:@aralroca/gui-agent": {
+      "firstSeen": "2026-12-20T20:34:39Z",
+      "fp": "0d53bedc8f38",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "嵌入 Web 应用的 GUI agent 库/SDK，非终端用户客户端",
       "verdict": "none"
     },
     "npm:@ashx-j/lunr": "2026-12-04T00:50:55Z",
@@ -1197,7 +1219,11 @@
     "npm:@haven_ai/sdk": "2026-12-04T00:50:55Z",
     "npm:@haven_ai/signer": "2026-12-04T00:50:55Z",
     "npm:@hcmai/cli": {
-      "firstSeen": "2026-12-13T06:51:48Z"
+      "firstSeen": "2026-12-13T06:51:48Z",
+      "fp": "7f59cd0a339f",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "企业业务 API/租户管理 CLI，AI agent 只是附带功能，非 AI 聊天/编程客户端",
+      "verdict": "none"
     },
     "npm:@hcmai/sdk": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -1395,7 +1421,11 @@
       "firstSeen": "2026-12-11T08:32:12Z"
     },
     "npm:@mearl/provider": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "e2e8e6dbdd38",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "浏览器/设备 provider 的运行时契约与工具库，属 SDK/自动化库",
+      "verdict": "none"
     },
     "npm:@mearl/setup": {
       "firstSeen": "2026-12-11T08:32:12Z"
@@ -1513,7 +1543,11 @@
       "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@neralabs/rerail": {
-      "firstSeen": "2026-12-08T05:41:39Z"
+      "firstSeen": "2026-12-08T05:41:39Z",
+      "fp": "940db063ae46",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "为已有编程 agent 服务的规则护栏/纠偏工具，属周边工具而非客户端",
+      "verdict": "none"
     },
     "npm:@neralabs/rerail-pack-complexity": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1594,6 +1628,9 @@
     "npm:@ory/mcp-server": "2026-12-04T00:50:55Z",
     "npm:@osdlc/agent-call": {
       "firstSeen": "2026-12-15T13:18:26Z"
+    },
+    "npm:@osdlc/observe": {
+      "firstSeen": "2026-12-20T20:34:39Z"
     },
     "npm:@osfactory/har": {
       "firstSeen": "2026-12-05T23:14:31Z"
@@ -1728,6 +1765,13 @@
       "fp": "cdd046bdaa06",
       "judgedAt": "2026-12-06T23:22:26Z",
       "reason": "多 agent 复用器/编排环境，并列管理 Claude Code、Codex 等已有客户端，本身不是对话客户端",
+      "verdict": "none"
+    },
+    "npm:@sprigr/mcp-server": {
+      "firstSeen": "2026-12-20T20:34:39Z",
+      "fp": "b52c6e97918b",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "MCP server，按规则一律排除",
       "verdict": "none"
     },
     "npm:@stardustlc/dsh-dream": "2026-12-04T00:50:55Z",
@@ -1956,7 +2000,11 @@
       "verdict": "none"
     },
     "npm:artideck": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "bc325721c595",
+      "judgedAt": "2026-12-20T20:35:39Z",
+      "reason": "artifacts 服务器与查看器，属会话/产物浏览类周边工具，非客户端本体",
+      "verdict": "none"
     },
     "npm:atris": "2026-12-04T00:50:55Z",
     "npm:autopilot-ai": "2026-12-04T00:50:55Z",
@@ -2614,7 +2662,7 @@
     },
     "brew-cask:ollama-app": {
       "clientId": "ollama",
-      "version": "0.40.24"
+      "version": "0.40.25"
     },
     "brew-cask:warp": {
       "clientId": "warp",
@@ -2638,7 +2686,7 @@
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
-      "version": "0.40.24"
+      "version": "0.40.25"
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
@@ -2650,7 +2698,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.57"
+      "version": "v0.30.9"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -2702,11 +2750,11 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.30.6"
+      "version": "0.30.9"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797681644-gfa46c7"
+      "version": "0.0.1797796839-g37a007"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -2722,5 +2770,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T20:15:21Z"
+  "updatedAt": "2026-12-20T20:35:39Z"
 }
