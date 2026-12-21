@@ -3,9 +3,10 @@
     "new-plugin:@acefelix/jarvis": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "npm 周下载 9795；https://www.npmjs.com/package/@acefelix/jarvis；描述称内置 76 个工具、多模型切换、后台常驻",
+      "evidence": "description: '桌面 AI 助手。可对话、可操作电脑、可后台常驻'，repo aceFelix/jarvis，npm 周下载 10539",
       "firstSeen": "2026-12-20T20:35:39Z",
-      "reason": "面向终端用户的桌面 AI 助手，可对话、常驻后台并执行本机操作，必然产生本地会话/缓存，且周下载量达 9795，未被任何已支持客户端覆盖",
+      "manager": "npm",
+      "reason": "桌面 AI 助手，用户直接在其中对话并执行工具，会在用户目录留下配置/日志",
       "subject": "@acefelix/jarvis",
       "url": "https://www.npmjs.com/package/@acefelix/jarvis"
     },
@@ -28,27 +29,40 @@
     "new-plugin:@lnyocly/ai4j": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "npm 周下载 10340；https://www.npmjs.com/package/@lnyocly/ai4j；描述为 thin launcher，实际数据由 GitHub Releases 分发的本体写入",
+      "evidence": "description: 'AI4J CLI & TUI — Java AI Agent Terminal Workbench'，repo LnYo-Cly/ai4j，npm 周下载 10916",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "用户直接使用的 CLI & TUI AI agent 工作台，周下载 10340 有使用量信号，未被已支持客户端覆盖",
+      "manager": "npm",
+      "reason": "Java AI Agent 终端工作台，终端用户直接使用的 CLI/TUI 客户端",
       "subject": "@lnyocly/ai4j",
       "url": "https://www.npmjs.com/package/@lnyocly/ai4j"
     },
+    "new-plugin:@xioshark/xiocode": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "description: 'A local-first AI coding agent for your terminal with self-owned runtime'，repo Xio-Shark/xiocode，npm 周下载 9525",
+      "firstSeen": "2026-12-21T23:37:26Z",
+      "manager": "npm",
+      "reason": "local-first 终端 AI 编程 agent，是终端用户直接使用的客户端",
+      "subject": "@xioshark/xiocode",
+      "url": "https://www.npmjs.com/package/@xioshark/xiocode"
+    },
     "new-plugin:atomic-chat": {
       "action": "new-plugin",
-      "confidence": "low",
-      "evidence": "cask 描述 'Chat client and local inference server for large language models'；homepage https://atomic.chat/ 与已覆盖 atomic 的 https://github.com/bastani-inc/atomic 不一致",
+      "confidence": "medium",
+      "evidence": "cask 描述 'Chat client and local inference server for large language models'，homepage https://atomic.chat/；与已覆盖的 atomic（npm:@bastani/atomic，github.com/bastani-inc/atomic）homepage 不一致，未证实为同一应用，且桌面版数据独立也需新规则",
       "firstSeen": "2026-12-21T05:05:51Z",
-      "reason": "LLM 聊天客户端 + 本地推理服务器的桌面应用，属终端用户客户端；homepage 与已覆盖的 atomic（bastani-inc）不同，不能按名字相似判覆盖，需确认非同一产品后再建插件",
+      "manager": "brew-cask",
+      "reason": "LLM 聊天客户端兼本地推理服务器的桌面应用，会在 Application Support/用户目录留下会话与模型缓存",
       "subject": "atomic-chat",
       "url": "https://formulae.brew.sh/cask/atomic-chat"
     },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 \"Anthropic's AI agent desktop app\"；homepage https://claude.com/product/claude-duet，产品页独立于 Claude Desktop",
+      "evidence": "cask 描述 'Anthropic's AI agent desktop app'，homepage https://claude.com/product/claude-duet；coveredClients 中 claude-desktop（聊天应用）与 claude-code（CLI）均非此产品",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Anthropic 的 AI agent 桌面应用，是与 claude-desktop 不同的独立产品，同厂商另一应用不算覆盖，需要新规则",
+      "manager": "brew-cask",
+      "reason": "Anthropic 的 AI agent 桌面应用，与已覆盖的 Claude Desktop/Claude Code 是不同产品，需要独立规则",
       "subject": "claude-duet",
       "url": "https://formulae.brew.sh/cask/claude-duet"
     },
@@ -67,6 +81,16 @@
       "firstSeen": "2026-12-04T06:21:19Z",
       "reason": "macOS 桌面 AI 聊天客户端，用户直接与模型对话，会在 Application Support 留下会话与缓存，未被已支持客户端覆盖",
       "subject": "flowdown"
+    },
+    "new-plugin:funikin-agent": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "description: 'Multi-Provider AI Coding & Debugger Agent di terminal'，npm 周下载 11088；无 repositorySlug，数据路径待核实",
+      "firstSeen": "2026-12-21T23:37:26Z",
+      "manager": "npm",
+      "reason": "终端多模型 AI 编程 agent，是终端用户直接使用的客户端",
+      "subject": "funikin-agent",
+      "url": "https://www.npmjs.com/package/funikin-agent"
     },
     "new-plugin:hermes-desktop": {
       "action": "new-plugin",
@@ -112,6 +136,16 @@
       "firstSeen": "2026-12-04T06:51:51Z",
       "reason": "Proton 官方 AI 助手桌面客户端，终端用户直接对话，未在 coveredClients 中",
       "subject": "lumo"
+    },
+    "new-plugin:m31a": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "description: 'open-source terminal AI coding agent'，repo eshanized/M31A，npm 周下载 9591",
+      "firstSeen": "2026-12-21T23:37:26Z",
+      "manager": "npm",
+      "reason": "开源终端 AI 编程 agent，是终端用户直接使用的客户端",
+      "subject": "m31a",
+      "url": "https://www.npmjs.com/package/m31a"
     },
     "new-plugin:macai": {
       "action": "new-plugin",
@@ -169,9 +203,10 @@
     "new-plugin:open-agents-ai": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "npm 描述 \"AI coding agent powered by open-source models (Ollama/vLLM) — interactive TUI with agentic tool-calling loop\"，周下载 10925，https://www.npmjs.com/package/open-agents-ai",
+      "evidence": "description: 'AI coding agent powered by open-source models (Ollama/vLLM) — interactive TUI with agentic tool-calling loop'，npm 周下载 10925",
       "firstSeen": "2026-12-20T20:35:39Z",
-      "reason": "交互式 TUI 的 AI 编程 agent（CLI 编程助手），面向终端用户直接使用，周下载 10925 有足够使用量信号",
+      "manager": "npm",
+      "reason": "基于开源模型的交互式 TUI 编程 agent，是终端用户直接使用的客户端",
       "subject": "open-agents-ai",
       "url": "https://www.npmjs.com/package/open-agents-ai"
     },
@@ -194,9 +229,10 @@
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask openworker（https://formulae.brew.sh/cask/openworker），homepage https://openworker.com/，描述 \"AI assistant for research, writing and code review\"",
+      "evidence": "cask 描述 'AI assistant for research, writing and code review'，homepage https://openworker.com/，未出现在 coveredClients",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "reason": "面向研究、写作与代码审查的桌面 AI 助手，属于用户直接使用的客户端，主页可访问，未被已支持客户端覆盖",
+      "manager": "brew-cask",
+      "reason": "面向研究/写作/代码审查的 AI 助手桌面应用，终端用户直接在其中与模型交互",
       "subject": "openworker",
       "url": "https://formulae.brew.sh/cask/openworker"
     },
@@ -217,6 +253,6 @@
       "subject": "witsy"
     }
   },
-  "lastPatrolAt": "2026-12-21T05:45:15Z",
+  "lastPatrolAt": "2026-12-21T23:37:26Z",
   "schemaVersion": 1
 }

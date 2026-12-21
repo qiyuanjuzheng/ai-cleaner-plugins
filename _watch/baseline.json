@@ -522,6 +522,9 @@
     "github:zeeekh35k/ai-trading-agent": {
       "firstSeen": "2026-12-15T13:18:27Z"
     },
+    "github:zhouguuyuan/praxis-mesh": {
+      "firstSeen": "2026-12-21T23:34:08Z"
+    },
     "npm:100xprompt-cli": {
       "firstSeen": "2026-12-04T07:27:22Z"
     },
@@ -633,6 +636,13 @@
       "verdict": "none"
     },
     "npm:@agimon-ai/po-db": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-di": {
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "21e570708871",
+      "judgedAt": "2026-12-21T23:37:26Z",
+      "reason": "依赖注入/生命周期运行时库，非客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-domain": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-edit": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-federation": "2026-12-04T00:50:55Z",
@@ -1140,6 +1150,9 @@
       "reason": "scope 为 f5-sales-demo 且描述与 @augmentcode/auggie 逐字相同，疑为销售演示用内部重新打包，非独立客户端",
       "verdict": "none"
     },
+    "npm:@feimacode/open-design-agent-kit-mcp": {
+      "firstSeen": "2026-12-21T23:34:07Z"
+    },
     "npm:@ff-labs/pi-fff": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "603daf5ee784",
@@ -1393,6 +1406,13 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:@lotics/cli": "2026-12-04T00:50:55Z",
+    "npm:@lusor/pi-phone-use": {
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "61eb0ec031ab",
+      "judgedAt": "2026-12-21T23:37:26Z",
+      "reason": "这是 Pi coding agent 的扩展包，不是独立客户端",
+      "verdict": "none"
+    },
     "npm:@maiaos/agent": {
       "firstSeen": "2026-12-04T06:19:20Z",
       "fp": "7f8f4619f296",
@@ -1544,6 +1564,9 @@
       "verdict": "none"
     },
     "npm:@mozilla/firefox-devtools-mcp": "2026-12-04T00:50:55Z",
+    "npm:@mozilla/firefox-mcp": {
+      "firstSeen": "2026-12-21T23:34:07Z"
+    },
     "npm:@mrcodium/pocket-agent": {
       "firstSeen": "2026-12-16T08:02:26Z"
     },
@@ -1783,6 +1806,9 @@
       "reason": "描述指向会话/coding agent/本地设备的平台编排 CLI，无法确认为终端用户直接使用的 AI 客户端，保守判 none",
       "verdict": "none"
     },
+    "npm:@regsorm/code-index-mcp": {
+      "firstSeen": "2026-12-21T23:34:07Z"
+    },
     "npm:@reliantlabs/forge": {
       "firstSeen": "2026-12-16T23:26:12Z",
       "fp": "dc718965ec13",
@@ -1908,6 +1934,13 @@
     "npm:@thothdev/pink": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
+    "npm:@three-ws/alibaba-cloud-mcp": {
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "cbc56478bc05",
+      "judgedAt": "2026-12-21T23:37:26Z",
+      "reason": "MCP server，按标准一律排除",
+      "verdict": "none"
+    },
     "npm:@tiens.nguyen/gu-cli": "2026-12-04T00:50:55Z",
     "npm:@toolroute/sdk": "2026-12-04T00:50:55Z",
     "npm:@tradecanvas/mcp": "2026-12-04T00:50:55Z",
@@ -1949,6 +1982,9 @@
     },
     "npm:@workit-dev/pi": "2026-12-04T00:50:55Z",
     "npm:@xgamesfun/solana": "2026-12-04T00:50:55Z",
+    "npm:@xioshark/xiocode": {
+      "firstSeen": "2026-12-21T23:34:07Z"
+    },
     "npm:@xmanrui/dsh-im": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "c0b181bd08b7",
@@ -2101,6 +2137,13 @@
     },
     "npm:atris": "2026-12-04T00:50:55Z",
     "npm:autopilot-ai": "2026-12-04T00:50:55Z",
+    "npm:axm.sh": {
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "036d25a31189",
+      "judgedAt": "2026-12-21T23:37:26Z",
+      "reason": "给其他 AI agent 装扩展的管理器，属于周边工具而非客户端",
+      "verdict": "none"
+    },
     "npm:bandit-stealth-cli": "2026-12-04T00:50:55Z",
     "npm:bb-app": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2193,6 +2236,9 @@
       "verdict": "none"
     },
     "npm:cortex66": "2026-12-04T00:50:55Z",
+    "npm:create-db": {
+      "firstSeen": "2026-12-21T23:34:07Z"
+    },
     "npm:crw-mcp": "2026-12-04T00:50:55Z",
     "npm:cuelo": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2264,6 +2310,13 @@
       "verdict": "none"
     },
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
+    "npm:dsh-plugin-qwen-image": {
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "e80caf45b122",
+      "judgedAt": "2026-12-21T23:37:26Z",
+      "reason": "DeepSeek Harness 的第三方插件，不是客户端本身",
+      "verdict": "none"
+    },
     "npm:dsh-ppt": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "5720af9daa37",
@@ -2331,6 +2384,9 @@
       "judgedAt": "2026-12-08T05:44:40Z",
       "reason": "为已有编程 agent 配置 LLM 网关的工具，本身不是客户端",
       "verdict": "none"
+    },
+    "npm:funikin-agent": {
+      "firstSeen": "2026-12-21T23:34:07Z"
     },
     "npm:genaicode": "2026-12-04T00:50:55Z",
     "npm:genie-react": {
@@ -2465,6 +2521,9 @@
       "verdict": "none"
     },
     "npm:lousho": "2026-12-04T00:50:55Z",
+    "npm:m31a": {
+      "firstSeen": "2026-12-21T23:34:07Z"
+    },
     "npm:mcp-tenant-isolation": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "4edf3ffaeb6f",
@@ -2744,6 +2803,13 @@
     "npm:wherever-dev": {
       "firstSeen": "2026-12-10T06:51:31Z"
     },
+    "npm:whocalls": {
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "b8edd47928a6",
+      "judgedAt": "2026-12-21T23:37:26Z",
+      "reason": "面向 agent 开发者的接口操作清单/一致性校验库，不是终端用户直接使用的 AI 客户端。",
+      "verdict": "none"
+    },
     "npm:wigolo": {
       "firstSeen": "2026-12-09T02:35:04Z",
       "fp": "bed795ecdca7",
@@ -2771,7 +2837,7 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.2910"
+      "version": "0.4.2950"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
@@ -2883,7 +2949,7 @@
     },
     "github-release:JetBrains/junie": {
       "clientId": "junie",
-      "version": "4390.1"
+      "version": "4410.1"
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
@@ -2891,19 +2957,19 @@
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
-      "version": "v1.10.0"
+      "version": "v1.11.0"
     },
     "github-release:bastani-inc/atomic": {
       "clientId": "atomic",
-      "version": "0.12.11"
+      "version": "0.12.12"
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.21-3"
+      "version": "v2026.12.21-13"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
-      "version": "v1.10.0"
+      "version": "v1.11.0"
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
@@ -2919,11 +2985,11 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.16"
+      "version": "v2026.12.17"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
-      "version": "2.1.353"
+      "version": "2.1.354"
     },
     "npm:@augmentcode/auggie": {
       "clientId": "auggie",
@@ -2931,15 +2997,15 @@
     },
     "npm:@bastani/atomic": {
       "clientId": "atomic",
-      "version": "0.12.11"
+      "version": "0.12.12"
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.21-2"
+      "version": "2026.12.21-13"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
-      "version": "1.10.0"
+      "version": "1.11.0"
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
@@ -2971,11 +3037,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797825651-g2605db"
+      "version": "0.0.1797883240-geaeb9e"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.16"
+      "version": "2026.12.17"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -2987,5 +3053,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T07:14:03Z"
+  "updatedAt": "2026-12-21T23:37:26Z"
 }
