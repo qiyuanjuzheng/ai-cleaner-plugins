@@ -16,6 +16,10 @@ on:
         description: '同时运行每周一次的 LLM 主动发现'
         type: boolean
         default: false
+      retriage_pending:
+        description: '用当前 prompt 重新判定已排队的新插件候选，判定为 none / covered 的出队'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -31,7 +35,8 @@ concurrency:
 
 jobs:
   watch:
-    if: github.event_name != 'schedule' || github.event.schedule != '7 19 * * 0'
+    # Every trigger runs this job, the Monday cron included. It used to be skipped for
+    # that cron, which is why the weekly LLM discovery step below never ran.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -88,6 +93,21 @@ jobs:
       - name: Merge actionable decisions into pending tracker
         run: python3 scripts/rules_bot.py pending
 
+      - name: Re-judge queued new-plugin items (manual opt-in)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.retriage_pending == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_PROVIDERS: ${{ vars.LLM_PROVIDERS }}
+          # Slots referenced by keyEnv in LLM_PROVIDERS. Add more secrets/vars if needed.
+          LLM_KEY_PRIMARY: ${{ secrets.LLM_KEY_PRIMARY }}
+          LLM_KEY_BACKUP: ${{ secrets.LLM_KEY_BACKUP }}
+          LLM_KEY_BACKUP2: ${{ secrets.LLM_KEY_BACKUP2 }}
+        run: python3 scripts/rules_bot.py retriage
+
       - name: Record checked tracker items
         env:
           MAIN_REPO_ISSUE_TOKEN: ${{ secrets.MAIN_REPO_ISSUE_TOKEN }}
@@ -128,5 +148,6 @@ jobs:
           path: |
             _watch/signals.json
             _watch/report.json
+            _watch/reconcile.json
             _watch/skeletons.md
           retention-days: 30

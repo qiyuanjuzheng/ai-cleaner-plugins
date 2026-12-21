@@ -1,4 +1,5 @@
-# Validate Client Pack v1 bundles on PRs and automatically publish `registry.json` on `main`.
+# Validate Client Pack v1 bundles on PRs, automatically publish `registry.json` on `main`,
+# then reconcile the rules-bot tracker with what the merge resolved.
 
 name: Validate and publish community plugin registry
 
@@ -136,3 +137,70 @@ jobs:
           git add registry.json registry.json.sig
           git commit -m "chore(registry): publish updated registry.json [skip ci]"
           git push origin HEAD:main
+
+  refresh-tracker:
+    name: Reconcile rules-bot tracker
+    # A merged pack answers tracker items on its own: it covers the candidates that were
+    # queued as "new plugin" and fixes registry findings behind its packages. Retire
+    # those and rewrite the tracker issue without a patrol (no registry queries, no LLM).
+    needs: [validate, publish-registry]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    # Same group as the rules-bot patrol: both commit _watch/pending.json to main.
+    concurrency:
+      group: rules-bot
+      cancel-in-progress: false
+    steps:
+      - name: Check out main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Retire tracker items the merge resolved
+        run: python3 scripts/rules_bot.py pending
+
+      - name: Record checked tracker items
+        env:
+          MAIN_REPO_ISSUE_TOKEN: ${{ secrets.MAIN_REPO_ISSUE_TOKEN }}
+        run: python3 scripts/rules_bot.py open-issue --tracker-phase acknowledge
+
+      - name: Commit tracker state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _watch/pending.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(rules-bot): reconcile tracker after plugin merge [skip ci]"
+          # checkout uses persist-credentials: false, so push with the token explicitly.
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+      - name: Update tracker issue
+        env:
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MAIN_REPO_ISSUE_TOKEN: ${{ secrets.MAIN_REPO_ISSUE_TOKEN }}
+        run: python3 scripts/rules_bot.py open-issue --tracker-phase publish
+
+      - name: Write Step Summary
+        if: always()
+        run: python3 scripts/rules_bot.py report || true
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: tracker-refresh-${{ github.run_id }}
+          path: |
+            _watch/reconcile.json
+            _watch/skeletons.md
+          retention-days: 30

@@ -21,6 +21,18 @@ import rules_bot  # noqa: E402
 from rules_bot_common import is_newer, md_cell, parse_version, valid_pack_id  # noqa: E402
 
 
+class BotTestCase(unittest.TestCase):
+    """TestCase.enterContext() only exists from Python 3.11 on. CI runs 3.12, but `python3`
+    is still 3.10 on some machines and the suite should run there too."""
+
+    if not hasattr(unittest.TestCase, "enterContext"):
+
+        def enterContext(self, cm):
+            result = cm.__enter__()
+            self.addCleanup(cm.__exit__, None, None, None)
+            return result
+
+
 class VersionTests(unittest.TestCase):
     def test_parse_version_handles_prefix_and_suffix(self):
         self.assertEqual(parse_version("0.173.0"), (0, 173, 0))
@@ -104,17 +116,55 @@ class BuildSourcesTests(unittest.TestCase):
         self.assertEqual(sources["brewCask"], [])
         self.assertEqual([s["name"] for s in sources["pypi"]], ["aider-chat"])
 
+    def test_watched_sources_include_shipped_community_packs(self):
+        built_in = {"id": "codex", "platforms": {"macos": {"uninstall": {"packages": [{"manager": "npm", "name": "@openai/codex"}]}}}}
+        pack = {"id": "kilo", "platforms": {"macos": {"uninstall": {"packages": [{"manager": "npm", "name": "@kilocode/cli"}]}}}}
+        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[pack]):
+            sources = rules_bot.watched_sources([built_in])
+        self.assertEqual([(s["name"], s["clientId"]) for s in sources["npm"]], [("@kilocode/cli", "kilo"), ("@openai/codex", "codex")])
 
-class RegistryWatchTests(unittest.TestCase):
+
+class CoverageIndexTests(unittest.TestCase):
+    def test_index_maps_every_declared_identifier_to_its_client(self):
+        manifests = [
+            {"id": "codex", "platforms": {"macos": {"uninstall": {"packages": [
+                {"manager": "npm", "name": "@openai/codex"},
+                {"manager": "brew", "name": "codex", "kind": "formula"},
+                {"manager": "winget", "name": "OpenAI.Codex"},
+            ]}}}},
+            {"id": "aider", "platforms": {"linux": {"uninstall": {"packages": [{"manager": "uv", "name": "Aider-Chat"}]}}}},
+        ]
+        index = rules_bot.coverage_index(manifests)
+        self.assertEqual(index["id"], {"codex": "codex", "aider": "aider"})
+        self.assertEqual(index["npm"], {"@openai/codex": "codex"})
+        self.assertEqual(index["pypi"], {"aider-chat": "aider"})
+        self.assertEqual(index["brew-formula"], {"codex": "codex"})
+        self.assertEqual(index["brew-cask"], {})
+        self.assertNotIn("OpenAI.Codex", index["npm"], "a Windows store id is not an npm name")
+
+    def test_covered_client_matches_exactly(self):
+        pack = {"id": "kilo", "platforms": {"macos": {"uninstall": {"packages": [{"manager": "npm", "name": "@kilocode/cli"}]}}}}
+        index = rules_bot.coverage_index([pack])
+        self.assertEqual(rules_bot.covered_client({"subject": "@kilocode/cli"}, index), "kilo", "items queued without a manager")
+        self.assertEqual(rules_bot.covered_client({"subject": "@kilocode/cli", "manager": "npm"}, index), "kilo")
+        self.assertEqual(rules_bot.covered_client({"subject": "Kilo", "manager": "llm"}, index), "kilo", "LLM names are slugged like ids")
+        self.assertIsNone(rules_bot.covered_client({"subject": "@kilocode/cli-pro"}, index), "a prefix is not coverage")
+        self.assertIsNone(rules_bot.covered_client({"subject": "@kilocode/cli", "manager": "brew-cask"}, index), "same name, another registry")
+        self.assertEqual(rules_bot.covered_client({"subject": "factory", "manager": "brew-cask"}, rules_bot.coverage_index([{"id": "factory-desktop"}])), "factory-desktop")
+
+
+class RegistryWatchTests(BotTestCase):
     old_pi = "@mariozechner/pi-coding-agent"
     new_pi = "@earendil-works/pi-coding-agent"
     pi_notice = "please use @earendil-works/pi-coding-agent instead going forward"
 
     def setUp(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
-        files = {name: Path(tmp) / f"{name.lower()}.json" for name in ("SOURCES", "BASELINE", "SIGNALS", "REPORT", "PENDING")}
+        files = {name: Path(tmp) / f"{name.lower()}.json" for name in ("SOURCES", "BASELINE", "SIGNALS", "REPORT", "PENDING", "RECONCILE")}
         self.enterContext(mock.patch.multiple(rules_bot, **{f"{name}_FILE": path for name, path in files.items()}))
         self.enterContext(mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary.md")}))
+        # The checkout ships real community packs; tests describe their own watch list.
+        self.enterContext(mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]))
         self.args = rules_bot.build_parser().parse_args(["collect"])
 
     @staticmethod
@@ -197,6 +247,64 @@ class RegistryWatchTests(unittest.TestCase):
         self.assertIn("| `codex` | formula | 类型标错 | cask |", out.getvalue())
         self.assertIn(f"| `{self.new_pi}` | npm | 已弃用 |", out.getvalue())
 
+    def _collect(self, manifests, pending, npm_doc, npm_candidates=()):
+        rules_bot.write_json(rules_bot.PENDING_FILE, pending)
+
+        def main_json(url, **kwargs):
+            if url.endswith("/git/ref/heads/main"):
+                return {"object": {"sha": "1" * 40}}
+            if url.endswith("/_order.json"):
+                return {"clients": list(manifests)}
+            return manifests[url.split("/")[-2]]
+
+        with mock.patch.multiple(rules_bot, discover_npm=mock.Mock(return_value=list(npm_candidates)),
+                                 discover_github=mock.Mock(return_value=[]), discover_brew_casks=mock.Mock(return_value=[])), \
+             mock.patch.object(rules_bot, "api_json", side_effect=main_json), \
+             mock.patch.object(rules_bot, "npm_doc", side_effect=npm_doc), \
+             mock.patch.object(rules_bot, "brew_index", return_value={}):
+            self.assertEqual(rules_bot.cmd_collect(self.args), 0)
+        return rules_bot.read_json(rules_bot.SIGNALS_FILE)
+
+    def test_collect_watches_community_packs_and_records_what_they_cover(self):
+        plugin = self.manifest("auggie", {"id": "auggie-npm", "manager": "npm", "name": "@augmentcode/auggie"})
+        npm_doc = lambda name: {"dist-tags": {"latest": "1.0"}, "versions": {"1.0": {}}}  # noqa: E731
+        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[plugin]):
+            signals = self._collect({"codex": self.manifest("codex", {"id": "codex-npm", "manager": "npm", "name": "@openai/codex"})},
+                                    {"items": {}}, npm_doc)
+        self.assertEqual({r["name"] for r in signals["rows"]}, {"@openai/codex", "@augmentcode/auggie"})
+        self.assertEqual(signals["pluginClients"], ["auggie"])
+        self.assertEqual(signals["coverage"]["npm"]["@augmentcode/auggie"], "auggie")
+        auggie = next(c for c in signals["coveredClients"] if c["id"] == "auggie")
+        self.assertEqual((auggie["kind"], auggie["packages"]), ("plugin", ["npm:@augmentcode/auggie"]))
+
+    def test_collect_never_resends_a_candidate_a_maintainer_ticked(self):
+        candidate = {"manager": "npm", "name": "fresh-agent", "description": "cli", "firstSeen": rules_bot.utc_now()}
+        signals = self._collect({"codex": self.manifest("codex")}, {"items": {}, "dismissed": ["fresh-agent"]},
+                                lambda name: None, npm_candidates=[candidate])
+        self.assertEqual(signals["newCandidates"], [])
+
+    def test_collect_keeps_sending_a_candidate_without_a_sticky_verdict(self):
+        candidate = {"manager": "npm", "name": "fresh-agent", "description": "cli", "firstSeen": rules_bot.utc_now()}
+        queued = {"items": {"new-plugin:fresh-agent": {"subject": "fresh-agent", "action": "new-plugin"}}}
+        signals = self._collect({"codex": self.manifest("codex")}, queued, lambda name: None, npm_candidates=[candidate])
+        self.assertEqual([c["name"] for c in signals["newCandidates"]], ["fresh-agent"])
+
+    def test_report_lists_items_retired_this_run(self):
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"rows": [], "problems": []})
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {}})
+        rules_bot.record_retired({"new-plugin:auggie": "已由 auggie 覆盖"})
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(rules_bot.cmd_report(self.args), 0)
+        self.assertIn("自动出队", out.getvalue())
+        self.assertIn("`new-plugin:auggie` — 已由 auggie 覆盖", out.getvalue())
+
+    def test_report_without_signals_describes_a_tracker_refresh(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"new-plugin:x": {}}})
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(rules_bot.cmd_report(self.args), 0)
+        self.assertIn("只刷新 tracker", out.getvalue())
+        self.assertIn("1 项", out.getvalue())
+
 
 class ExtractJsonTests(unittest.TestCase):
     def test_plain_object(self):
@@ -251,6 +359,24 @@ class CollectLogicTests(unittest.TestCase):
         with mock.patch.object(rules_bot, "brew_index", return_value={}):
             rows = rules_bot.collect_brew("formula", sources, {"packages": {}})
         self.assertEqual(rows[0]["status"], "missing")
+
+    def test_brew_index_failure_is_unreachable_not_missing(self):
+        """A failed catalogue download must not report every watched package as gone."""
+        sources = {"brewFormula": [{"name": "codex", "clientId": "codex"}], "brewCask": [{"name": "codex", "clientId": "codex"}]}
+        with mock.patch.object(rules_bot, "brew_index", return_value=None):
+            rows = rules_bot.collect_brew("formula", sources, {"packages": {}}) + rules_bot.collect_brew("cask", sources, {"packages": {}})
+        self.assertEqual({r["status"] for r in rows}, {"unreachable"})
+        # The token is absent from its own catalogue and the other one is unavailable:
+        # a formula/cask mix-up cannot be ruled out, so it is still not a "missing".
+        with mock.patch.object(rules_bot, "brew_index", side_effect=lambda kind: {"ollama": {}} if kind == "formula" else None):
+            rows = rules_bot.collect_brew("formula", sources, {"packages": {}})
+        self.assertEqual([r["status"] for r in rows], ["unreachable"])
+
+    def test_brew_index_returns_none_when_download_fails(self):
+        with mock.patch.object(rules_bot, "_BREW_INDEX", {}), \
+             mock.patch.object(rules_bot, "_get", side_effect=urllib.error.URLError("offline")), \
+             redirect_stdout(io.StringIO()):
+            self.assertIsNone(rules_bot.brew_index("cask"))
 
     def test_discover_npm_filters_known_and_low_download(self):
         doc = {"objects": [
@@ -319,9 +445,13 @@ class DiscoverCaskTests(unittest.TestCase):
             ]}}},
         }]
         with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]):
-            _, _, known_casks, _ = rules_bot.known_sets([], manifests, rules_bot.build_sources(manifests))
+            _, _, known_casks, _ = rules_bot.known_sets([], manifests)
         self.assertIn("kimi", known_casks)
         self.assertNotIn("kimi-cli", known_casks)
+
+    def test_no_candidates_when_the_cask_catalogue_could_not_be_downloaded(self):
+        with mock.patch.object(rules_bot, "brew_index", return_value=None):
+            self.assertEqual(rules_bot.discover_brew_casks({"discovered": {}}, set(), set()), [])
 
     def test_built_in_ids_and_aliases_exclude_casks(self):
         index = {
@@ -367,7 +497,7 @@ class DiscoveryMemoryTests(unittest.TestCase):
         self.assertFalse(rules_bot.already_rejected(baseline, changed))
         self.assertEqual(rules_bot.first_seen_of(baseline, changed), "2026-12-01T00:00:00Z" if False else rules_bot.first_seen_of(baseline, changed))
 
-    def test_only_none_is_sticky(self):
+    def test_only_none_and_covered_are_sticky(self):
         baseline = {"discovered": {}}
         decisions = [
             {"subject": "chat", "action": "new-plugin", "reason": "client"},
@@ -375,6 +505,16 @@ class DiscoveryMemoryTests(unittest.TestCase):
         ]
         self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND, {**self.CAND, "name": "zzz"}], decisions), 0)
         self.assertFalse(rules_bot.already_rejected(baseline, self.CAND))
+
+    def test_covered_verdict_is_sticky_and_remembers_the_client(self):
+        baseline = {"discovered": {"npm:chat": {"firstSeen": "2026-12-01T00:00:00Z"}}}
+        decisions = [{"subject": "chat", "action": "covered", "coveredBy": "chat-app", "reason": "renamed scope"}]
+        self.assertEqual(rules_bot.record_verdicts(baseline, [self.CAND], decisions), 1)
+        self.assertTrue(rules_bot.already_rejected(baseline, self.CAND))
+        record = baseline["discovered"]["npm:chat"]
+        self.assertEqual((record["firstSeen"], record["verdict"], record["coveredBy"]), ("2026-12-01T00:00:00Z", "covered", "chat-app"))
+        # A later verdict only replaces the record when the candidate itself changed.
+        self.assertFalse(rules_bot.already_rejected(baseline, {**self.CAND, "description": "now a desktop app"}))
 
     def test_record_verdicts_is_idempotent(self):
         baseline = {"discovered": {}}
@@ -459,7 +599,11 @@ class LlmDiscoveryTests(unittest.TestCase):
         self.assertEqual(rules_bot.discover_via_llm({"discovered": {}}), [])
 
 
-class TriageResilienceTests(unittest.TestCase):
+class TriageResilienceTests(BotTestCase):
+    def setUp(self):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(mock.patch.object(rules_bot, "RECONCILE_FILE", Path(tmp) / "reconcile.json"))
+
     def test_salvage_recovers_from_missing_comma(self):
         bad = '{"decisions": [{"subject": "a", "action": "none"} {"subject": "b", "action": "new-plugin"}'
         self.assertEqual([d["subject"] for d in rules_bot.salvage_decisions(bad)], ["a", "b"])
@@ -480,8 +624,16 @@ class TriageResilienceTests(unittest.TestCase):
     def test_parse_empty_on_garbage(self):
         self.assertEqual(rules_bot.parse_decisions("no json at all"), [])
 
-    def _analyze(self, reply_fn, count=45):
-        signals = {"updates": [], "problems": [], "newCandidates": [{"manager": "npm", "name": f"c{i}", "description": "d"} for i in range(count)]}
+    def test_dedupe_payload_keeps_context_keys(self):
+        payload = {"updates": [{"name": "a"}], "problems": [{"name": "a"}], "newCandidates": [],
+                   "coveredClients": [{"id": "kilo"}], "note": "n"}
+        self.assertEqual(rules_bot.dedupe_payload(payload), {
+            "updates": [{"name": "a"}], "problems": [], "newCandidates": [],
+            "coveredClients": [{"id": "kilo"}], "note": "n",
+        })
+
+    def _analyze(self, reply_fn, count=45, signals=None):
+        signals = signals or {"updates": [], "problems": [], "newCandidates": [{"manager": "npm", "name": f"c{i}", "description": "d"} for i in range(count)]}
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "prompts").mkdir()
@@ -568,6 +720,49 @@ class TriageResilienceTests(unittest.TestCase):
         # 45 candidates: 3 batches of 20/20/5, each needing rounds, all resolved
         self.assertEqual(len(report["decisions"]), 45)
         self.assertEqual(report["errors"], [])
+
+    def test_fabricated_subjects_are_ignored(self):
+        def reply(system, user, args):
+            return json.dumps({"decisions": [{"subject": "ghost", "action": "none"}, {"subject": "c0", "action": "none"}]})
+        report = self._analyze(reply, count=1)
+        self.assertEqual([d["subject"] for d in report["decisions"]], ["c0"])
+        self.assertEqual(report["errors"], [])
+
+    def test_covered_roster_rides_along_and_is_not_counted_as_a_signal(self):
+        roster = [{"id": "kilo", "label": "Kilo", "packages": ["npm:@kilocode/cli"]}, {"id": "codex", "label": "Codex"}]
+        prompts = []
+
+        def reply(system, user, args):
+            prompts.append(json.loads(user))
+            return json.dumps({"decisions": [
+                {"subject": "auggie", "action": "covered", "coveredBy": "augment", "reason": "renamed scope"},
+                {"subject": "fresh-agent", "action": "new-plugin"},
+            ]})
+
+        report = self._analyze(reply, count=0, signals={
+            "newCandidates": [{"manager": "npm", "name": "auggie", "description": "d"},
+                              {"manager": "npm", "name": "fresh-agent", "description": "d"}],
+            "coveredClients": roster,
+        })
+        self.assertEqual(report["errors"], [], "roster entries are context, not items awaiting a verdict")
+        self.assertEqual([p["coveredClients"] for p in prompts], [roster])
+        by_subject = {d["subject"]: d for d in report["decisions"]}
+        self.assertEqual((by_subject["auggie"]["action"], by_subject["auggie"]["clientId"], by_subject["auggie"]["manager"]),
+                         ("covered", "augment", "npm"))
+        self.assertNotIn("target", by_subject["auggie"])
+        self.assertNotIn("target", by_subject["fresh-agent"], "a new pack is not an edit to an existing one")
+
+    def test_verdict_on_a_package_behind_a_community_pack_targets_the_pack(self):
+        def reply(system, user, args):
+            return json.dumps({"decisions": [{"subject": n, "action": "core-change"} for n in re.findall(r'"name": "([^"]+)"', user)]})
+
+        report = self._analyze(reply, count=0, signals={
+            "updates": [{"manager": "npm", "name": "@kilocode/cli", "clientId": "kilo", "previous": "1", "version": "2"},
+                        {"manager": "npm", "name": "@openai/codex", "clientId": "codex", "previous": "1", "version": "2"}],
+            "pluginClients": ["kilo"],
+        })
+        targets = {d["subject"]: d["target"] for d in report["decisions"]}
+        self.assertEqual(targets, {"@kilocode/cli": "plugin", "@openai/codex": "builtin"})
 
 
 class LlmFailoverTests(unittest.TestCase):
@@ -732,18 +927,18 @@ class WriteJsonTests(unittest.TestCase):
         self.assertEqual(text, json.dumps({"a": {"c": 3, "d": 2}, "b": 1}, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
-class PendingTrackerTests(unittest.TestCase):
+class PendingTrackerTests(BotTestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.patcher = mock.patch.object(rules_bot, "PENDING_FILE", Path(self.tmp.name) / "pending.json")
-        self.patcher.start()
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        self.tmp_dir = Path(tmp)
+        files = {f"{name}_FILE": self.tmp_dir / f"{name.lower()}.json" for name in ("PENDING", "SIGNALS", "REPORT", "RECONCILE", "BASELINE")}
+        self.enterContext(mock.patch.multiple(rules_bot, **files))
+        self.enterContext(mock.patch.object(rules_bot, "WATCH_DIR", self.tmp_dir))
+        self.enterContext(mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]))
         self.core = {"subject": "codex", "action": "core-change", "confidence": "high", "reason": "kind", "evidence": "cask"}
         self.plugin = {"subject": "fresh-agent", "action": "new-plugin", "confidence": "medium", "reason": "cli", "evidence": "npm"}
         self.none = {"subject": "chat", "action": "none", "confidence": "high", "reason": "sdk", "evidence": ""}
-
-    def tearDown(self):
-        self.patcher.stop()
-        self.tmp.cleanup()
+        self.args = rules_bot.build_parser().parse_args(["--github-token", "test", "pending"])
 
     def test_merge_pending_skips_none_and_keeps_first_seen(self):
         pending = rules_bot.merge_pending({"items": {}}, [self.core, self.plugin, self.none], "2026-12-04T00:00:00Z")
@@ -752,21 +947,28 @@ class PendingTrackerTests(unittest.TestCase):
         self.assertEqual(updated["items"]["core-change:codex"]["firstSeen"], "2026-12-04T00:00:00Z")
         self.assertEqual(updated["items"]["core-change:codex"]["reason"], "changed")
 
+    def test_merge_pending_never_requeues_a_dismissed_candidate(self):
+        pending = {"items": {}, "dismissed": ["fresh-agent"]}
+        merged = rules_bot.merge_pending(pending, [self.plugin, {**self.core, "subject": "fresh-agent"}], "2026-12-04T00:00:00Z")
+        self.assertEqual(set(merged["items"]), {"core-change:fresh-agent"}, "only the new-plugin verdict is declined")
+
     def test_checked_keys_detected_from_issue_body(self):
         body = "- [ ] **codex** — kind <!-- rules-bot:core-change:codex -->\n- [x] **fresh-agent** — cli <!-- rules-bot:new-plugin:fresh-agent -->\n"
         self.assertEqual(rules_bot.checked_keys_in_issue(body), {"new-plugin:fresh-agent"})
 
-    def test_prune_pending_removes_done_and_expired(self):
+    def test_prune_pending_removes_only_ticked_items(self):
+        """Nothing expires: a finding stays until a merge resolves it or a maintainer ticks it."""
         pending = {"items": {
             "core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"},
             "new-plugin:fresh-agent": {**self.plugin, "firstSeen": "2026-12-04T00:00:00Z"},
             "core-change:old": {**self.core, "firstSeen": "2020-01-01T00:00:00Z"},
         }}
-        pruned = rules_bot.prune_pending(pending, {"new-plugin:fresh-agent"}, "2026-12-05T00:00:00Z")
-        self.assertEqual(set(pruned["items"]), {"core-change:codex"})
+        pruned = rules_bot.prune_pending(pending, {"new-plugin:fresh-agent"})
+        self.assertEqual(set(pruned["items"]), {"core-change:codex", "core-change:old"})
 
     def test_covered_new_plugin_items_are_dropped(self):
         """AICL-63: items judged before the id/alias mapping existed must leave the queue."""
+        index = rules_bot.coverage_index([{"id": "factory-desktop", "platforms": {}}])
         pending = {"items": {
             "new-plugin:factory": {"subject": "factory", "action": "new-plugin", "confidence": "high",
                                    "reason": "r", "evidence": "e", "firstSeen": "2026-12-06T00:00:00Z"},
@@ -775,35 +977,123 @@ class PendingTrackerTests(unittest.TestCase):
             "new-plugin:factory-cli": {"subject": "factory-cli", "action": "new-plugin", "confidence": "medium",
                                        "reason": "r", "evidence": "e", "firstSeen": "2026-12-04T00:00:00Z"},
         }}
-        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[{"id": "factory-desktop", "platforms": {}}]):
-            dropped = rules_bot.drop_covered_new_plugins(pending)
-        self.assertEqual(dropped, 2)
-        self.assertNotIn("new-plugin:factory", pending["items"])
-        self.assertNotIn("new-plugin:factory-desktop", pending["items"])
-        self.assertIn("new-plugin:factory-cli", pending["items"], "distinct product must stay queued")
+        dropped = rules_bot.drop_covered_items(pending, index, {})
+        self.assertEqual(set(dropped), {"new-plugin:factory", "new-plugin:factory-desktop"})
+        self.assertEqual(dropped["new-plugin:factory"], "已由 factory-desktop 覆盖")
+        self.assertEqual(len(pending["items"]), 3, "reports what to drop; the caller removes the keys")
 
     def test_uncovered_new_plugin_items_stay(self):
         pending = {"items": {"new-plugin:fresh-agent": {**self.plugin, "firstSeen": "2026-12-04T00:00:00Z"}}}
-        with mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]):
-            self.assertEqual(rules_bot.drop_covered_new_plugins(pending), 0)
-        self.assertIn("new-plugin:fresh-agent", pending["items"])
+        self.assertEqual(rules_bot.drop_covered_items(pending, rules_bot.coverage_index([]), {}), {})
+
+    def test_pack_declarations_retire_matching_candidates_only(self):
+        """The backlog auggie and kilo stayed in for a fortnight although their packs had shipped."""
+        manifests = [
+            {"id": "auggie", "platforms": {"macos": {"uninstall": {"packages": [{"manager": "npm", "name": "@augmentcode/auggie"}]}}}},
+            {"id": "manus-desktop", "platforms": {"macos": {"uninstall": {"packages": [{"manager": "brew", "name": "manus", "kind": "cask"}]}}}},
+            {"id": "deepseek", "platforms": {"macos": {"uninstall": {"packages": []}}}},
+        ]
+        items = {f"new-plugin:{subject}": {"subject": subject, "action": "new-plugin", "manager": manager}
+                 for subject, manager in (("@augmentcode/auggie", None), ("manus", "brew-cask"), ("@kilocode/cli", None),
+                                          ("manus-cue", "brew-cask"), ("deepseek-harness", None), ("auggie", "llm"))}
+        dropped = rules_bot.drop_covered_items({"items": items}, rules_bot.coverage_index(manifests), {})
+        self.assertEqual(set(dropped), {"new-plugin:@augmentcode/auggie", "new-plugin:manus", "new-plugin:auggie"})
+
+    def test_registry_items_clear_only_when_the_registry_answers(self):
+        missing = {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "missing"}
+        key = rules_bot.registry_problem_key(missing)
+        pending = {"items": {key: {"subject": "codex", "action": "core-change", "registryManager": "brew-formula"}}}
+
+        def signals(*rows):
+            return {"rows": list(rows)}
+
+        self.assertEqual(rules_bot.drop_covered_items(pending, {}, {}), {}, "no registry run: nothing proven")
+        self.assertEqual(rules_bot.drop_covered_items(pending, {}, signals({**missing, "status": "unreachable"})), {}, "outage: nothing proven")
+        self.assertEqual(set(rules_bot.drop_covered_items(pending, {}, signals({**missing, "status": "ok"}))), {key})
+        self.assertEqual(set(rules_bot.drop_covered_items(pending, {}, signals())), {key}, "package no longer declared")
+        changed = signals({**missing, "status": "mislabelled", "actualKind": "cask"})
+        self.assertEqual(rules_bot.drop_covered_items(pending, {}, changed), {key: "注册表异常已变化，由新的待办取代"})
 
     def test_cmd_pending_drops_covered_item_even_when_report_reproposes_it(self):
-        args = rules_bot.build_parser().parse_args(["--github-token", "test", "pending"])
-        with mock.patch.multiple(rules_bot, SIGNALS_FILE=Path(self.tmp.name) / "signals.json",
-                                 REPORT_FILE=Path(self.tmp.name) / "report.json"), \
-             mock.patch.object(rules_bot, "local_plugin_manifests",
+        with mock.patch.object(rules_bot, "local_plugin_manifests",
                                return_value=[{"id": "factory-desktop", "platforms": {}}]):
             rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"new-plugin:factory": {
                 "subject": "factory", "action": "new-plugin", "confidence": "high",
                 "reason": "cask", "evidence": "e", "firstSeen": "2026-12-06T00:00:00Z"}}})
-            rules_bot.cmd_pending(args)
+            with redirect_stdout(io.StringIO()):
+                rules_bot.cmd_pending(self.args)
             self.assertEqual(rules_bot.load_pending()["items"], {})
+            self.assertEqual(rules_bot.read_json(rules_bot.RECONCILE_FILE)["dropped"], {"new-plugin:factory": "已由 factory-desktop 覆盖"})
+            self.assertNotIn("lastPatrolAt", rules_bot.load_pending(), "a refresh without registry rows is not a patrol")
             # A stale report from before the alias shipped must not re-queue it.
             rules_bot.write_json(rules_bot.REPORT_FILE, {"decisions": [
                 {"subject": "factory", "action": "new-plugin", "confidence": "high", "reason": "r", "evidence": "e"}]})
-            rules_bot.cmd_pending(args)
+            rules_bot.cmd_pending(self.args)
             self.assertEqual(rules_bot.load_pending()["items"], {})
+
+    def test_cmd_pending_retires_a_candidate_judged_covered_today(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"new-plugin:@kilocode/cli": {
+            **self.plugin, "subject": "@kilocode/cli", "firstSeen": "2026-12-04T00:00:00Z"}}})
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {
+            "rows": [],
+            "newCandidates": [{"manager": "npm", "name": "@kilocode/cli", "description": "d", "url": "https://www.npmjs.com/package/@kilocode/cli"}],
+        })
+        rules_bot.write_json(rules_bot.REPORT_FILE, {"decisions": [{"subject": "@kilocode/cli", "action": "covered", "coveredBy": "kilo"}]})
+        with redirect_stdout(io.StringIO()):
+            rules_bot.cmd_pending(self.args)
+        self.assertEqual(rules_bot.load_pending()["items"], {})
+        self.assertEqual(rules_bot.read_json(rules_bot.RECONCILE_FILE)["dropped"], {"new-plugin:@kilocode/cli": "判定为 covered"})
+
+    def test_cmd_pending_retires_items_whose_candidate_was_already_judged(self):
+        """Ten of the 37 queued items on 2026-12-21 were queued first and judged none later."""
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {
+            "new-plugin:manus-cue": {"subject": "manus-cue", "action": "new-plugin", "confidence": "medium", "reason": "r", "firstSeen": "x"},
+            "new-plugin:openchamber": {"subject": "openchamber", "action": "new-plugin", "confidence": "low", "reason": "r", "firstSeen": "x"},
+            "new-plugin:hermes-desktop": {"subject": "hermes-desktop", "action": "new-plugin", "confidence": "high", "reason": "r", "firstSeen": "x"},
+        }})
+        rules_bot.write_json(rules_bot.BASELINE_FILE, {"packages": {}, "discovered": {
+            "brew-cask:manus-cue": {"firstSeen": "x", "verdict": "none", "fp": "a"},
+            "npm:openchamber": {"firstSeen": "x"},  # a bare record is not a verdict
+            "brew-cask:hermes-desktop": {"firstSeen": "x", "verdict": "covered", "fp": "b", "coveredBy": "hermes"},
+            "npm:unrelated": {"firstSeen": "x", "verdict": "none", "fp": "c"},
+        }})
+        with redirect_stdout(io.StringIO()):
+            rules_bot.cmd_pending(self.args)
+        pending = rules_bot.load_pending()
+        self.assertEqual(set(pending["items"]), {"new-plugin:openchamber"})
+        self.assertEqual(rules_bot.read_json(rules_bot.RECONCILE_FILE)["dropped"], {
+            "new-plugin:manus-cue": "候选此前已判定为 none",
+            "new-plugin:hermes-desktop": "候选此前已判定为 covered",
+        })
+
+    def test_cmd_pending_keeps_the_candidate_with_a_new_plugin_verdict(self):
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"rows": [{"manager": "npm", "name": "@openai/codex", "clientId": "codex", "status": "ok"}],
+                                                       "newCandidates": [{"manager": "npm", "name": "fresh-agent", "description": "d",
+                                                                          "url": "https://www.npmjs.com/package/fresh-agent"}]})
+        rules_bot.write_json(rules_bot.REPORT_FILE, {"decisions": [
+            {"subject": "fresh-agent", "action": "new-plugin", "confidence": "high", "reason": "r", "evidence": "e", "manager": "npm"}]})
+        with redirect_stdout(io.StringIO()):
+            rules_bot.cmd_pending(self.args)
+        pending = rules_bot.load_pending()
+        item = pending["items"]["new-plugin:fresh-agent"]
+        self.assertEqual(item["url"], "https://www.npmjs.com/package/fresh-agent")
+        self.assertIn("lastPatrolAt", pending)
+        # A later tracker refresh has no signals; the skeleton still carries the homepage.
+        skeleton = json.loads(rules_bot.plugin_skeleton(item, {}).strip("`").replace("json\n", "", 1))
+        self.assertEqual(skeleton["homepage"], "https://www.npmjs.com/package/fresh-agent")
+
+    def test_cmd_pending_routes_registry_findings_to_the_pack_that_declares_the_package(self):
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {
+            "pluginClients": ["kilo"],
+            "problems": [
+                {"name": "@kilocode/cli", "manager": "npm", "clientId": "kilo", "status": "missing"},
+                {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "missing"},
+            ],
+        })
+        with redirect_stdout(io.StringIO()):
+            rules_bot.cmd_pending(self.args)
+        items = rules_bot.load_pending()["items"].values()
+        self.assertEqual({item["subject"]: item["target"] for item in items}, {"@kilocode/cli": "plugin", "codex": "builtin"})
 
     def test_plugin_skeleton_has_placeholder_paths_and_valid_id(self):
         signals = {"newCandidates": [{"manager": "npm", "name": "@acme/Fresh_Agent", "url": "https://www.npmjs.com/package/@acme/Fresh_Agent"}]}
@@ -822,10 +1112,52 @@ class PendingTrackerTests(unittest.TestCase):
         self.assertEqual(count, 2)
         self.assertIn("需要在本仓库修改内置规则", body)
         self.assertIn("去 `ai-cleaner-plugins` 新建 client pack", body)
+        self.assertNotIn("修改 community pack", body)
         self.assertIn("<!-- rules-bot:core-change:codex -->", body)
         # Skeletons moved to an artifact so the issue stays under GitHub's body limit.
         self.assertNotIn("```json", body)
         self.assertIn("skeletons.md", body)
+        # Merging is what retires an item; a tick is an explicit decline.
+        self.assertIn("自动移除，不需要勾选", body)
+        self.assertIn("确认不处理", body)
+        self.assertNotIn("自动消失", body, "no silent expiry any more")
+        self.assertIn("最近一次巡检：x · 模型 `m`", body)
+
+    def test_issue_body_routes_pack_edits_to_their_own_section(self):
+        pack_fix = {"subject": "@kilocode/cli", "action": "core-change", "confidence": "high", "reason": "moved", "evidence": "e",
+                    "target": "plugin", "registryManager": "npm", "firstSeen": "2026-12-04T00:00:00Z"}
+        pending = {"items": {
+            "core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"},
+            "core-change:@kilocode/cli": pack_fix,
+            "extension:codex": {"subject": "codex", "action": "extension", "confidence": "low", "reason": "new dir",
+                                "evidence": "e", "target": "builtin", "firstSeen": "2026-12-04T00:00:00Z"},
+        }, "lastPatrolAt": "2026-12-20T17:20:00Z"}
+        body, count = rules_bot.render_issue_body(pending, {}, {}, "https://run")
+        self.assertEqual(count, 3)
+        self.assertIn("## 在 `ai-cleaner-plugins` 修改 community pack", body)
+        self.assertIn("改 `plugins/<id>/manifest.json`", body)
+        self.assertIn("<!-- rules-bot:core-change:@kilocode/cli -->", body)
+        self.assertEqual(body.count("## 需要"), 1)
+        self.assertIn("## 去 `ai-cleaner-plugins` 追加 extension pack", body)
+        # A tracker refresh runs without a report: show the last real patrol, not "now".
+        self.assertIn("最近一次巡检：2026-12-20T17:20:00Z\n", body)
+        self.assertNotIn("模型 `", body)
+
+    def test_open_issue_creates_when_absent(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"}}})
+        calls = []
+        def fake_api(method, path, token, payload=None):
+            calls.append((method, path, payload))
+            if method == "GET":
+                return {"items": []}
+            return {"number": 7}
+        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=None), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
+            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
+        post = [c for c in calls if c[0] == "POST"]
+        self.assertEqual(len(post), 1)
+        self.assertEqual(post[0][2]["labels"], ["rules-bot"])
+        self.assertIn("<!-- rules-bot:core-change:codex -->", post[0][2]["body"])
 
     def test_new_plugins_are_capped_and_ordered_by_confidence(self):
         items = {}
@@ -850,31 +1182,6 @@ class PendingTrackerTests(unittest.TestCase):
         body, _ = rules_bot.render_issue_body({"items": items}, {}, {}, "https://run")
         self.assertLess(len(body), 12000, "issue body must stay well under GitHub's 65536 limit")
 
-    def test_unshown_new_plugins_do_not_expire(self):
-        pending = {"items": {"new-plugin:queued": {"action": "new-plugin", "firstSeen": "2020-01-01T00:00:00Z"}}}
-        pruned = rules_bot.prune_pending(pending, set(), "2026-12-04T00:00:00Z")
-        self.assertIn("new-plugin:queued", pruned["items"], "never shown, so must not expire")
-
-    def test_shown_core_change_still_expires(self):
-        pending = {"items": {"core-change:old": {"action": "core-change", "firstSeen": "2020-01-01T00:00:00Z"}}}
-        self.assertEqual(rules_bot.prune_pending(pending, set(), "2026-12-04T00:00:00Z")["items"], {})
-
-    def test_open_issue_creates_when_absent(self):
-        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"}}})
-        calls = []
-        def fake_api(method, path, token, payload=None):
-            calls.append((method, path, payload))
-            if method == "GET":
-                return {"items": []}
-            return {"number": 7}
-        args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
-        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=None), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
-            self.assertEqual(rules_bot.cmd_open_issue(args), 0)
-        post = [c for c in calls if c[0] == "POST"]
-        self.assertEqual(len(post), 1)
-        self.assertEqual(post[0][2]["labels"], ["rules-bot"])
-        self.assertIn("<!-- rules-bot:core-change:codex -->", post[0][2]["body"])
-
     def test_open_issue_respects_ticked_checkbox(self):
         rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {
             "core-change:codex": {**self.core, "firstSeen": "2026-12-04T00:00:00Z"},
@@ -888,11 +1195,14 @@ class PendingTrackerTests(unittest.TestCase):
         args = mock.Mock(github_token="t", issue_token="t", repo="o/r", fallback_repo="o/r2")
         with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), mock.patch.object(rules_bot, "gh_api", side_effect=fake_api):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
-        remaining = rules_bot.load_pending()["items"]
-        self.assertEqual(set(remaining), {"core-change:codex"})
+        pending = rules_bot.load_pending()
+        self.assertEqual(set(pending["items"]), {"core-change:codex"})
         self.assertEqual(calls[0][0], "PATCH")
         self.assertNotIn("state", calls[0][2], "already open, no state change needed")
         self.assertNotIn("fresh-agent", calls[0][2]["body"])
+        # The tick declines the candidate for good: no later verdict may queue it again.
+        self.assertEqual(pending["dismissed"], ["fresh-agent"])
+        self.assertEqual(rules_bot.merge_pending(pending, [self.plugin], "2026-12-05T00:00:00Z")["items"], pending["items"])
 
     def test_checked_registry_signal_stays_out_of_pending_across_runs(self):
         args = rules_bot.build_parser().parse_args(["--github-token", "test", "open-issue", "--repo", "o/r", "--fallback-repo", "o/r"])
@@ -903,9 +1213,7 @@ class PendingTrackerTests(unittest.TestCase):
             existing.update(payload)
             return existing
 
-        with mock.patch.multiple(rules_bot, SIGNALS_FILE=Path(self.tmp.name) / "signals.json",
-                                 REPORT_FILE=Path(self.tmp.name) / "report.json"), \
-             mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), \
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing), \
              mock.patch.object(rules_bot, "gh_api", side_effect=patch_issue):
             rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [row]})
             rules_bot.cmd_pending(args)
@@ -937,21 +1245,36 @@ class PendingTrackerTests(unittest.TestCase):
                 remaining = list(rules_bot.load_pending()["items"].values())
                 self.assertEqual([item["reason"] for item in remaining], ["注册表异常：missing"])
 
+    def test_fixed_registry_finding_leaves_without_a_tick(self):
+        """The fix ships, the registry is healthy again: the item must not wait for a checkbox."""
+        args = rules_bot.build_parser().parse_args(["--github-token", "test", "pending"])
+        broken = {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "missing"}
+        fixed = {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "ok", "version": "1"}
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [broken], "rows": [broken]})
+        with redirect_stdout(io.StringIO()):
+            rules_bot.cmd_pending(args)
+        self.assertEqual(set(rules_bot.load_pending()["items"]), {rules_bot.registry_problem_key(broken)})
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [], "rows": [fixed]})
+        with redirect_stdout(io.StringIO()) as out:
+            rules_bot.cmd_pending(args)
+        self.assertEqual(rules_bot.load_pending()["items"], {})
+        self.assertIn("retired 1 item(s)", out.getvalue())
+
     def test_legacy_fallback_checkbox_acknowledges_the_matching_finding(self):
-        with mock.patch.multiple(rules_bot, SIGNALS_FILE=Path(self.tmp.name) / "signals.json",
-                                 REPORT_FILE=Path(self.tmp.name) / "report.json"):
-            rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {
-                **self.core, "firstSeen": rules_bot.utc_now(), "reason": "注册表异常：mislabelled",
-            }}})
-            rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [
-                {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "mislabelled", "actualKind": "cask"},
-            ]})
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {
+            **self.core, "firstSeen": rules_bot.utc_now(), "reason": "注册表异常：mislabelled",
+        }}})
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"problems": [
+            {"name": "codex", "manager": "brew-formula", "clientId": "codex", "status": "mislabelled", "actualKind": "cask"},
+        ]})
+        with redirect_stdout(io.StringIO()):
             rules_bot.cmd_pending(mock.Mock())
-            existing = {"number": 7, "state": "open", "body": "- [x] **codex** <!-- rules-bot:core-change:codex -->"}
-            args = rules_bot.build_parser().parse_args(["--github-token", "test", "open-issue", "--repo", "o/r",
-                                                       "--fallback-repo", "o/r", "--tracker-phase", "acknowledge"])
-            with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing):
-                rules_bot.cmd_open_issue(args)
+        existing = {"number": 7, "state": "open", "body": "- [x] **codex** <!-- rules-bot:core-change:codex -->"}
+        args = rules_bot.build_parser().parse_args(["--github-token", "test", "open-issue", "--repo", "o/r",
+                                                   "--fallback-repo", "o/r", "--tracker-phase", "acknowledge"])
+        with mock.patch.object(rules_bot, "find_tracker_issue", return_value=existing):
+            rules_bot.cmd_open_issue(args)
+        with redirect_stdout(io.StringIO()):
             rules_bot.cmd_pending(mock.Mock())
         self.assertEqual(rules_bot.load_pending()["items"], {})
 
@@ -1014,6 +1337,122 @@ class PendingTrackerTests(unittest.TestCase):
             self.assertEqual(rules_bot.cmd_open_issue(args), 0)
         self.assertEqual(args.repo, "qiyuanjuzheng/ai-cleaner")
         self.assertTrue(calls[0][1].startswith("/repos/qiyuanjuzheng/ai-cleaner/issues"))
+
+
+class RetriageTests(BotTestCase):
+    """Queued items are never re-sent by the daily run; retriage is the manual way out."""
+
+    def setUp(self):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        files = {f"{name}_FILE": Path(tmp) / f"{name.lower()}.json" for name in ("PENDING", "SIGNALS", "REPORT", "RECONCILE", "BASELINE")}
+        self.enterContext(mock.patch.multiple(rules_bot, **files))
+        prompts = Path(tmp) / "prompts"
+        prompts.mkdir()
+        (prompts / "triage-system.md").write_text("sys", encoding="utf-8")
+        (prompts / "triage-user.md").write_text("{{SIGNALS}}", encoding="utf-8")
+        self.enterContext(mock.patch.object(rules_bot, "WATCH_DIR", Path(tmp)))
+        self.enterContext(mock.patch.object(rules_bot, "local_plugin_manifests", return_value=[]))
+        self.enterContext(mock.patch.object(rules_bot, "resolve_providers", return_value=[{"name": "primary"}]))
+        self.enterContext(mock.patch.object(rules_bot, "startup_provider_report"))
+        self.enterContext(mock.patch.object(rules_bot, "fetch_main_client_manifests", return_value=[
+            {"id": "deepseek", "name": "DeepSeek", "homepage": "https://www.deepseek.com", "platforms": {}},
+        ]))
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {
+            "new-plugin:deepseek-harness": {"subject": "deepseek-harness", "action": "new-plugin", "confidence": "high",
+                                            "reason": "cli by DeepSeek", "firstSeen": "2026-12-04T06:21:19Z"},
+            "new-plugin:sdk-tool": {"subject": "sdk-tool", "action": "new-plugin", "confidence": "low",
+                                    "reason": "r", "firstSeen": "2026-12-05T00:00:00Z"},
+            "new-plugin:fresh-agent": {"subject": "fresh-agent", "action": "new-plugin", "confidence": "medium",
+                                       "reason": "old reason", "firstSeen": "2026-12-06T00:00:00Z"},
+            "new-plugin:judged-later": {"subject": "judged-later", "action": "new-plugin", "confidence": "medium",
+                                        "reason": "queued before its candidate was judged none", "firstSeen": "2026-12-06T00:00:00Z"},
+        }, "dismissed": ["declined-one"]})
+        rules_bot.write_json(rules_bot.BASELINE_FILE, {"packages": {}, "discovered": {
+            "npm:deepseek-harness": {"firstSeen": "2026-12-04T06:21:19Z"},
+            "brew-cask:sdk-tool": {"firstSeen": "2026-12-05T00:00:00Z"},
+            "npm:judged-later": {"firstSeen": "2026-12-06T00:00:00Z", "verdict": "none", "fp": "abc"},
+        }})
+        self.args = rules_bot.build_parser().parse_args(["retriage"])
+        self.args.llm_api_key = "k"
+
+    def test_retriage_retires_covered_and_none_and_refreshes_the_rest(self):
+        prompts = []
+
+        def reply(system, user, args):
+            payload = json.loads(user)
+            prompts.append(payload)
+            verdicts = {
+                "deepseek-harness": {"action": "covered", "coveredBy": "deepseek", "reason": "same product, new package name"},
+                "sdk-tool": {"action": "none", "reason": "sdk"},
+                "fresh-agent": {"action": "new-plugin", "confidence": "high", "reason": "new reason"},
+            }
+            return json.dumps({"decisions": [{"subject": c["name"], **verdicts[c["name"]]} for c in payload["newCandidates"]]})
+
+        with mock.patch.object(rules_bot, "call_llm", side_effect=reply), redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(rules_bot.cmd_retriage(self.args), 0)
+
+        # Declined candidates and ones already judged are not sent; the manager comes from
+        # the discovery memory.
+        self.assertEqual([(c["name"], c["manager"]) for c in prompts[0]["newCandidates"]],
+                         [("deepseek-harness", "npm"), ("fresh-agent", "llm"), ("sdk-tool", "brew-cask")])
+        self.assertEqual([c["id"] for c in prompts[0]["coveredClients"]], ["deepseek"])
+        self.assertIn("重新判定", prompts[0]["note"])
+
+        pending = rules_bot.load_pending()
+        self.assertEqual(set(pending["items"]), {"new-plugin:fresh-agent", "new-plugin:judged-later"})
+        fresh = pending["items"]["new-plugin:fresh-agent"]
+        self.assertEqual((fresh["firstSeen"], fresh["confidence"], fresh["reason"]), ("2026-12-06T00:00:00Z", "high", "new reason"))
+        self.assertEqual(pending["dismissed"], ["declined-one"])
+
+        discovered = rules_bot.load_baseline()["discovered"]
+        self.assertEqual((discovered["npm:deepseek-harness"]["verdict"], discovered["npm:deepseek-harness"]["coveredBy"]), ("covered", "deepseek"))
+        self.assertEqual(discovered["npm:deepseek-harness"]["firstSeen"], "2026-12-04T06:21:19Z")
+        self.assertEqual(discovered["brew-cask:sdk-tool"]["verdict"], "none")
+
+        self.assertEqual(rules_bot.read_json(rules_bot.RECONCILE_FILE)["dropped"], {
+            "new-plugin:deepseek-harness": "重新判定为 covered（已由 deepseek 覆盖）",
+            "new-plugin:sdk-tool": "重新判定为 none",
+        })
+        self.assertFalse(rules_bot.REPORT_FILE.is_file(), "retriage must not pose as the daily triage")
+        self.assertIn("retriaged 3 queued item(s): retired 2, refreshed 1, unchanged 0", out.getvalue())
+
+    def test_retriage_uses_the_collected_roster_when_present(self):
+        rules_bot.write_json(rules_bot.SIGNALS_FILE, {"coveredClients": [{"id": "kilo", "label": "Kilo", "kind": "plugin"}]})
+
+        def reply(system, user, args):
+            payload = json.loads(user)
+            return json.dumps({"decisions": [{"subject": "fresh-agent", "action": "new-plugin"} for c in payload["newCandidates"]]})
+
+        with mock.patch.object(rules_bot, "call_llm", side_effect=reply) as llm, \
+             mock.patch.object(rules_bot, "fetch_main_client_manifests") as fetch, redirect_stdout(io.StringIO()):
+            rules_bot.cmd_retriage(self.args)
+        fetch.assert_not_called()
+        self.assertEqual(json.loads(llm.call_args.args[1])["coveredClients"], [{"id": "kilo", "label": "Kilo", "kind": "plugin"}])
+
+    def test_retriage_without_queued_items_calls_no_one(self):
+        rules_bot.write_json(rules_bot.PENDING_FILE, {"items": {"core-change:codex": {"subject": "codex", "action": "core-change"}}})
+        with mock.patch.object(rules_bot, "call_llm") as llm, redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(rules_bot.cmd_retriage(self.args), 0)
+        llm.assert_not_called()
+        self.assertIn("no queued new-plugin items", out.getvalue())
+
+
+class WorkflowGuardTests(unittest.TestCase):
+    """A job-level condition once skipped the Monday cron entirely, so the weekly discovery never ran."""
+
+    def test_rules_bot_job_runs_for_every_trigger(self):
+        text = (rules_bot.REPO_ROOT / ".github" / "workflows" / "rules-bot.yml").read_text(encoding="utf-8")
+        self.assertIn("cron: '7 19 * * 0'", text)
+        self.assertNotIn("github.event.schedule != '7 19 * * 0'", text)
+        self.assertIn("github.event.schedule == '7 19 * * 0'", text, "the discovery step still keys off the Monday cron")
+        self.assertIn("rules_bot.py retriage", text)
+
+    def test_tracker_is_reconciled_right_after_the_registry_is_published(self):
+        text = (rules_bot.REPO_ROOT / ".github" / "workflows" / "validate-and-publish.yml").read_text(encoding="utf-8")
+        self.assertIn("needs: [validate, publish-registry]", text)
+        self.assertIn("rules_bot.py pending", text)
+        self.assertIn("group: rules-bot", text, "shares the patrol's lock on _watch/pending.json")
+        self.assertNotIn("rules_bot.py analyze", text, "the refresh never calls the LLM")
 
 
 if __name__ == "__main__":
