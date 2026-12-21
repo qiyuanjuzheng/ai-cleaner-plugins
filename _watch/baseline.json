@@ -113,7 +113,14 @@
       "verdict": "none"
     },
     "brew-cask:deepchat": "2026-12-04T03:49:04Z",
-    "brew-cask:deepseek-harness": "2026-12-04T03:49:04Z",
+    "brew-cask:deepseek-harness": {
+      "coveredBy": "deepseek",
+      "firstSeen": "2026-12-04T03:49:04Z",
+      "fp": "a07515e0cb54",
+      "judgedAt": "2026-12-21T05:51:31Z",
+      "reason": "coveredClients 已有 id 为 deepseek、label 为 'DeepSeek Harness' 的客户端，该 cask token 就是同一官方桌面应用的分发名，无需新规则",
+      "verdict": "covered"
+    },
     "brew-cask:deutschlandgpt": "2026-12-04T03:49:04Z",
     "brew-cask:devin-cli": "2026-12-04T03:49:04Z",
     "brew-cask:devin-desktop": "2026-12-04T03:49:04Z",
@@ -250,7 +257,11 @@
     },
     "brew-cask:muse-code": "2026-12-04T03:49:04Z",
     "brew-cask:myagents": {
-      "firstSeen": "2026-12-21T05:03:55Z"
+      "firstSeen": "2026-12-21T05:03:55Z",
+      "fp": "9e62bf64b55f",
+      "judgedAt": "2026-12-21T05:51:31Z",
+      "reason": "\"task automation workbench\" 更像任务自动化/多 agent 编排工作台而非直接对话客户端，且无本地会话/缓存数据证据，无法确认",
+      "verdict": "none"
     },
     "brew-cask:nativ": "2026-12-04T03:49:04Z",
     "brew-cask:nessie-app": {
@@ -1296,7 +1307,13 @@
       "reason": "JS/TS 升级与迁移 CLI（codemod 工具），非对话式 AI 客户端",
       "verdict": "none"
     },
-    "npm:@kenkaiiii/ggcoder": "2026-12-04T00:50:55Z",
+    "npm:@kenkaiiii/ggcoder": {
+      "firstSeen": "2026-12-04T00:50:55Z",
+      "fp": "f22d31e0ac57",
+      "judgedAt": "2026-12-21T05:51:31Z",
+      "reason": "描述自称编程 agent CLI，但缺少 URL 与周下载量，无法验证使用量与来源，保守判 none，需下次复核",
+      "verdict": "none"
+    },
     "npm:@kilocode/cli": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-darwin-arm64": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-linux-arm64": "2026-12-04T00:50:55Z",
@@ -1771,7 +1788,11 @@
       "verdict": "none"
     },
     "npm:@reliantlabs/forge": {
-      "firstSeen": "2026-12-16T23:26:12Z"
+      "firstSeen": "2026-12-16T23:26:12Z",
+      "fp": "dc718965ec13",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "部署/托管工具兼 MCP server，是编程 agent 的配套工具，本身不是 AI 客户端",
+      "verdict": "none"
     },
     "npm:@rembr/client": "2026-12-04T00:50:55Z",
     "npm:@rembr/vscode": "2026-12-04T00:50:55Z",
@@ -2113,7 +2134,11 @@
     "npm:bunqueue": "2026-12-04T00:50:55Z",
     "npm:burgee": "2026-12-04T00:50:55Z",
     "npm:cdp-toolkit": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "fb2ebb08834a",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "MCP server + 浏览器自动化工具，属于明确排除的类型",
+      "verdict": "none"
     },
     "npm:chat": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2182,7 +2207,11 @@
     },
     "npm:curb.js": "2026-12-04T00:50:55Z",
     "npm:deeporg": {
-      "firstSeen": "2026-12-08T05:41:39Z"
+      "firstSeen": "2026-12-08T05:41:39Z",
+      "fp": "c490e3a0fcd1",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "与 graphjin 同一产品的新包名，均为面向组织数据/API 的 agent 平台，非终端用户客户端",
+      "verdict": "none"
     },
     "npm:deepseek-acp": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -2341,7 +2370,11 @@
       "verdict": "none"
     },
     "npm:graphjin": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "c07a31ba2b73",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "面向组织数据库/API 的数据 agent 平台（原 GraphJin），是后端/API 基础设施而非终端用户聊天或编程客户端",
+      "verdict": "none"
     },
     "npm:grepmax": {
       "firstSeen": "2026-12-10T06:51:31Z"
@@ -2354,7 +2387,11 @@
       "verdict": "none"
     },
     "npm:harness-everything": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "092c7b06b0ec",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "agent 编排/harness 运行时，属于明确排除的 agent 编排库",
+      "verdict": "none"
     },
     "npm:harness-mcp-v2": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2488,10 +2525,18 @@
       "verdict": "none"
     },
     "npm:omsago": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "dff6ef370846",
+      "judgedAt": "2026-12-21T05:51:31Z",
+      "reason": "描述含糊（玩笑式文案），无法确认它是终端用户直接使用的 AI 客户端，也无法确认其本地数据写入形态，需主页/仓库进一步核实",
+      "verdict": "none"
     },
     "npm:oneie": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "67c39bf26a5d",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "agent 支付/钱包工具包（MCP），服务 AI agent 但本身不是客户端",
+      "verdict": "none"
     },
     "npm:oonacode": "2026-12-04T00:50:55Z",
     "npm:open-agents-ai": {
@@ -2704,7 +2749,11 @@
       "firstSeen": "2026-12-10T06:51:31Z"
     },
     "npm:wigolo": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "bed795ecdca7",
+      "judgedAt": "2026-12-21T05:45:15Z",
+      "reason": "MCP server，属于明确排除的类型",
+      "verdict": "none"
     },
     "npm:x-agent-sdk": "2026-12-04T00:50:55Z",
     "npm:yaver-cli": {
@@ -2854,7 +2903,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.21-2"
+      "version": "v2026.12.21-3"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -2942,5 +2991,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T05:17:42Z"
+  "updatedAt": "2026-12-21T05:51:31Z"
 }
