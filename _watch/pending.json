@@ -3,10 +3,10 @@
     "new-plugin:@acefelix/jarvis": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述：桌面 AI 助手，可对话、可操作电脑、可后台常驻、内置 76 个工具；weeklyDownloads 9795；repo aceFelix/jarvis",
+      "evidence": "描述 '桌面 AI 助手。可对话、可操作电脑、可后台常驻'，weeklyDownloads 9795，repo aceFelix/jarvis",
       "firstSeen": "2026-12-20T20:35:39Z",
       "manager": "npm",
-      "reason": "可对话、可常驻后台的桌面 AI 助手，属终端用户直接使用的客户端，有使用量信号",
+      "reason": "可对话、可常驻后台的桌面 AI 助手，会在主目录写配置/会话/日志，不在 coveredClients 中",
       "subject": "@acefelix/jarvis",
       "url": "https://www.npmjs.com/package/@acefelix/jarvis"
     },
@@ -29,30 +29,30 @@
     "new-plugin:@lnyocly/ai4j": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述：AI4J CLI & TUI — Java AI Agent Terminal Workbench；weeklyDownloads 10340；repo LnYo-Cly/ai4j",
+      "evidence": "描述 'AI4J CLI & TUI — Java AI Agent Terminal Workbench'，weeklyDownloads 10340，repo LnYo-Cly/ai4j",
       "firstSeen": "2026-12-12T08:49:25Z",
       "manager": "npm",
-      "reason": "Java AI Agent 终端工作台的 CLI/TUI 入口，属终端用户直接使用的客户端，有使用量信号",
+      "reason": "Java AI Agent 终端工作台，属终端用户直接使用的 AI 客户端，周下载量过万；npm 包是薄启动器，实际数据路径需按其 GitHub Releases 二进制的行为确认",
       "subject": "@lnyocly/ai4j",
       "url": "https://www.npmjs.com/package/@lnyocly/ai4j"
     },
     "new-plugin:atomic-chat": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "cask 描述：Chat client and local inference server for large language models；homepage https://atomic.chat/（已覆盖 atomic 的 homepage 为 github.com/bastani-inc/atomic，仅声明 npm:@bastani/atomic）",
+      "confidence": "low",
+      "evidence": "cask 描述 'Chat client and local inference server for large language models'，homepage https://atomic.chat/",
       "firstSeen": "2026-12-21T05:05:51Z",
       "manager": "brew-cask",
-      "reason": "LLM 聊天客户端兼本地推理服务的桌面应用；官网与已支持的 atomic（bastani-inc）不匹配，按独立客户端处理",
+      "reason": "桌面 LLM 聊天客户端+本地推理服务，属直接使用的客户端；主页 atomic.chat 与已覆盖客户端 atomic（github.com/bastani-inc/atomic，npm:@bastani/atomic）对不上，无法确认是同一应用换名，按新插件处理",
       "subject": "atomic-chat",
       "url": "https://formulae.brew.sh/cask/atomic-chat"
     },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
-      "confidence": "low",
-      "evidence": "cask 描述：Anthropic's AI agent desktop app；homepage https://claude.com/product/claude-duet；coveredClients 中 claude-code 仅声明 cask:claude-code 与 npm:@anthropic-ai/claude-code",
+      "confidence": "medium",
+      "evidence": "描述 'Anthropic's AI agent desktop app'，homepage https://claude.com/product/claude-duet；coveredClients 中无 claude-duet 相关 package",
       "firstSeen": "2026-12-12T08:49:25Z",
       "manager": "brew-cask",
-      "reason": "Anthropic 的桌面 agent 应用，产品页独立于 claude-desktop/claude-code，同厂商独立应用需新规则，但与现有 Claude 规则的关系需人工确认",
+      "reason": "Anthropic 的 AI agent 桌面应用，与已覆盖的 Claude Desktop（聊天应用）和 Claude Code（CLI）是不同产品，同一厂商的独立应用需新规则",
       "subject": "claude-duet",
       "url": "https://formulae.brew.sh/cask/claude-duet"
     },
@@ -95,6 +95,16 @@
       "firstSeen": "2026-12-04T06:21:19Z",
       "reason": "桌面 AI 助手应用，终端用户直接对话使用",
       "subject": "highlight-ai"
+    },
+    "new-plugin:iclavue": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "描述 'execution-first AI coding CLI…long-session recovery'，weeklyDownloads 4896，repo mycode699/clavue",
+      "firstSeen": "2026-12-21T05:17:42Z",
+      "manager": "npm",
+      "reason": "execution-first AI 编程 CLI，'long-session recovery' 表明本地有会话存储，用户直接使用",
+      "subject": "iclavue",
+      "url": "https://www.npmjs.com/package/iclavue"
     },
     "new-plugin:llamachat": {
       "action": "new-plugin",
@@ -146,11 +156,11 @@
     },
     "new-plugin:myagents": {
       "action": "new-plugin",
-      "confidence": "low",
-      "evidence": "cask 描述：AI assistant and task automation workbench；homepage https://myagents.io/",
+      "confidence": "medium",
+      "evidence": "cask 描述 'AI assistant and task automation workbench'，homepage https://myagents.io/",
       "firstSeen": "2026-12-21T05:05:51Z",
       "manager": "brew-cask",
-      "reason": "桌面 AI 助手工作台，符合客户端特征，但「任务自动化 workbench」可能偏多 agent 编排面板，需人工确认",
+      "reason": "桌面 AI 助手工作台，用户直接在其中使用 AI 助手，未出现在 coveredClients 中",
       "subject": "myagents",
       "url": "https://formulae.brew.sh/cask/myagents"
     },
@@ -165,64 +175,62 @@
     "new-plugin:onit-sidekick": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'AI chat panel'，homepage https://www.cloudless.so/ai-sidebar",
+      "evidence": "cask 描述：'AI 聊天面板，用户直接对话的客户端，会在 Application Support 存对话与缓存'；coveredClients 无 onit 相关条目",
       "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "AI 聊天面板，用户直接对话的客户端，会在 Application Support 存对话与缓存",
+      "reason": "桌面 AI 聊天面板，用户直接与模型对话，描述明确其在 Application Support 存对话与缓存，属于客户端而非周边工具，且不在 coveredClients 中",
       "subject": "onit-sidekick"
     },
     "new-plugin:open-agents-ai": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述：AI coding agent with interactive TUI and agentic tool-calling loop；weeklyDownloads 10925；https://www.npmjs.com/package/open-agents-ai",
+      "evidence": "npm 描述：'AI coding agent powered by open-source models — interactive TUI with agentic tool-calling loop'，weeklyDownloads=10925，https://www.npmjs.com/package/open-agents-ai",
       "firstSeen": "2026-12-20T20:35:39Z",
-      "manager": "npm",
-      "reason": "交互式 TUI 编程 agent，是终端用户直接使用的 AI 客户端，且有明显使用量",
+      "reason": "交互式 TUI 编程 agent CLI，属终端用户直接使用的 AI 客户端，周下载约 1.1 万满足使用量信号，非 SDK/编排库",
       "subject": "open-agents-ai",
       "url": "https://www.npmjs.com/package/open-agents-ai"
     },
     "new-plugin:opencode-desktop": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "描述 'AI coding agent desktop client'，homepage https://opencode.ai/",
+      "confidence": "medium",
+      "evidence": "coveredClients 的 opencode packages 仅含 npm:opencode-ai、formula:opencode，无 cask:opencode-desktop；cask 描述明确桌面客户端产生会话与缓存",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "opencode 编程 agent 的桌面客户端，用户直接在其中与 agent 对话写代码，产生会话与缓存",
+      "reason": "coveredClients 中 opencode 仅声明 npm/formula 的 CLI 包，桌面版作为独立应用写入不同的 Application Support 会话与缓存，按规则桌面版与 CLI 各写不同数据不算覆盖，需新规则",
       "subject": "opencode-desktop"
     },
     "new-plugin:openhuman": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "描述 'Personal AI assistant with local memory and integrations'，homepage https://tinyhumans.ai/openhuman",
+      "confidence": "low",
+      "evidence": "cask 描述：'带本地记忆的个人 AI 助手，本地记忆即大量落盘数据'；无 homepage 可验证，实际写入路径 unknown",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "带本地记忆的个人 AI 助手，本地记忆即大量落盘数据，符合客户端特征",
+      "reason": "描述为带本地记忆的个人 AI 助手，符合终端用户客户端且大量落盘的特征，但无主页/仓库可进一步核实其形态",
       "subject": "openhuman"
     },
     "new-plugin:openworker": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "cask 描述：AI assistant for research, writing and code review；homepage https://openworker.com/",
+      "confidence": "low",
+      "evidence": "cask 描述：'AI assistant for research, writing and code review'，homepage https://openworker.com/；本地缓存路径 unknown",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "manager": "brew-cask",
-      "reason": "面向研究、写作与代码评审的桌面 AI 助手，属终端用户直接使用的客户端",
+      "reason": "面向 research/writing/code review 的 AI 助手应用，看起来是终端用户客户端，但信息有限，无法确认其本地数据写入范围",
       "subject": "openworker",
       "url": "https://formulae.brew.sh/cask/openworker"
     },
     "new-plugin:poe": {
       "action": "new-plugin",
       "confidence": "high",
-      "evidence": "描述 'AI chat client'，homepage https://poe.com/",
+      "evidence": "cask 描述：'Quora 官方多模型 AI 聊天客户端，用户量大，会在本地存对话缓存与日志'；coveredClients 无 poe 条目",
       "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "Quora 官方多模型 AI 聊天客户端，用户量大，会在本地存对话缓存与日志",
+      "reason": "Quora 官方多模型 AI 聊天桌面客户端，用户量大且明确在本地存对话缓存与日志，是典型的新客户端，不在 coveredClients 中",
       "subject": "poe"
     },
     "new-plugin:witsy": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述 'BYOK (Bring Your Own Keys) AI assistant'，homepage https://witsyai.com/",
+      "evidence": "cask 描述：'BYOK 桌面 AI 助手，会在本地存 API 密钥配置与聊天历史'；coveredClients 无 witsy 或同名 cask 条目",
       "firstSeen": "2026-12-04T13:38:58Z",
-      "reason": "BYOK 桌面 AI 助手，用户直接对话，会在本地存 API 密钥配置与聊天历史",
+      "reason": "BYOK 桌面 AI 助手，用户直接对话，本地存 API 密钥配置与聊天历史，属需新建规则的客户端，未被任何已支持客户端覆盖",
       "subject": "witsy"
     }
   },
-  "lastPatrolAt": "2026-12-21T05:05:51Z",
+  "lastPatrolAt": "2026-12-21T05:17:42Z",
   "schemaVersion": 1
 }

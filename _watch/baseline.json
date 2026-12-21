@@ -515,7 +515,11 @@
       "firstSeen": "2026-12-04T07:27:22Z"
     },
     "npm:4runr-os": {
-      "firstSeen": "2026-12-16T23:26:12Z"
+      "firstSeen": "2026-12-16T23:26:12Z",
+      "fp": "87fe49bdd882",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "多 agent 管理/编排终端界面（Agent OS），不是用户直接与模型对话或写代码的客户端",
+      "verdict": "none"
     },
     "npm:@021.is/airport": {
       "firstSeen": "2026-12-16T08:02:26Z"
@@ -1438,7 +1442,11 @@
       "verdict": "none"
     },
     "npm:@mearl/mcp-server": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "0436c8b17a94",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "MCP server / 浏览器与设备自动化库，属明确排除类别",
+      "verdict": "none"
     },
     "npm:@mearl/provider": {
       "firstSeen": "2026-12-11T08:32:12Z",
@@ -1535,10 +1543,18 @@
       "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@mushi-mushi/mcp": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "089c877adc18",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "MCP server，为 Cursor/Claude Code/Copilot 提供缺陷上报能力，属明确排除类别",
+      "verdict": "none"
     },
     "npm:@mushi-mushi/web": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "b9d019318fb8",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "网站 bug 上报 widget SDK/浏览器 SDK，不是 AI 客户端",
+      "verdict": "none"
     },
     "npm:@n24q02m/email": {
       "firstSeen": "2026-12-16T08:02:26Z"
@@ -1635,7 +1651,11 @@
       "verdict": "none"
     },
     "npm:@oneie/cli": {
-      "firstSeen": "2026-12-16T08:02:26Z"
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "5a76637d8bbb",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "agent 支付/钱包基础设施（MCP），不是终端用户直接使用的 AI 客户端",
+      "verdict": "none"
     },
     "npm:@oneie/sdk": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -1775,7 +1795,11 @@
       "verdict": "none"
     },
     "npm:@rigour-labs/mcp": {
-      "firstSeen": "2026-12-16T08:02:26Z"
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "3aeea1707f57",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "MCP server，为编程 agent 提供 review 历史简报，属明确排除类别",
+      "verdict": "none"
     },
     "npm:@rivet-dev/pi": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1858,7 +1882,11 @@
       "firstSeen": "2026-12-11T08:32:12Z"
     },
     "npm:@testmuai/kane-cli": {
-      "firstSeen": "2026-12-14T07:03:09Z"
+      "firstSeen": "2026-12-14T07:03:09Z",
+      "fp": "888094925e53",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "浏览器流程 e2e 测试/浏览器自动化工具，属明确排除的周边工具类别，非 AI 客户端",
+      "verdict": "none"
     },
     "npm:@thothdev/pink": {
       "firstSeen": "2026-12-08T05:41:39Z"
@@ -2009,7 +2037,11 @@
     },
     "npm:ai-hist": "2026-12-04T00:50:55Z",
     "npm:ai-sdk-sandbox-runtime": {
-      "firstSeen": "2026-12-18T21:08:38Z"
+      "firstSeen": "2026-12-18T21:08:38Z",
+      "fp": "534ac10ad16c",
+      "judgedAt": "2026-12-21T05:17:42Z",
+      "reason": "沙箱运行时工具，服务已有 coding agent 的隔离执行，本身不是客户端",
+      "verdict": "none"
     },
     "npm:ai-trust": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -2910,5 +2942,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T05:05:50Z"
+  "updatedAt": "2026-12-21T05:17:42Z"
 }
