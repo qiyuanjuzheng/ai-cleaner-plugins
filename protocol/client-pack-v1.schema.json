@@ -21,10 +21,50 @@
     "symbolName": { "type": "string", "minLength": 1, "maxLength": 64 },
     "accentToken": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$" },
     "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "repoWorktreePaths": {
+      "type": "array",
+      "description": "Repository-relative containers for registered Git worktrees under a dot-prefixed client namespace. Paths use portable ASCII segments and exclude Git metadata, generic worktree directories, and Windows aliases.",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 120,
+        "pattern": "^\\.[A-Za-z0-9._-]*[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9._-]+)+(?![\\s\\S])",
+        "allOf": [
+          { "not": { "pattern": "\\.(?:/|$)" } },
+          { "not": { "pattern": "(?:^|/)\\.(?:[gG][iI][tT]|(?:[gG][iI][tT]-)?[wW][oO][rR][kK][tT][rR][eE][eE][sS])(?:/|$)" } },
+          { "not": { "pattern": "(?:^|/)(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][0-9]|[lL][pP][tT][0-9])(?:[./]|$)" } }
+        ]
+      }
+    },
     "tempSignatures": {
       "type": "array",
       "maxItems": 32,
       "items": { "$ref": "#/$defs/tempSignature" }
+    },
+    "sessionIndexAdapter": { "$ref": "rules-v1.schema.json#/$defs/embeddedSessionAdapter" },
+    "clientDataProtection": {
+      "description": "Built-in packs only. Loaded independently of client activation.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/clientDataProtection" }
+    },
+    "tempLockMarkers": { "$ref": "#/$defs/tempLockMarkers" },
+    "encodedProjectNameMarkers": {
+      "description": "Built-in packs only. Ordered tokens removed from legacy encoded project paths.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/projectSpaceComponent" }
+    },
+    "sharedTempLockMarkers": {
+      "description": "Built-in packs only. Presence protects even when directory ownership is uncertain.",
+      "$ref": "#/$defs/tempLockMarkers"
+    },
+    "projectSpaceHints": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/projectSpaceHint" }
     },
     "platforms": {
       "type": "object",
@@ -46,6 +86,14 @@
       "if": { "properties": { "kind": { "const": "extension" } }, "required": ["kind"] },
       "then": {
         "required": ["extendsClientId"],
+        "not": { "anyOf": [
+          { "required": ["projectSpaceHints"] },
+          { "required": ["tempLockMarkers"] },
+          { "required": ["sharedTempLockMarkers"] },
+          { "required": ["encodedProjectNameMarkers"] },
+          { "required": ["clientDataProtection"] },
+          { "required": ["sessionIndexAdapter"] }
+        ] },
         "properties": {
           "platforms": {
             "properties": {
@@ -59,6 +107,63 @@
     }
   ],
   "$defs": {
+    "clientDataProtection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path"],
+      "properties": {
+        "kind": { "enum": ["homeCleanupRoot", "homeProtectedSubtree", "platformClientRoot", "platformContainerRoot", "platformClientSubtree", "configName", "databaseName"] },
+        "path": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9 ._@()-]+(?:/[A-Za-z0-9 ._@()-]+)*(?![\\s\\S])"
+        },
+        "platform": { "enum": ["windows", "linux"] },
+        "root": { "enum": ["appData", "localAppData", "xdgConfig", "xdgData"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "enum": ["configName", "databaseName"] } } },
+          "then": { "properties": { "path": { "$ref": "#/$defs/projectSpaceComponent" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["homeCleanupRoot", "homeProtectedSubtree", "configName", "databaseName"] } } },
+          "then": { "not": { "anyOf": [{ "required": ["platform"] }, { "required": ["root"] }] } },
+          "else": { "required": ["platform"] }
+        },
+        {
+          "if": { "properties": { "platform": { "const": "windows" } }, "required": ["platform"] },
+          "then": { "properties": { "root": { "enum": ["appData", "localAppData"] } } },
+          "else": { "properties": { "root": { "enum": ["xdgConfig", "xdgData"] } } }
+        }
+      ]
+    },
+    "tempLockMarkers": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/projectSpaceComponent" }
+    },
+    "projectSpaceHint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "component"],
+      "properties": {
+        "type": { "enum": ["workspaceContainer", "dateBucket"] },
+        "component": { "$ref": "#/$defs/projectSpaceComponent" },
+        "bareRepositoryComponent": { "$ref": "#/$defs/projectSpaceComponent" },
+        "containerDepth": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "stripTrailingHexHash": { "type": "boolean" }
+      },
+      "if": { "properties": { "type": { "const": "dateBucket" } } },
+      "then": { "not": { "anyOf": [{ "required": ["bareRepositoryComponent"] }, { "required": ["containerDepth"] }, { "required": ["stripTrailingHexHash"] }] } }
+    },
+    "projectSpaceComponent": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]*[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+    },
     "tempSignature": {
       "type": "object",
       "additionalProperties": false,

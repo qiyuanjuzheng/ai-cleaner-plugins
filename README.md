@@ -43,6 +43,15 @@ See [Plugin logo sources](SOURCES.md) for attribution.
 
 Bundle only the corresponding product’s official logo when redistribution is permitted, and document its source in [SOURCES.md](SOURCES.md). If no authorized official logo is available, omit the logo files so AI Cleaner uses its generic plugin icon.
 
+## Upstream Contract
+
+`protocol/*.schema.json`, `scripts/validate-client-pack.py`, `clients/_order.json` and `clients/_templates.json` are byte-for-byte copies of `qiyuanjuzheng/ai-cleaner@main`, the contract the released app enforces. The `drift-check` job compares them on every pack PR, weekly, and on demand. Refresh them after the main repository changes the contract:
+
+```bash
+python3 scripts/sync-upstream.py           # copy from ai-cleaner@main
+python3 scripts/sync-upstream.py --check   # exit 1 if any copy differs
+```
+
 ## Security
 
 - Packs use declarative JSON with optional translations and PNG assets. Bundles may contain only the files listed in the authoring guide.
