@@ -180,9 +180,13 @@ jobs:
       group: rules-bot
       cancel-in-progress: false
     steps:
+      # This job pushes to main, so it has to start from main's head. The default
+      # checkout is the commit that triggered the event, which is already stale whenever
+      # a patrol pushed while this job waited for the lock.
       - name: Check out main
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: main
           persist-credentials: false
 
       - name: Set up Python

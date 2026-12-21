@@ -1454,6 +1454,13 @@ class WorkflowGuardTests(unittest.TestCase):
         self.assertIn("group: rules-bot", text, "shares the patrol's lock on _watch/pending.json")
         self.assertNotIn("rules_bot.py analyze", text, "the refresh never calls the LLM")
 
+    def test_tracker_refresh_starts_from_mains_head(self):
+        """The job commits to main. Checking out the event's commit instead made it push a
+        state that predated a patrol's commit, and the push was rejected."""
+        text = (rules_bot.REPO_ROOT / ".github" / "workflows" / "validate-and-publish.yml").read_text(encoding="utf-8")
+        checkout = text.split("  refresh-tracker:", 1)[1].split("- name:", 2)[1]
+        self.assertIn("ref: main", checkout)
+
 
 if __name__ == "__main__":
     unittest.main()
