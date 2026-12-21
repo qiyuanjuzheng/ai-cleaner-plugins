@@ -1,0 +1,45 @@
+# The rules bot pushes to main on a schedule with nobody reviewing those commits, so
+# its unit tests are the only gate on the code that does it.
+
+name: Rules bot tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/rules_bot*.py'
+      - 'scripts/test_rules_bot.py'
+      - '_watch/**'
+      - '.github/workflows/rules-bot*.yml'
+      - '.github/workflows/validate-and-publish.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/rules_bot*.py'
+      - 'scripts/test_rules_bot.py'
+      - '_watch/**'
+      - '.github/workflows/rules-bot*.yml'
+      - '.github/workflows/validate-and-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run rules bot unit tests
+        run: python3 scripts/test_rules_bot.py
