@@ -764,6 +764,40 @@ class TriageResilienceTests(BotTestCase):
         targets = {d["subject"]: d["target"] for d in report["decisions"]}
         self.assertEqual(targets, {"@kilocode/cli": "plugin", "@openai/codex": "builtin"})
 
+    def test_unparseable_batch_is_asked_again_in_halves(self):
+        """A 20-item retriage batch got one unusable reply and all 20 verdicts were lost."""
+        calls = []
+
+        def reply(system, user, args):
+            names = re.findall(r'"name": "(c\d+)"', user)
+            calls.append(len(names))
+            if len(names) > 3:
+                return "Sorry, I can't rank that many products at once."
+            return json.dumps({"decisions": [{"subject": n, "action": "none"} for n in names]})
+
+        report = self._analyze(reply, count=12)
+        self.assertEqual({d["subject"] for d in report["decisions"]}, {f"c{i}" for i in range(12)})
+        self.assertEqual(calls, [12, 6, 3, 3, 6, 3, 3])
+        self.assertEqual(report["errors"], [])
+
+    def test_halving_stops_and_reports_what_the_model_actually_said(self):
+        calls = []
+        truncated = '{"decisions": [{"subject": "c0", "act'
+
+        def reply(system, user, args):
+            calls.append(len(re.findall(r'"name": "(c\d+)"', user)))
+            return truncated
+
+        report = self._analyze(reply, count=8)
+        self.assertEqual(report["decisions"], [])
+        # 8 -> 4 -> 2; past that the halves report what they got instead of asking forever.
+        self.assertEqual(calls, [8, 4, 2, 2, 4, 2, 2])
+        self.assertEqual(len(report["errors"]), 1)
+        messages = report["errors"][0].split("；")
+        self.assertEqual(sum(1 for m in messages if m.startswith("no parseable decisions")), 4)
+        self.assertIn(truncated, messages[0])
+        self.assertEqual(messages[1], "candidates 1-8 part 1 part 1: judged 0/2 items after 1 round(s)")
+
 
 class LlmFailoverTests(unittest.TestCase):
     def setUp(self):
@@ -1446,6 +1480,7 @@ class WorkflowGuardTests(unittest.TestCase):
         self.assertNotIn("github.event.schedule != '7 19 * * 0'", text)
         self.assertIn("github.event.schedule == '7 19 * * 0'", text, "the discovery step still keys off the Monday cron")
         self.assertIn("rules_bot.py retriage", text)
+        self.assertIn('"${GITHUB_REF}" != "refs/heads/main"', text, "a dispatch from a branch must not push that branch to main")
 
     def test_tracker_is_reconciled_right_after_the_registry_is_published(self):
         text = (rules_bot.REPO_ROOT / ".github" / "workflows" / "validate-and-publish.yml").read_text(encoding="utf-8")

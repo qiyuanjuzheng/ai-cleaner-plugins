@@ -1049,8 +1049,17 @@ def parse_decisions(text: str) -> list[dict[str, Any]]:
 
 
 MAX_TRIAGE_ROUNDS = 6
+# How many times a batch may be halved when a reply holds nothing parseable: 20 -> 10 -> 5.
+MAX_TRIAGE_SPLITS = 2
+NO_DECISIONS = "no parseable decisions from LLM reply"
 # Context sent with a retriage batch, so the model knows what the list is for.
 RETRIAGE_NOTE = "这是对已排队候选的重新判定。coveredClients 是当前已支持的客户端（含 community pack）及其声明的包名；候选若是其中某个客户端的另一个包名、cask token 或改名，判 covered。"
+
+
+def reply_snippet(text: str) -> str:
+    """Start of an unusable LLM reply: enough to tell a refusal from truncated JSON."""
+    flat = re.sub(r"\s+", " ", text).strip()
+    return flat[:200] if flat else "(empty reply)"
 
 
 def triage_once(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace) -> tuple[list[dict[str, Any]], str]:
@@ -1062,7 +1071,7 @@ def triage_once(system_prompt: str, user_template: str, payload: dict[str, Any],
         return [], f"LLM call failed: {error}"
     decisions = parse_decisions(text)
     if not decisions:
-        return [], "no parseable decisions from LLM reply"
+        return [], f"{NO_DECISIONS}: {reply_snippet(text)}"
     return decisions, ""
 
 
@@ -1090,26 +1099,65 @@ def dedupe_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str) -> tuple[list[dict[str, Any]], str]:
+def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str, depth: int = 0) -> tuple[list[dict[str, Any]], str]:
     """Triage a batch, re-asking for whatever the model left out.
 
     Models routinely answer a 20-item batch with only the first handful, usually
     because they hit an output cap. Dropping the rest silently loses most of the
     batch, so the remaining items are sent again, up to MAX_TRIAGE_ROUNDS.
     """
+def split_payload(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Cut a payload in half along its signal kinds; context keys go to both halves."""
+    items = [(kind, item) for kind in SIGNAL_KINDS for item in payload.get(kind, [])]
+    context = {key: value for key, value in payload.items() if key not in SIGNAL_KINDS}
+    halves = []
+    for part in (items[: len(items) // 2], items[len(items) // 2 :]):
+        half: dict[str, Any] = {kind: [] for kind in SIGNAL_KINDS}
+        for kind, item in part:
+            half[kind].append(item)
+        halves.append({**half, **context})
+    return halves
+
+
+def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace, label: str, depth: int = 0) -> tuple[list[dict[str, Any]], str]:
+    """Triage a batch, re-asking for whatever the model left out.
+
+    Models routinely answer a 20-item batch with only the first handful, usually
+    because they hit an output cap. Dropping the rest silently loses most of the
+    batch, so the remaining items are sent again, up to MAX_TRIAGE_ROUNDS.
+
+    A reply with nothing parseable in it is a different failure and says nothing
+    about the items. The batch is then asked again in two halves, down to single
+    items or MAX_TRIAGE_SPLITS levels, so one hard batch cannot cost 20 verdicts.
+    """
     collected: list[dict[str, Any]] = []
     judged: set[str] = set()
     errors: list[str] = []
     pending = dedupe_payload(payload)
     context = {key: value for key, value in pending.items() if key not in SIGNAL_KINDS}
+    rounds = 0
+    split = False
     for round_index in range(1, MAX_TRIAGE_ROUNDS + 1):
+        rounds = round_index
         remaining = sum(len(pending[kind]) for kind in SIGNAL_KINDS)
         if remaining == 0:
             break
         before = len(collected)
         decisions, error = triage_once(system_prompt, user_template, pending, args)
         if error:
-            errors.append(error)
+            if error.startswith(NO_DECISIONS) and remaining > 1 and depth < MAX_TRIAGE_SPLITS:
+                split = True
+                for index, half in enumerate(split_payload(pending), start=1):
+                    found, half_error = triage_batch(system_prompt, user_template, half, args, f"{label} part {index}", depth + 1)
+                    for decision in found:
+                        subject = decision.get("subject")
+                        if isinstance(subject, str) and subject not in judged:
+                            judged.add(subject)
+                            collected.append(decision)
+                    if half_error:
+                        errors.append(half_error)
+            else:
+                errors.append(error)
             break
         for decision in decisions:
             subject = decision.get("subject")
@@ -1127,12 +1175,14 @@ def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any]
             errors.append(f"{label}: model returned no new decisions in round {round_index}")
             break
         pending = {"updates": missing_updates, "problems": missing_problems, "newCandidates": missing_candidates, **context}
+    if split:
+        return collected, "；".join(errors)  # the halves already reported their own shortfalls
     # Decisions are keyed by subject, so an item that shows up under two signal kinds
     # (e.g. a package with both a version update and a registry problem) only needs one
     # verdict. Count unique subjects, not raw rows, or the batch can never look complete.
     expected = len({item.get("name") for kind in SIGNAL_KINDS for item in payload.get(kind, [])})
     if expected and len(collected) < expected:
-        errors.append(f"{label}: judged {len(collected)}/{expected} items after {MAX_TRIAGE_ROUNDS} round(s)")
+        errors.append(f"{label}: judged {len(collected)}/{expected} items after {rounds} round(s)")
     return collected, "；".join(errors)
 
 

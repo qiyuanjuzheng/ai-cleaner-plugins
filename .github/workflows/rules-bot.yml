@@ -117,6 +117,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The push below targets main whatever branch was checked out, so a manual
+          # dispatch from any other branch would publish that branch's code as main.
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::warning::not on main (${GITHUB_REF}): leaving the baseline uncommitted"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # llm-discovery.json only exists after a weekly LLM discovery run; adding a
