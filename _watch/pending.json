@@ -9,6 +9,14 @@
       "subject": "@acefelix/jarvis",
       "url": "https://www.npmjs.com/package/@acefelix/jarvis"
     },
+    "new-plugin:@kenkaiiii/ggcoder": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "描述：The engine and CLI behind the GG Coder desktop app: a lean coding agent for Claude, ChatGPT, Grok, Kimi...；npm 周下载 12,181",
+      "firstSeen": "2026-12-16T08:06:48Z",
+      "reason": "GG Coder 的编程 agent CLI，用户直接在终端生成/修改代码，会产生本地会话与配置",
+      "subject": "@kenkaiiii/ggcoder"
+    },
     "new-plugin:@lnyoc/ai4j": {
       "action": "new-plugin",
       "confidence": "low",
