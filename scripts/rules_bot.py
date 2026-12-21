@@ -6,14 +6,16 @@ baseline in ``_watch/baseline.json``, and asks an LLM to triage which changes
 need Client Pack rule updates.
 
 Subcommands
-    sources    Rebuild ``_watch/sources.json`` from the main repo's client manifests
+    sources    Rebuild ``_watch/sources.json`` from the client manifests this repo watches
     collect    Query registries for latest versions + new-client candidates
     analyze    Send collected signals to the LLM and write ``_watch/report.json``
     report     Print a Markdown summary (Step Summary) from the signals + report
+    pending    Merge decisions into ``_watch/pending.json`` and retire what the repos already answer
+    retriage   Re-judge queued new-plugin items with the current prompt (manual)
 
-Every network call is a read-only GET against public registry APIs. Nothing in
-this script can merge, publish, or delete: all changes land as draft PRs for
-human review.
+Every network call is a read-only GET, except the tracker issue and the watch
+files the bot maintains. It never edits rules, opens PRs, or publishes packs:
+fixes land as normal PRs, and merging one is what retires a tracker item.
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -55,13 +57,17 @@ SOURCES_FILE = WATCH_DIR / "sources.json"
 SIGNALS_FILE = WATCH_DIR / "signals.json"
 REPORT_FILE = WATCH_DIR / "report.json"
 PENDING_FILE = WATCH_DIR / "pending.json"
-PENDING_TTL_DAYS = 30
+RECONCILE_FILE = WATCH_DIR / "reconcile.json"
 PLUGINS_DIR = REPO_ROOT / "plugins"
 MAIN_REPO_RAW = f"https://raw.githubusercontent.com/{AI_CLEANER_REPO}"
 GITHUB_API = "https://api.github.com"
 NPM_REGISTRY = "https://registry.npmjs.org"
 PYPI_API = "https://pypi.org/pypi"
 WATCH_SCHEMA_VERSION = 1
+SIGNAL_KINDS = ("updates", "problems", "newCandidates")
+PROBLEM_STATUSES = ("missing", "mislabelled", "unreachable", "deprecated")
+# Verdicts that stop an unchanged candidate from being sent to the LLM again.
+STICKY_VERDICTS = ("none", "covered")
 EXPECTED_NPM_DEPRECATIONS = {
     ("pi", "@mariozechner/pi-coding-agent"): (
         "@earendil-works/pi-coding-agent",
@@ -193,9 +199,18 @@ def build_sources(manifests: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def watched_sources(manifests: list[dict[str, Any]]) -> dict[str, Any]:
+    """Watch lists for built-in clients and shipped community packs alike.
+
+    A community pack declares the same ``uninstall.packages`` as a built-in client, so a
+    renamed or deprecated package behind it is exactly as breaking for users.
+    """
+    return build_sources(manifests + local_plugin_manifests())
+
+
 def cmd_sources(args: argparse.Namespace) -> int:
     try:
-        sources = build_sources(fetch_main_client_manifests(args.github_token))
+        sources = watched_sources(fetch_main_client_manifests(args.github_token))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         warn(f"could not refresh built-in client manifests: {error}")
         return 1
@@ -246,9 +261,9 @@ def first_seen_of(baseline: dict[str, Any], candidate: dict[str, Any]) -> str:
 
 
 def already_rejected(baseline: dict[str, Any], candidate: dict[str, Any]) -> bool:
-    """True when the LLM judged this exact candidate 'none' and nothing about it changed."""
+    """True when a sticky verdict ('none' or 'covered') was recorded for this exact candidate."""
     record = discovered_record(baseline, candidate_key(candidate))
-    return record.get("verdict") == "none" and record.get("fp") == candidate_fingerprint(candidate)
+    return record.get("verdict") in STICKY_VERDICTS and record.get("fp") == candidate_fingerprint(candidate)
 
 
 def with_first_seen(baseline: dict[str, Any], candidates: list[dict[str, Any]]) -> None:
@@ -268,10 +283,11 @@ def merge_discovered(baseline: dict[str, Any], candidates: list[dict[str, Any]])
 
 
 def record_verdicts(baseline: dict[str, Any], candidates: list[dict[str, Any]], decisions: list[dict[str, Any]]) -> int:
-    """Persist 'none' verdicts into baseline.discovered so the candidate is never re-sent.
+    """Persist 'none' and 'covered' verdicts into baseline.discovered so the candidate is never re-sent.
 
-    Only 'none' is sticky: actionable decisions live in pending.json until a human
-    ticks them, and re-sending those would just re-create the same item.
+    Only those are sticky: actionable decisions live in pending.json until a merge
+    covers them or a maintainer ticks them, and re-sending those would just
+    re-create the same item.
     Returns the number of newly recorded verdicts.
     """
     by_name = {d.get("subject"): d for d in decisions}
@@ -279,17 +295,19 @@ def record_verdicts(baseline: dict[str, Any], candidates: list[dict[str, Any]], 
     recorded = 0
     for candidate in candidates:
         decision = by_name.get(candidate["name"])
-        if not decision or decision.get("action") != "none":
+        if not decision or decision.get("action") not in STICKY_VERDICTS:
             continue
         key = candidate_key(candidate)
         record = discovered_record(baseline, key)
         record.update(
             firstSeen=record.get("firstSeen", candidate.get("firstSeen", utc_now())),
-            verdict="none",
+            verdict=decision["action"],
             fp=candidate_fingerprint(candidate),
             judgedAt=utc_now(),
             reason=(decision.get("reason") or "")[:200],
         )
+        if decision.get("coveredBy"):
+            record["coveredBy"] = str(decision["coveredBy"])[:64]
         if discovered.get(key) != record:
             recorded += 1
         discovered[key] = record
@@ -337,15 +355,24 @@ def collect_npm(sources: dict[str, Any], baseline: dict[str, Any]) -> list[dict[
     return rows
 
 
-_BREW_INDEX: dict[str, dict[str, Any]] = {}
+_BREW_INDEX: dict[str, dict[str, Any] | None] = {}
 
 
-def brew_index(kind: str) -> dict[str, Any]:
+def brew_index(kind: str) -> dict[str, Any] | None:
+    """The formula/cask catalogue keyed by name/token, or None when the download failed.
+
+    A failed download must stay distinguishable from an empty catalogue: an empty one
+    would report every watched package as missing.
+    """
     if kind not in _BREW_INDEX:
         url = f"{BREW_API_HOST}/{'formula' if kind == 'formula' else 'cask'}.json"
-        entries = tolerate(f"brew {kind} index", lambda u=url: json.loads(_get(u, timeout=180).decode("utf-8")), [])
         key = "name" if kind == "formula" else "token"
-        _BREW_INDEX[kind] = {entry.get(key): entry for entry in entries}
+
+        def load(catalogue_url: str = url) -> dict[str, Any]:
+            entries = json.loads(_get(catalogue_url, timeout=180).decode("utf-8"))
+            return {entry.get(key): entry for entry in entries}
+
+        _BREW_INDEX[kind] = tolerate(f"brew {kind} index", load, None)
     return _BREW_INDEX[kind]
 
 
@@ -358,11 +385,18 @@ def collect_brew(kind: str, sources: dict[str, Any], baseline: dict[str, Any]) -
     source_list = sources.get("brewFormula" if kind == "formula" else "brewCask", [])
     for source in source_list:
         name = source["name"]
+        if index is None:
+            rows.append({"manager": manager, "name": name, "clientId": source["clientId"], "status": "unreachable"})
+            continue
         entry = index.get(name)
         if entry is None:
-            # Manifests sometimes mislabel formula vs cask. If the token exists under the
-            # other kind, report that as a "mislabelled" signal instead of a plain miss.
-            if name in other_index:
+            if other_index is None:
+                # Could be a formula/cask mix-up, but the catalogue that would prove it
+                # did not download. Report the outage, not a miss.
+                rows.append({"manager": manager, "name": name, "clientId": source["clientId"], "status": "unreachable"})
+            elif name in other_index:
+                # Manifests sometimes mislabel formula vs cask. If the token exists under the
+                # other kind, report that as a "mislabelled" signal instead of a plain miss.
                 rows.append({"manager": manager, "name": name, "clientId": source["clientId"], "status": "mislabelled", "actualKind": other_kind})
             else:
                 rows.append({"manager": manager, "name": name, "clientId": source["clientId"], "status": "missing"})
@@ -568,7 +602,10 @@ CASK_TOKEN_ALIASES = {
 
 def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_ids: set[str]) -> list[dict[str, Any]]:
     candidates: dict[str, dict[str, Any]] = {}
-    for entry in brew_index("cask").values():
+    catalogue = brew_index("cask")
+    if not catalogue:
+        return []
+    for entry in catalogue.values():
         token = entry.get("token", "")
         if not token or "@" in token or entry.get("deprecated") or entry.get("disabled") or entry.get("rename"):
             continue
@@ -591,21 +628,18 @@ def discover_brew_casks(baseline: dict[str, Any], known_casks: set[str], known_i
     return results
 
 
-def known_sets(rows: list[dict[str, Any]], manifests: list[dict[str, Any]], sources: dict[str, Any]) -> tuple[set[str], set[str], set[str], set[str]]:
+def known_sets(rows: list[dict[str, Any]], manifests: list[dict[str, Any]]) -> tuple[set[str], set[str], set[str], set[str]]:
     """Package names, GitHub repos, Homebrew cask tokens, and client ids already covered by a built-in client or plugin."""
-    known_names = {s["name"] for s in sources.get("npm", [])}
-    known_casks = {s["name"] for s in sources.get("brewCask", [])}
     all_manifests = manifests + local_plugin_manifests()
-    known_ids = {m["id"] for m in all_manifests}
+    index = coverage_index(all_manifests)
+    known_names = set(index["npm"])
+    known_casks = set(index["brew-cask"])
+    known_ids = set(index["id"])
     known_repos: set[str] = set()
     for manifest in all_manifests:
         slug = normalize_github_slug(manifest.get("homepage", ""))
         if slug:
             known_repos.add(slug.lower())
-        for platform_entry in manifest.get("platforms", {}).values():
-            for package in (platform_entry.get("uninstall") or {}).get("packages", []) or []:
-                if package.get("manager") == "brew" and package.get("kind") == "cask":
-                    known_casks.add(package["name"])
     # Repos behind already-watched packages: catches renamed/moved npm scopes that
     # point at the same upstream project (e.g. @mariozechner/pi-coding-agent -> @earendil-works/...).
     for row in rows:
@@ -625,16 +659,95 @@ def local_plugin_manifests() -> list[dict[str, Any]]:
     return manifests
 
 
+def iter_uninstall_packages(manifests: list[dict[str, Any]]) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
+    for manifest in manifests:
+        for platform_entry in manifest.get("platforms", {}).values():
+            for package in (platform_entry.get("uninstall") or {}).get("packages", []) or []:
+                yield manifest, package
+
+
+def coverage_index(manifests: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    """Exact identifiers of every client a built-in pack or a shipped plugin covers.
+
+    ``index[kind][identifier] = client id`` for the kinds ``id``, ``npm``, ``pypi``,
+    ``brew-cask`` and ``brew-formula``. Matching is exact on purpose: telling a new
+    product from a renamed one is the LLM's job, which is why it also sees
+    ``coveredClients``.
+    """
+    index: dict[str, dict[str, str]] = {"id": {}, "npm": {}, "pypi": {}, "brew-cask": {}, "brew-formula": {}}
+    for manifest in manifests:
+        client_id = manifest.get("id")
+        if not client_id:
+            continue
+        index["id"][str(client_id).lower()] = client_id
+        for _, package in iter_uninstall_packages([manifest]):
+            manager = package.get("manager")
+            name = str(package.get("name", "")).lower()
+            if not name:
+                continue
+            if manager in ("npm", "pnpm", "yarn", "bun"):
+                index["npm"].setdefault(name, client_id)
+            elif manager in ("pipx", "uv"):
+                index["pypi"].setdefault(name, client_id)
+            elif manager == "brew":
+                index["brew-cask" if package.get("kind") == "cask" else "brew-formula"].setdefault(name, client_id)
+    return index
+
+
+def covered_client(candidate: dict[str, Any], index: dict[str, dict[str, str]]) -> str | None:
+    """Client id that already covers a candidate (or a tracker item's subject), else None.
+
+    Without a manager every identifier kind is tried, which is what items queued before
+    ``manager`` was recorded need. Exact matches only, never name similarity.
+    """
+    name = str(candidate.get("name") or candidate.get("subject") or "").strip().lower()
+    if candidate.get("manager") == "llm":
+        name = re.sub(r"[^a-z0-9-]", "-", name).strip("-")
+    if not name:
+        return None
+    alias = index["id"].get(str(CASK_TOKEN_ALIASES.get(name, "")).lower())
+    if candidate.get("manager") == "brew-cask":
+        return index["brew-cask"].get(name) or index["id"].get(name) or alias
+    if candidate.get("manager") in ("npm", "pypi"):
+        return index[candidate["manager"]].get(name)
+    return index["npm"].get(name) or index["pypi"].get(name) or index["brew-cask"].get(name) or index["id"].get(name) or alias
+
+
+def covered_clients(manifests: list[dict[str, Any]], plugin_ids: set[str]) -> list[dict[str, str]]:
+    """Compact 'already supported' roster handed to the LLM, so it can tell a renamed
+    package of a covered client from a genuinely new product."""
+    rows: list[dict[str, str]] = []
+    for manifest in manifests:
+        packages = []
+        for _, package in iter_uninstall_packages([manifest]):
+            kind = package.get("kind")
+            prefix = kind if kind in ("cask", "formula") else package.get("manager")
+            packages.append(f"{prefix}:{package.get('name')}")
+        row = {"id": str(manifest.get("id", "")), "label": str(manifest.get("name", ""))}
+        if manifest.get("id") in plugin_ids:
+            row["kind"] = "plugin"
+        if manifest.get("homepage"):
+            row["homepage"] = str(manifest["homepage"])
+        if packages:
+            row["packages"] = packages
+        rows.append(row)
+    return sorted(rows, key=lambda row: row["id"])
+
+
 def cmd_collect(args: argparse.Namespace) -> int:
     token = args.github_token
     try:
         manifests = fetch_main_client_manifests(token)
-        sources = build_sources(manifests)
+        sources = watched_sources(manifests)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         warn(f"could not refresh built-in client manifests: {error}")
         write_json(SIGNALS_FILE, {"schemaVersion": WATCH_SCHEMA_VERSION, "generatedAt": utc_now(), "sourceError": str(error)})
         return 1
+    plugin_manifests = local_plugin_manifests()
+    plugin_ids = {m.get("id") for m in plugin_manifests}
     baseline = load_baseline()
+    pending = load_pending()
+    dismissed = set(pending.get("dismissed", []))
     rows = (
         collect_npm(sources, baseline)
         + collect_brew("formula", sources, baseline)
@@ -649,29 +762,31 @@ def cmd_collect(args: argparse.Namespace) -> int:
         # producing 24 bogus updates for the LLM to triage.
         updates = []
         print("first run: recorded baseline without reporting updates")
-    problems = outstanding_registry_problems(
-        [r for r in rows if r["status"] in ("missing", "mislabelled", "unreachable", "deprecated")],
-        load_pending(),
-    )
+    problems = outstanding_registry_problems([r for r in rows if r["status"] in PROBLEM_STATUSES], pending)
 
-    known_names, known_repos, known_casks, known_ids = known_sets(rows, manifests, sources)
+    known_names, known_repos, known_casks, known_ids = known_sets(rows, manifests)
     code_candidates = discover_npm(baseline, known_names, known_repos) + discover_github(baseline, known_repos, token)
     cask_candidates = discover_brew_casks(baseline, known_casks, known_ids)
     # Candidates stay "new" for DISCOVERY_WINDOW_DAYS after first sighting so the LLM
     # sees them across runs until a decision is recorded, then drop out of the report.
+    # A candidate a maintainer ticked is never sent again, verdict or no verdict.
     cutoff = (datetime.now(timezone.utc) - timedelta(days=DISCOVERY_WINDOW_DAYS)).strftime("%Y-%m-%d")
-    fresh = [c for c in code_candidates if c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)][:MAX_CANDIDATES]
+
+    def is_unjudged(candidate: dict[str, Any]) -> bool:
+        return candidate["firstSeen"][:10] >= cutoff and candidate["name"] not in dismissed and not already_rejected(baseline, candidate)
+
+    fresh = [c for c in code_candidates if is_unjudged(c)][:MAX_CANDIDATES]
     # Cask candidates arrive alphabetically and the catalogue has no "recently added" field,
     # so a plain cap would permanently hide everything after the cut. On the very first run
     # (no casks recorded yet) send the whole batch so the LLM triages each one once; after
     # that only newly sighted casks flow in and the cap just bounds the trickle.
-    fresh_casks = [c for c in cask_candidates if c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)]
+    fresh_casks = [c for c in cask_candidates if is_unjudged(c)]
     first_cask_run = not any(k.startswith("brew-cask:") for k in baseline.get("discovered", {}))
     if not first_cask_run and len(fresh_casks) > MAX_CASK_CANDIDATES:
         fresh_casks = sorted(fresh_casks, key=lambda c: c["firstSeen"], reverse=True)[:MAX_CASK_CANDIDATES]
     fresh += fresh_casks
     merged = code_candidates + cask_candidates + discover_via_llm(baseline)
-    fresh += [c for c in merged if c["manager"] == "llm" and c["firstSeen"][:10] >= cutoff and not already_rejected(baseline, c)]
+    fresh += [c for c in merged if c["manager"] == "llm" and is_unjudged(c)]
 
     next_baseline = {
         "schemaVersion": WATCH_SCHEMA_VERSION,
@@ -684,6 +799,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
         "discovered": merge_discovered(baseline, merged),
     }
     write_json(BASELINE_FILE, next_baseline)
+    all_manifests = manifests + plugin_manifests
     write_json(
         SIGNALS_FILE,
         {
@@ -694,6 +810,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
             "updates": updates,
             "problems": problems,
             "newCandidates": fresh,
+            # Who owns a fix: a registry problem behind a community pack is fixed in this repo.
+            "pluginClients": sorted(plugin_ids),
+            # What the repos already cover, for retiring queued items and for the LLM.
+            "coverage": coverage_index(all_manifests),
+            "coveredClients": covered_clients(all_manifests, plugin_ids),
         },
     )
     print(f"collected {len(rows)} rows, {len(updates)} updates, {len(problems)} registry problems, {len(fresh)} new candidates")
@@ -928,6 +1049,8 @@ def parse_decisions(text: str) -> list[dict[str, Any]]:
 
 
 MAX_TRIAGE_ROUNDS = 6
+# Context sent with a retriage batch, so the model knows what the list is for.
+RETRIAGE_NOTE = "这是对已排队候选的重新判定。coveredClients 是当前已支持的客户端（含 community pack）及其声明的包名；候选若是其中某个客户端的另一个包名、cask token 或改名，判 covered。"
 
 
 def triage_once(system_prompt: str, user_template: str, payload: dict[str, Any], args: argparse.Namespace) -> tuple[list[dict[str, Any]], str]:
@@ -943,15 +1066,16 @@ def triage_once(system_prompt: str, user_template: str, payload: dict[str, Any],
     return decisions, ""
 
 
-def dedupe_payload(payload: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+def dedupe_payload(payload: dict[str, Any]) -> dict[str, Any]:
     """Drop repeated names across signal kinds so one item costs one verdict.
 
     A package can legitimately appear both as a version update and as a registry
     problem; sending it twice wastes tokens and makes the batch look incomplete.
+    Keys that are not signal kinds (e.g. ``coveredClients``) are context and pass through.
     """
     seen: set[str] = set()
-    result: dict[str, list[dict[str, Any]]] = {}
-    for kind in ("updates", "problems", "newCandidates"):
+    result: dict[str, Any] = {}
+    for kind in SIGNAL_KINDS:
         kept = []
         for item in payload.get(kind, []):
             name = item.get("name")
@@ -960,6 +1084,9 @@ def dedupe_payload(payload: dict[str, list[dict[str, Any]]]) -> dict[str, list[d
             seen.add(name)
             kept.append(item)
         result[kind] = kept
+    for key, value in payload.items():
+        if key not in result:
+            result[key] = value
     return result
 
 
@@ -974,8 +1101,9 @@ def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any]
     judged: set[str] = set()
     errors: list[str] = []
     pending = dedupe_payload(payload)
+    context = {key: value for key, value in pending.items() if key not in SIGNAL_KINDS}
     for round_index in range(1, MAX_TRIAGE_ROUNDS + 1):
-        remaining = sum(len(v) for v in pending.values())
+        remaining = sum(len(pending[kind]) for kind in SIGNAL_KINDS)
         if remaining == 0:
             break
         before = len(collected)
@@ -998,11 +1126,11 @@ def triage_batch(system_prompt: str, user_template: str, payload: dict[str, Any]
             # No progress at all: the model is refusing or broken, another round will not help.
             errors.append(f"{label}: model returned no new decisions in round {round_index}")
             break
-        pending = {"updates": missing_updates, "problems": missing_problems, "newCandidates": missing_candidates}
+        pending = {"updates": missing_updates, "problems": missing_problems, "newCandidates": missing_candidates, **context}
     # Decisions are keyed by subject, so an item that shows up under two signal kinds
     # (e.g. a package with both a version update and a registry problem) only needs one
     # verdict. Count unique subjects, not raw rows, or the batch can never look complete.
-    expected = len({item.get("name") for kind in payload.values() for item in kind})
+    expected = len({item.get("name") for kind in SIGNAL_KINDS for item in payload.get(kind, [])})
     if expected and len(collected) < expected:
         errors.append(f"{label}: judged {len(collected)}/{expected} items after {MAX_TRIAGE_ROUNDS} round(s)")
     return collected, "；".join(errors)
@@ -1030,22 +1158,43 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     system_prompt = (prompts_dir / "triage-system.md").read_text(encoding="utf-8")
     user_template = (prompts_dir / "triage-user.md").read_text(encoding="utf-8")
 
+    # Who owns each subject: the fix for a package behind a community pack is an edit to
+    # that pack, so every verdict carries the owning client and where the edit lands.
+    plugin_ids = plugin_client_ids(signals)
+    context: dict[str, dict[str, str]] = {}
+    for row in updates + problems:
+        context.setdefault(row["name"], {"manager": str(row.get("manager") or ""), "clientId": str(row.get("clientId") or "")})
+    for candidate in candidates:
+        context.setdefault(candidate["name"], {"manager": candidate.get("manager", "")})
+    # The roster of already-supported clients rides along with every batch. It is what
+    # lets the model tell a renamed package of a covered client from a new product.
+    covered = signals.get("coveredClients") or []
+
     # Batch so one malformed reply cannot lose the whole run. Registry signals are few
     # and high-value, so they always get their own call; candidates go 20 at a time.
     batches: list[tuple[str, dict[str, Any]]] = []
     if updates:
-        batches.append(("updates", {"updates": updates, "problems": [], "newCandidates": []}))
+        batches.append(("updates", {"updates": updates, "problems": [], "newCandidates": [], "coveredClients": covered}))
     for i in range(0, len(candidates), TRIAGE_BATCH_SIZE):
-        batches.append((f"candidates {i + 1}-{min(i + TRIAGE_BATCH_SIZE, len(candidates))}", {"updates": [], "problems": [], "newCandidates": candidates[i : i + TRIAGE_BATCH_SIZE]}))
+        batches.append((f"candidates {i + 1}-{min(i + TRIAGE_BATCH_SIZE, len(candidates))}", {"updates": [], "problems": [], "newCandidates": candidates[i : i + TRIAGE_BATCH_SIZE], "coveredClients": covered}))
 
     decisions: list[dict[str, Any]] = []
     errors: list[str] = []
     for label, payload in batches:
         found, error = triage_batch(system_prompt, user_template, payload, args, label)
-        decisions.extend(found)
         if error:
             errors.append(error)
             print(f"::warning::{error}")
+        for decision in found:
+            owner = context.get(decision.get("subject"))
+            if owner is None:
+                continue  # not in this batch: a fabricated entry has nothing to attach to
+            entry = {**decision, **owner}
+            if decision.get("coveredBy"):
+                entry["clientId"] = str(decision["coveredBy"])
+            elif owner.get("clientId"):
+                entry["target"] = fix_target(owner["clientId"], plugin_ids)
+            decisions.append(entry)
 
     note = "" if not errors else "部分批次判定失败：" + "；".join(errors)
     write_json(
@@ -1068,8 +1217,12 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    signals = read_json(SIGNALS_FILE)
+    signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
     heading = "## 🔎 AI Cleaner rules bot"
+    if not signals:
+        # A tracker refresh (tracker-refresh.yml) reconciles the queue without a patrol.
+        output_report([heading, "", f"本次只刷新 tracker，没有巡检。待办队列 {len(load_pending().get('items', {}))} 项。", ""])
+        return 0
     if "sourceError" in signals:
         output_report([heading, "", "> [!WARNING]", "> 主仓库 manifest 监视来源同步失败，本次跳过注册表巡检。",
                        f"> {md_cell(signals['sourceError'], 250)}", ""])
@@ -1091,11 +1244,18 @@ def cmd_report(args: argparse.Namespace) -> int:
     lines.append(f"| 建议修改内置规则 (core) | {sum(1 for d in decisions if d.get('action') == 'core-change')} |")
     lines.append(f"| 建议新插件 | {sum(1 for d in decisions if d.get('action') == 'new-plugin')} |")
     lines.append(f"| 判定无需处理 | {sum(1 for d in decisions if d.get('action') == 'none')} |")
+    lines.append(f"| 判定已覆盖 (covered) | {sum(1 for d in decisions if d.get('action') == 'covered')} |")
     used = report.get("providers") or []
     if used:
         chain = " → ".join("{0} ({1})".format(p["provider"], p["model"]) for p in used)
         lines.append("| 判定所用模型 | {0} |".format(md_cell(chain, 120)))
     lines.append("")
+
+    retired = read_json(RECONCILE_FILE).get("dropped", {}) if RECONCILE_FILE.is_file() else {}
+    if retired:
+        lines += ["### ✅ 自动出队", "", "仓库已经给出了答案，这些待办无需处理，也不用勾选：", ""]
+        lines += [f"- {md_code(key)} — {md_cell(reason)}" for key, reason in sorted(retired.items())]
+        lines.append("")
 
     if problems:
         lines += ["### ⚠️ 注册表查找异常", ""]
@@ -1261,11 +1421,10 @@ def cmd_discover_llm(args: argparse.Namespace) -> int:
         return 0
     try:
         manifests = fetch_main_client_manifests(args.github_token)
-        sources = build_sources(manifests)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         warn(f"could not refresh built-in client manifests: {error}")
         return 1
-    known_names, _, known_casks, known_ids = known_sets([], manifests, sources)
+    known_names, _, known_casks, known_ids = known_sets([], manifests)
     startup_provider_report(args)
     prompts_dir = WATCH_DIR / "prompts"
     system_prompt = (prompts_dir / "discover-system.md").read_text(encoding="utf-8")
@@ -1333,7 +1492,8 @@ def plugin_skeleton(decision: dict[str, Any], signals: dict[str, Any]) -> str:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,38}", pack_id):
         pack_id = f"{pack_id}-ai" if len(pack_id) < 2 else pack_id
     name = candidate.get("name") or pack_id
-    homepage = candidate.get("url", "")
+    # A tracker refresh has no signals; the item then carries the URL it was queued with.
+    homepage = decision.get("url") or candidate.get("url", "")
     skeleton = {
         "$schema": "../../protocol/client-pack-v1.schema.json",
         "schemaVersion": "1.0",
@@ -1385,9 +1545,12 @@ def load_pending() -> dict[str, Any]:
 def merge_pending(pending: dict[str, Any], decisions: list[dict[str, Any]], now: str) -> dict[str, Any]:
     """Add new actionable decisions; keep firstSeen for existing ones."""
     items = pending.get("items", {})
+    dismissed = set(pending.get("dismissed", []))
     for decision in decisions:
         if decision.get("action") not in ACTION_LABELS:
             continue
+        if decision.get("action") == "new-plugin" and decision.get("subject") in dismissed:
+            continue  # a maintainer ticked this candidate: it stays declined for good
         key = pending_key(decision)
         if key not in items:
             items[key] = {**decision, "firstSeen": now}
@@ -1396,32 +1559,81 @@ def merge_pending(pending: dict[str, Any], decisions: list[dict[str, Any]], now:
     return {**pending, "schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
 
 
-def drop_covered_new_plugins(pending: dict[str, Any]) -> int:
-    """Retire queued new-plugin items whose subject is a covered client.
+def plugin_client_ids(signals: dict[str, Any]) -> set[str]:
+    """Ids of the community packs shipped in this repo, as of the collected signals (else as of disk)."""
+    ids = signals.get("pluginClients")
+    if not isinstance(ids, list):
+        ids = [m.get("id") for m in local_plugin_manifests()]
+    return {str(client_id) for client_id in ids if client_id}
 
-    Discovery stops proposing covered products, but an item judged before the id/alias
-    mapping existed never expires (new-plugin items are exempt from the TTL), so it
-    would keep occupying one of the tracker issue's slots. Subjects match exactly — a
-    shipped pack id, or a curated CASK_TOKEN_ALIASES token — never by name similarity,
-    so a distinct client with a similar name stays queued.
-    Returns the number of dropped items.
+
+def fix_target(client_id: str, plugin_ids: set[str]) -> str:
+    """Where an edit to an existing client lands: a community pack here, or the built-in rules."""
+    return "plugin" if client_id in plugin_ids else "builtin"
+
+
+def record_retired(dropped: dict[str, str]) -> None:
+    """Add this step's auto-retired items to the per-run reconcile record the report lists."""
+    if not dropped:
+        return
+    previous = read_json(RECONCILE_FILE).get("dropped", {}) if RECONCILE_FILE.is_file() else {}
+    write_json(RECONCILE_FILE, {"generatedAt": utc_now(), "dropped": {**previous, **dropped}})
+
+
+def sticky_verdicts(baseline: dict[str, Any]) -> dict[str, str]:
+    """``{candidate name: verdict}`` for every sticky verdict in the discovery memory.
+
+    An item can be queued as new-plugin and have its candidate judged ``none`` on a later
+    day: the verdict stops the re-sends but nothing removed the item. This is that signal.
     """
-    covered_ids = {m["id"] for m in local_plugin_manifests()}
-    items = pending.get("items", {})
-    covered = set()
-    for key, item in items.items():
+    verdicts: dict[str, str] = {}
+    for key, record in baseline.get("discovered", {}).items():
+        if isinstance(record, dict) and record.get("verdict") in STICKY_VERDICTS:
+            verdicts[key.split(":", 1)[-1]] = str(record["verdict"])
+    return verdicts
+
+
+def drop_covered_items(pending: dict[str, Any], index: dict[str, dict[str, str]], signals: dict[str, Any], sticky: dict[str, str] | None = None) -> dict[str, str]:
+    """Tracker items the repos already answer, as ``{key: reason}``.
+
+    - ``new-plugin``: the subject is now an identifier that a built-in client or a shipped
+      pack declares, so the pack the item asked for exists; or its candidate already
+      carries a sticky verdict (``sticky_verdicts``). Exact matches only, never name
+      similarity: a distinct client with a similar name stays queued.
+    - ``registry:*``: only with this run's registry rows. The item clears when the package is
+      healthy again or no longer declared; an unreachable registry proves nothing, so the
+      item stays; a problem that changed shape is replaced by the item for its new fingerprint.
+
+    The caller removes the returned keys; nothing is mutated here.
+    """
+    dropped: dict[str, str] = {}
+    sticky = sticky or {}
+    rows = signals.get("rows")
+    current: dict[str, tuple[str, str]] = {}
+    if isinstance(rows, list):
+        for row in rows:
+            if row.get("manager") != "github-release":
+                current[f"{row.get('manager')}:{row.get('name')}"] = (row.get("status"), registry_problem_key(row))
+    for key, item in pending.get("items", {}).items():
         if not isinstance(item, dict):
             continue
-        subject = item.get("subject")
-        if (
-            item.get("action") == "new-plugin"
-            and isinstance(subject, str)
-            and (subject in covered_ids or CASK_TOKEN_ALIASES.get(subject) in covered_ids)
-        ):
-            covered.add(key)
-    for key in covered:
-        del items[key]
-    return len(covered)
+        if key.startswith(REGISTRY_ITEM_PREFIX):
+            if not isinstance(rows, list):
+                continue
+            live = current.get(f"{item.get('registryManager')}:{item.get('subject')}")
+            if live is None:
+                dropped[key] = "该包已不再被监视"
+            elif live[0] not in PROBLEM_STATUSES:
+                dropped[key] = f"注册表状态恢复为 {live[0]}"
+            elif live[0] != "unreachable" and live[1] != key:
+                dropped[key] = "注册表异常已变化，由新的待办取代"
+        elif item.get("action") == "new-plugin":
+            client_id = covered_client(item, index)
+            if client_id:
+                dropped[key] = f"已由 {client_id} 覆盖"
+            elif item.get("subject") in sticky:
+                dropped[key] = f"候选此前已判定为 {sticky[item['subject']]}"
+    return dropped
 
 
 def checked_keys_in_issue(body: str) -> set[str]:
@@ -1436,29 +1648,27 @@ def tracker_item(key: str, text: str) -> str:
     return f"- [ ] {text} <!-- rules-bot:{key} -->"
 
 
-def prune_pending(pending: dict[str, Any], done: set[str], now: str) -> dict[str, Any]:
-    """Drop ticked items and stale ones.
+def prune_pending(pending: dict[str, Any], done: set[str]) -> dict[str, Any]:
+    """Remove ticked items, and nothing else.
 
-    new-plugin candidates that never made it into the visible top-N must not
-    expire: the maintainer never had a chance to tick them. Only one of them
-    that WAS shown and left unticked for the whole TTL is dropped.
+    An item leaves the queue when a merge covers it (``drop_covered_items``), when its
+    registry problem clears, or when a maintainer ticks it. Age alone is not a reason to
+    drop a finding nobody has looked at.
     """
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=PENDING_TTL_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    items = {}
-    for key, item in pending.get("items", {}).items():
-        if key in done:
-            continue
-        expired = item.get("firstSeen", "") < cutoff
-        if expired and item.get("action") != "new-plugin":
-            continue
-        items[key] = item
+    items = {key: item for key, item in pending.get("items", {}).items() if key not in done}
     return {**pending, "schemaVersion": WATCH_SCHEMA_VERSION, "items": items}
 
 
-def record_tracker_checks(pending: dict[str, Any], checked: set[str], now: str) -> dict[str, Any]:
-    """Persist checked registry fingerprints before removing their checkboxes."""
+def record_tracker_checks(pending: dict[str, Any], checked: set[str]) -> dict[str, Any]:
+    """Persist what the maintainer's ticks mean before removing their checkboxes.
+
+    A ticked registry fingerprint is remembered as acknowledged, a ticked new-plugin
+    candidate as declined: neither can come back on its own.
+    """
     acknowledged = set(pending.get("acknowledgedRegistryProblems", []))
     acknowledged.update(key for key in checked if key.startswith(REGISTRY_ITEM_PREFIX))
+    dismissed = set(pending.get("dismissed", []))
+    dismissed.update(key.split(":", 1)[1] for key in checked if key.startswith("new-plugin:"))
 
     # Migrate only legacy fallback items whose evidence uniquely identifies the
     # same registry problem. Free-text verdicts cannot identify a fingerprint.
@@ -1482,37 +1692,64 @@ def record_tracker_checks(pending: dict[str, Any], checked: set[str], now: str) 
 
     if acknowledged:
         pending["acknowledgedRegistryProblems"] = sorted(acknowledged)
+    if dismissed:
+        pending["dismissed"] = sorted(dismissed)
     if checked or migrated:
-        return prune_pending(pending, checked | migrated | acknowledged, now)
+        return prune_pending(pending, checked | migrated | acknowledged)
     return pending
 
 
 def cmd_pending(args: argparse.Namespace) -> int:
-    """Merge today's actionable decisions into _watch/pending.json."""
+    """Merge today's actionable decisions into _watch/pending.json and retire what the repos already answer."""
     report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
     signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
     if "sourceError" in signals:
         return 0
     pending = load_pending()
     decisions = list(report.get("decisions", []))
+    candidates = {c.get("name"): c for c in signals.get("newCandidates", [])}
+    plugin_ids = plugin_client_ids(signals)
     for row in outstanding_registry_problems(signals.get("problems", []), pending):
         if row["status"] != "unreachable":
+            client_id = str(row.get("clientId") or "")
             decisions.append({
                 "subject": row["name"], "action": "core-change", "confidence": "high",
                 "reason": f"注册表异常：{row['status']}",
                 "evidence": row.get("deprecatedNotice") or row.get("actualKind") or "",
                 "registryProblemKey": registry_problem_key(row), "registryManager": row["manager"],
+                "clientId": client_id, "target": fix_target(client_id, plugin_ids),
             })
+    # Keep what the candidate looked like when it was queued: skeletons are rendered
+    # from it later, on runs that have no signals of their own.
+    for decision in decisions:
+        candidate = candidates.get(decision.get("subject"))
+        if decision.get("action") == "new-plugin" and candidate:
+            decision["url"] = candidate.get("url", "")
     pending = merge_pending(pending, decisions, utc_now())
-    dropped = drop_covered_new_plugins(pending)
+
+    # A candidate the model judged none/covered today is off the queue for good; the
+    # verdict itself is persisted by `verdicts` and keeps it out of future batches.
+    judged = {
+        f"new-plugin:{d['subject']}": f"判定为 {d['action']}"
+        for d in decisions
+        if d.get("subject") in candidates and d.get("action") in STICKY_VERDICTS
+    }
+    index = signals.get("coverage") or coverage_index(local_plugin_manifests())
+    dropped = {**judged, **drop_covered_items(pending, index, signals, sticky_verdicts(load_baseline()))}
+    dropped = {key: reason for key, reason in dropped.items() if key in pending["items"]}
+    for key in dropped:
+        del pending["items"][key]
+    record_retired(dropped)
+    if isinstance(signals.get("rows"), list):
+        pending["lastPatrolAt"] = utc_now()
     write_json(PENDING_FILE, pending)
-    note = f"; dropped {dropped} already-covered item(s)" if dropped else ""
+    note = f"; retired {len(dropped)} item(s)" if dropped else ""
     print(f"pending tracker items: {len(pending['items'])}{note}")
     return 0
 
 
 def cmd_verdicts(args: argparse.Namespace) -> int:
-    """Persist the LLM's 'none' verdicts into baseline.discovered so those candidates are never re-sent."""
+    """Persist the LLM's sticky verdicts (none / covered) into baseline.discovered so those candidates are never re-sent."""
     report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {"decisions": []}
     signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
     candidates = signals.get("newCandidates", [])
@@ -1524,8 +1761,113 @@ def cmd_verdicts(args: argparse.Namespace) -> int:
     if recorded:
         baseline["updatedAt"] = utc_now()
         write_json(BASELINE_FILE, baseline)
-    judged_none = sum(1 for d in decisions if d.get("action") == "none")
-    print(f"recorded {recorded} new 'none' verdict(s); {judged_none} judged none this run")
+    judged = sum(1 for d in decisions if d.get("action") in STICKY_VERDICTS)
+    print(f"recorded {recorded} new sticky verdict(s); {judged} judged none/covered this run")
+    return 0
+
+
+def queued_candidate(item: dict[str, Any], baseline: dict[str, Any], signals: dict[str, Any]) -> dict[str, Any]:
+    """Rebuild enough of a candidate to send a queued new-plugin item back through triage.
+
+    Items queued before ``manager`` was recorded get it from the discovery memory, whose
+    keys are ``manager:name``. The description and popularity come from this run's signals
+    while the candidate is inside its discovery window, else from the verdict that queued it.
+    """
+    subject = str(item.get("subject", ""))
+    signal = next((c for c in signals.get("newCandidates", []) if c.get("name") == subject), {})
+    manager = item.get("manager")
+    if not manager:
+        managers = sorted(k.split(":", 1)[0] for k in baseline.get("discovered", {}) if k.split(":", 1)[-1] == subject)
+        manager = managers[0] if managers else "llm"
+    candidate: dict[str, Any] = {
+        "manager": manager,
+        "name": subject,
+        "description": signal.get("description") or item.get("reason") or "",
+        "url": item.get("url") or signal.get("url", ""),
+    }
+    for field in ("stars", "weeklyDownloads", "homepage"):
+        if signal.get(field):
+            candidate[field] = signal[field]
+    return candidate
+
+
+def cmd_retriage(args: argparse.Namespace) -> int:
+    """Re-judge the queued new-plugin items against the current prompt and covered roster.
+
+    Manual only (``workflow_dispatch`` with ``retriage_pending``): the daily run never
+    re-sends a queued item, so items judged before the roster existed need this to be
+    recognised as covered. ``covered`` and ``none`` retire the item for good; the rest
+    get today's verdict with their original firstSeen.
+    """
+    pending = load_pending()
+    baseline = load_baseline()
+    declined = set(pending.get("dismissed", [])) | set(sticky_verdicts(baseline))
+    queue = sorted(
+        (
+            item
+            for key, item in pending.get("items", {}).items()
+            if key.startswith("new-plugin:") and isinstance(item, dict) and item.get("subject") not in declined
+        ),
+        key=lambda item: str(item.get("subject", "")),
+    )
+    if not queue:
+        print("no queued new-plugin items to re-judge")
+        return 0
+    if not resolve_providers(args):
+        print("::warning::no LLM provider configured; skipping retriage. Set LLM_API_KEY (or LLM_PROVIDERS) in Settings > Secrets and variables > Actions.")
+        return 0
+    signals = read_json(SIGNALS_FILE) if SIGNALS_FILE.is_file() else {}
+    covered = signals.get("coveredClients")
+    if not covered:
+        plugin_manifests = local_plugin_manifests()
+        try:
+            manifests = fetch_main_client_manifests(args.github_token) + plugin_manifests
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            warn(f"could not refresh built-in client manifests: {error}; retriaging against shipped packs only")
+            manifests = plugin_manifests
+        covered = covered_clients(manifests, {m.get("id") for m in plugin_manifests})
+    candidates = [queued_candidate(item, baseline, signals) for item in queue]
+    startup_provider_report(args)
+    prompts_dir = WATCH_DIR / "prompts"
+    system_prompt = (prompts_dir / "triage-system.md").read_text(encoding="utf-8")
+    user_template = (prompts_dir / "triage-user.md").read_text(encoding="utf-8")
+
+    decisions: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for i in range(0, len(candidates), TRIAGE_BATCH_SIZE):
+        batch = candidates[i : i + TRIAGE_BATCH_SIZE]
+        payload = {"updates": [], "problems": [], "newCandidates": batch, "coveredClients": covered, "note": RETRIAGE_NOTE}
+        found, error = triage_batch(system_prompt, user_template, payload, args, f"retriage {i + 1}-{min(i + TRIAGE_BATCH_SIZE, len(candidates))}")
+        if error:
+            errors.append(error)
+            print(f"::warning::{error}")
+        decisions.extend(found)
+
+    judged = {d.get("subject"): d for d in decisions}
+    sticky: list[dict[str, Any]] = []
+    retired: dict[str, str] = {}
+    refreshed = 0
+    for item in queue:
+        decision = judged.get(item.get("subject"))
+        if not decision:
+            continue
+        key = f"new-plugin:{item['subject']}"
+        if decision.get("action") in STICKY_VERDICTS:
+            sticky.append(decision)
+            pending["items"].pop(key, None)
+            retired[key] = f"重新判定为 {decision['action']}" + (f"（已由 {decision['coveredBy']} 覆盖）" if decision.get("coveredBy") else "")
+        elif decision.get("action") == "new-plugin":
+            pending["items"][key] = {**decision, "firstSeen": item["firstSeen"], **({"url": item["url"]} if item.get("url") else {})}
+            refreshed += 1
+        # extension / core-change is not a verdict about an unsupported candidate: leave the item as it is.
+    recorded = record_verdicts(baseline, candidates, sticky)
+    if recorded:
+        baseline["updatedAt"] = utc_now()
+        write_json(BASELINE_FILE, baseline)
+    write_json(PENDING_FILE, pending)
+    if retired:
+        record_retired(retired)
+    print(f"retriaged {len(queue)} queued item(s): retired {len(retired)}, refreshed {refreshed}, unchanged {len(queue) - len(retired) - refreshed}; {len(errors)} error(s)")
     return 0
 
 
@@ -1550,15 +1892,23 @@ def write_skeletons(plugins: list[dict[str, Any]], signals: dict[str, Any]) -> P
 
 def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: dict[str, Any], run_url: str) -> tuple[str, int]:
     decisions = list(pending.get("items", {}).values())
-    core = [d for d in decisions if d.get("action") == "core-change"]
-    extensions = [d for d in decisions if d.get("action") == "extension"]
+    # Where the edit lands decides the section: the built-in rules over in ai-cleaner, or
+    # a community pack here. Items without an owning client (a new pack, an extension to
+    # a built-in client) keep their own sections.
+    plugin_edits = [d for d in decisions if d.get("action") in ("core-change", "extension") and d.get("target") == "plugin"]
+    core = [d for d in decisions if d.get("action") == "core-change" and d.get("target") != "plugin"]
+    extensions = [d for d in decisions if d.get("action") == "extension" and d.get("target") != "plugin"]
     plugins = sorted([d for d in decisions if d.get("action") == "new-plugin"], key=priority_key)
-    actionable = len(core) + len(extensions) + len(plugins)
+    actionable = len(plugin_edits) + len(core) + len(extensions) + len(plugins)
 
+    # A tracker refresh runs without a report; the queue then shows the last real patrol.
+    stamp = report.get("generatedAt") or pending.get("lastPatrolAt") or utc_now()
+    model = report.get("model")
     lines = [
-        f"> 这个 Issue 由 [rules-bot]({run_url or 'https://github.com/qiyuanjuzheng/ai-cleaner-plugins/actions/workflows/rules-bot.yml'}) 每天自动更新。处理完一项就把它的 `- [ ]` 改成 `- [x]`，下次巡检会自动移除；{PENDING_TTL_DAYS} 天内没再出现变化的项也会自动消失。",
+        f"> 这个 Issue 由 [rules-bot]({run_url or 'https://github.com/qiyuanjuzheng/ai-cleaner-plugins/actions/workflows/rules-bot.yml'}) 每天自动更新。"
+        "**修好并合并后，对应的项会在下次运行时自动移除，不需要勾选。** 把 `- [ ]` 改成 `- [x]` 表示确认不处理，这一项之后不会再出现。",
         "",
-        f"最近一次巡检：{report.get('generatedAt', utc_now())} · 模型 `{report.get('model', '')}`",
+        f"最近一次巡检：{stamp}" + (f" · 模型 `{model}`" if model else ""),
         "",
     ]
     if actionable == 0:
@@ -1584,14 +1934,16 @@ def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: 
             lines.append(f"  - 置信度 `{md_cell(d.get('confidence'))}` · 证据：{md_cell(d.get('evidence'), 300)} · 首次发现 {(d.get('firstSeen') or '')[:10]}")
         lines.append("")
 
-    section("需要在本仓库修改内置规则", "改 `clients/<id>/manifest.json`，走正常 PR 与发版。改完回这里勾掉。", core)
-    section("去 `ai-cleaner-plugins` 追加 extension pack", "只追加扫描路径，不涉及卸载和受保护路径。", extensions)
+    section("需要在本仓库修改内置规则", "改 `clients/<id>/manifest.json`，走正常 PR 与发版。发版到 `main` 后，注册表类的项会自动移除；其余改完勾掉。", core)
+    section("在 `ai-cleaner-plugins` 修改 community pack", "改 `plugins/<id>/manifest.json`，走正常 PR。合并到 `main` 后，注册表类的项会自动移除；其余改完勾掉。", plugin_edits)
+    section("去 `ai-cleaner-plugins` 追加 extension pack", "只追加扫描路径，不涉及卸载和受保护路径。改完勾掉。", extensions)
 
     if plugins:
         shown = plugins[:MAX_NEW_PLUGINS_PER_RUN]
         hidden = len(plugins) - len(shown)
         intro = (
-            f"每周最多列 {MAX_NEW_PLUGINS_PER_RUN} 个，按置信度排序；处理完的勾掉后下一批自动补上。"
+            f"每次最多列 {MAX_NEW_PLUGINS_PER_RUN} 个，按置信度排序，前面的出队后下一批自动补上。"
+            "对应的 pack 合并到 `ai-cleaner-plugins` 的 `main` 就自动移除；勾掉表示确认不做这个客户端。"
             "**路径必须核实**，不要直接用 LLM 猜的。"
         )
         section("去 `ai-cleaner-plugins` 新建 client pack", intro, shown)
@@ -1608,8 +1960,9 @@ def render_issue_body(pending: dict[str, Any], report: dict[str, Any], signals: 
 def cmd_open_issue(args: argparse.Namespace) -> int:
     """Sync the single rolling tracker issue from _watch/pending.json.
 
-    Maintainer workflow: tick a `- [ ]` checkbox in the issue. The next run reads the
-    issue body, drops ticked keys from pending.json, and rewrites the body.
+    Maintainer workflow: tick a `- [ ]` checkbox to decline an item. The next run reads
+    the issue body, records the tick, drops the key from pending.json, and rewrites the
+    body. Items a merge resolved leave on their own, ticked or not.
     """
     token = args.issue_token or args.github_token
     if not token:
@@ -1634,7 +1987,7 @@ def cmd_open_issue(args: argparse.Namespace) -> int:
             warn("tracker changed since acknowledgements were saved; leaving new checkboxes for the next run")
             return 0
     else:
-        pending = record_tracker_checks(pending, checked, utc_now())
+        pending = record_tracker_checks(pending, checked)
         write_json(PENDING_FILE, pending)
         if args.tracker_phase == "acknowledge":
             return 0
@@ -1670,7 +2023,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--github-token", default=os.environ.get("GITHUB_TOKEN", ""))
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sources = sub.add_parser("sources", help="rebuild _watch/sources.json from built-in client manifests")
+    sources = sub.add_parser("sources", help="rebuild _watch/sources.json from the built-in clients and shipped community packs")
     sources.set_defaults(func=cmd_sources)
 
     collect = sub.add_parser("collect", help="query registries and refresh baseline + signals")
@@ -1694,11 +2047,17 @@ def build_parser() -> argparse.ArgumentParser:
                        help="record checkboxes or publish a tracker from already persisted acknowledgements")
     issue.set_defaults(func=cmd_open_issue)
 
-    pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json")
+    pending = sub.add_parser("pending", help="merge today's actionable decisions into _watch/pending.json and retire what the repos already answer")
     pending.set_defaults(func=cmd_pending)
 
-    verdicts = sub.add_parser("verdicts", help="remember candidates the LLM judged 'none' so they are not re-sent")
+    verdicts = sub.add_parser("verdicts", help="remember candidates the LLM judged none/covered so they are not re-sent")
     verdicts.set_defaults(func=cmd_verdicts)
+
+    retriage = sub.add_parser("retriage", help="manual: re-judge queued new-plugin items and retire the ones judged none/covered")
+    retriage.add_argument("--llm-api-key", default=os.environ.get("LLM_API_KEY", ""))
+    retriage.add_argument("--llm-base-url", default=os.environ.get("LLM_BASE_URL", ""))
+    retriage.add_argument("--llm-model", default=os.environ.get("LLM_MODEL", "glm-4.5"))
+    retriage.set_defaults(func=cmd_retriage)
 
     discover_llm = sub.add_parser("discover-llm", help="weekly: ask the LLM what new AI clients exist, verify URLs, save survivors")
     discover_llm.add_argument("--llm-api-key", default=os.environ.get("LLM_API_KEY", ""))

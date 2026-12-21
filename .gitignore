@@ -4,3 +4,5 @@ __pycache__/
 # Signals / report are regenerated every run; only the baseline and pending tracker are tracked.
 _watch/signals.json
 _watch/report.json
+# Per-run record of tracker items retired automatically (listed in the Step Summary).
+_watch/reconcile.json
