@@ -322,6 +322,10 @@ def validate_pack(
             f"{pack_dir.name}: manifest.json schema error at {path_str}: {exc.message}"
         ) from exc
 
+    for field in ("sharedTempLockMarkers", "clientDataProtection", "sessionIndexAdapter", "encodedProjectNameMarkers"):
+        if field in manifest:
+            raise ValueError(f"{pack_dir.name}: {field} requires a built-in client")
+
     plugin_id = manifest["id"]
     if pack_dir.name != plugin_id:
         raise ValueError(
@@ -337,6 +341,11 @@ def validate_pack(
         seen_rule_ids: set[str] = set()
         for raw_rule in entry["rules"]:
             for rule in expand_rule(raw_rule, templates):
+                if "workspaceCompletion" in rule:
+                    raise ValueError(f"{pack_dir.name}: workspaceCompletion requires a built-in client")
+                metadata = rule.get("sessionMetadata", {})
+                if "directoryAdapter" in metadata or "artifactAdapter" in metadata:
+                    raise ValueError(f"{pack_dir.name}: private session adapters require a built-in client")
                 rule_id = rule["id"]
                 if rule_id in seen_rule_ids:
                     raise ValueError(
