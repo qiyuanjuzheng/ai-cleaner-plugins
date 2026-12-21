@@ -1308,11 +1308,7 @@
       "verdict": "none"
     },
     "npm:@kenkaiiii/ggcoder": {
-      "firstSeen": "2026-12-04T00:50:55Z",
-      "fp": "f22d31e0ac57",
-      "judgedAt": "2026-12-21T05:51:31Z",
-      "reason": "描述自称编程 agent CLI，但缺少 URL 与周下载量，无法验证使用量与来源，保守判 none，需下次复核",
-      "verdict": "none"
+      "firstSeen": "2026-12-04T00:50:55Z"
     },
     "npm:@kilocode/cli": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-darwin-arm64": "2026-12-04T00:50:55Z",
@@ -2991,5 +2987,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T05:51:31Z"
+  "updatedAt": "2026-12-21T07:14:03Z"
 }

@@ -1053,7 +1053,12 @@ MAX_TRIAGE_ROUNDS = 6
 MAX_TRIAGE_SPLITS = 2
 NO_DECISIONS = "no parseable decisions from LLM reply"
 # Context sent with a retriage batch, so the model knows what the list is for.
-RETRIAGE_NOTE = "这是对已排队候选的重新判定。coveredClients 是当前已支持的客户端（含 community pack）及其声明的包名；候选若是其中某个客户端的另一个包名、cask token 或改名，判 covered。"
+RETRIAGE_NOTE = (
+    "这是对已排队候选的重新判定。coveredClients 是当前已支持的客户端（含 community pack）及其声明的包名；"
+    "候选若是其中某个客户端的另一个包名、cask token 或改名，判 covered。"
+    "这些候选已经在待办队列里，由人决定是否支持：信息不足或无法确认时保持 new-plugin 并把 confidence 写 low，"
+    "不要因为无法确认而判 none；none 只用于能够确定它不是终端用户直接使用的客户端的情况。"
+)
 
 
 def reply_snippet(text: str) -> str:
@@ -1841,17 +1846,33 @@ def queued_candidate(item: dict[str, Any], baseline: dict[str, Any], signals: di
     return candidate
 
 
+def retires_item(decision: dict[str, Any]) -> bool:
+    """Whether a retriage verdict may take a queued item out of the tracker.
+
+    ``none`` is also what the prompt asks for when the model cannot tell. An item no
+    maintainer has looked at yet must not disappear over "cannot confirm": only
+    ``covered``, or a ``none`` the model is confident about, retires it.
+    """
+    action = decision.get("action")
+    confidence = str(decision.get("confidence", "")).lower()
+    return action == "covered" or (action == "none" and confidence in ("high", "medium"))
+
+
 def cmd_retriage(args: argparse.Namespace) -> int:
     """Re-judge the queued new-plugin items against the current prompt and covered roster.
 
     Manual only (``workflow_dispatch`` with ``retriage_pending``): the daily run never
     re-sends a queued item, so items judged before the roster existed need this to be
-    recognised as covered. ``covered`` and ``none`` retire the item for good; the rest
-    get today's verdict with their original firstSeen.
+    recognised as covered. ``covered`` retires the item for good, and so does a
+    confident ``none`` (``retires_item``); the rest keep their place with today's
+    verdict and their original firstSeen. Items today's triage just judged are left
+    alone: re-asking the same question straight away only measures the model's variance.
     """
     pending = load_pending()
     baseline = load_baseline()
-    declined = set(pending.get("dismissed", [])) | set(sticky_verdicts(baseline))
+    report = read_json(REPORT_FILE) if REPORT_FILE.is_file() else {}
+    triaged_today = {d.get("subject") for d in report.get("decisions", [])}
+    declined = set(pending.get("dismissed", [])) | set(sticky_verdicts(baseline)) | triaged_today
     queue = sorted(
         (
             item
@@ -1897,18 +1918,21 @@ def cmd_retriage(args: argparse.Namespace) -> int:
     sticky: list[dict[str, Any]] = []
     retired: dict[str, str] = {}
     refreshed = 0
+    unsure = 0
     for item in queue:
         decision = judged.get(item.get("subject"))
         if not decision:
             continue
         key = f"new-plugin:{item['subject']}"
-        if decision.get("action") in STICKY_VERDICTS:
+        if retires_item(decision):
             sticky.append(decision)
             pending["items"].pop(key, None)
             retired[key] = f"重新判定为 {decision['action']}" + (f"（已由 {decision['coveredBy']} 覆盖）" if decision.get("coveredBy") else "")
         elif decision.get("action") == "new-plugin":
             pending["items"][key] = {**decision, "firstSeen": item["firstSeen"], **({"url": item["url"]} if item.get("url") else {})}
             refreshed += 1
+        elif decision.get("action") == "none":
+            unsure += 1  # "cannot confirm" is not a reason to drop something nobody has looked at
         # extension / core-change is not a verdict about an unsupported candidate: leave the item as it is.
     recorded = record_verdicts(baseline, candidates, sticky)
     if recorded:
@@ -1917,7 +1941,10 @@ def cmd_retriage(args: argparse.Namespace) -> int:
     write_json(PENDING_FILE, pending)
     if retired:
         record_retired(retired)
-    print(f"retriaged {len(queue)} queued item(s): retired {len(retired)}, refreshed {refreshed}, unchanged {len(queue) - len(retired) - refreshed}; {len(errors)} error(s)")
+    print(
+        f"retriaged {len(queue)} queued item(s): retired {len(retired)}, refreshed {refreshed}, "
+        f"kept on an unsure none {unsure}, otherwise unchanged {len(queue) - len(retired) - refreshed - unsure}; {len(errors)} error(s)"
+    )
     return 0
 
 

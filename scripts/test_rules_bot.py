@@ -1400,16 +1400,19 @@ class RetriageTests(BotTestCase):
                                        "reason": "old reason", "firstSeen": "2026-12-06T00:00:00Z"},
             "new-plugin:judged-later": {"subject": "judged-later", "action": "new-plugin", "confidence": "medium",
                                         "reason": "queued before its candidate was judged none", "firstSeen": "2026-12-06T00:00:00Z"},
+            "new-plugin:vague-app": {"subject": "vague-app", "action": "new-plugin", "confidence": "medium",
+                                     "reason": "queued from a fuller description than the retriage stub carries", "firstSeen": "2026-12-07T00:00:00Z"},
         }, "dismissed": ["declined-one"]})
         rules_bot.write_json(rules_bot.BASELINE_FILE, {"packages": {}, "discovered": {
             "npm:deepseek-harness": {"firstSeen": "2026-12-04T06:21:19Z"},
             "brew-cask:sdk-tool": {"firstSeen": "2026-12-05T00:00:00Z"},
             "npm:judged-later": {"firstSeen": "2026-12-06T00:00:00Z", "verdict": "none", "fp": "abc"},
+            "brew-cask:vague-app": {"firstSeen": "2026-12-07T00:00:00Z"},
         }})
         self.args = rules_bot.build_parser().parse_args(["retriage"])
         self.args.llm_api_key = "k"
 
-    def test_retriage_retires_covered_and_none_and_refreshes_the_rest(self):
+    def test_retriage_retires_only_what_the_model_is_sure_of(self):
         prompts = []
 
         def reply(system, user, args):
@@ -1417,8 +1420,10 @@ class RetriageTests(BotTestCase):
             prompts.append(payload)
             verdicts = {
                 "deepseek-harness": {"action": "covered", "coveredBy": "deepseek", "reason": "same product, new package name"},
-                "sdk-tool": {"action": "none", "reason": "sdk"},
+                "sdk-tool": {"action": "none", "confidence": "high", "reason": "sdk"},
                 "fresh-agent": {"action": "new-plugin", "confidence": "high", "reason": "new reason"},
+                # What the model answers when it cannot tell; it used to retire the item for good.
+                "vague-app": {"action": "none", "confidence": "low", "reason": "no URL or downloads given, cannot confirm"},
             }
             return json.dumps({"decisions": [{"subject": c["name"], **verdicts[c["name"]]} for c in payload["newCandidates"]]})
 
@@ -1428,12 +1433,14 @@ class RetriageTests(BotTestCase):
         # Declined candidates and ones already judged are not sent; the manager comes from
         # the discovery memory.
         self.assertEqual([(c["name"], c["manager"]) for c in prompts[0]["newCandidates"]],
-                         [("deepseek-harness", "npm"), ("fresh-agent", "llm"), ("sdk-tool", "brew-cask")])
+                         [("deepseek-harness", "npm"), ("fresh-agent", "llm"), ("sdk-tool", "brew-cask"), ("vague-app", "brew-cask")])
         self.assertEqual([c["id"] for c in prompts[0]["coveredClients"]], ["deepseek"])
         self.assertIn("重新判定", prompts[0]["note"])
+        self.assertIn("无法确认时保持 new-plugin", prompts[0]["note"])
 
         pending = rules_bot.load_pending()
-        self.assertEqual(set(pending["items"]), {"new-plugin:fresh-agent", "new-plugin:judged-later"})
+        self.assertEqual(set(pending["items"]), {"new-plugin:fresh-agent", "new-plugin:judged-later", "new-plugin:vague-app"})
+        self.assertEqual(pending["items"]["new-plugin:vague-app"]["reason"], "queued from a fuller description than the retriage stub carries")
         fresh = pending["items"]["new-plugin:fresh-agent"]
         self.assertEqual((fresh["firstSeen"], fresh["confidence"], fresh["reason"]), ("2026-12-06T00:00:00Z", "high", "new reason"))
         self.assertEqual(pending["dismissed"], ["declined-one"])
@@ -1442,13 +1449,31 @@ class RetriageTests(BotTestCase):
         self.assertEqual((discovered["npm:deepseek-harness"]["verdict"], discovered["npm:deepseek-harness"]["coveredBy"]), ("covered", "deepseek"))
         self.assertEqual(discovered["npm:deepseek-harness"]["firstSeen"], "2026-12-04T06:21:19Z")
         self.assertEqual(discovered["brew-cask:sdk-tool"]["verdict"], "none")
+        self.assertNotIn("verdict", discovered["brew-cask:vague-app"], "an unsure none must not become a sticky verdict")
 
         self.assertEqual(rules_bot.read_json(rules_bot.RECONCILE_FILE)["dropped"], {
             "new-plugin:deepseek-harness": "重新判定为 covered（已由 deepseek 覆盖）",
             "new-plugin:sdk-tool": "重新判定为 none",
         })
         self.assertFalse(rules_bot.REPORT_FILE.is_file(), "retriage must not pose as the daily triage")
-        self.assertIn("retriaged 3 queued item(s): retired 2, refreshed 1, unchanged 0", out.getvalue())
+        self.assertIn("retriaged 4 queued item(s): retired 2, refreshed 1, kept on an unsure none 1, otherwise unchanged 0", out.getvalue())
+
+    def test_retriage_leaves_items_judged_by_todays_triage_alone(self):
+        """Asking the same question twice in one run only measures the model's variance:
+        myagents came back new-plugin at 05:45 and none at 05:51."""
+        rules_bot.write_json(rules_bot.REPORT_FILE, {"decisions": [
+            {"subject": "sdk-tool", "action": "new-plugin", "confidence": "medium"},
+        ]})
+
+        def reply(system, user, args):
+            payload = json.loads(user)
+            return json.dumps({"decisions": [{"subject": "fresh-agent", "action": "none", "confidence": "high"} for c in payload["newCandidates"]]})
+
+        with mock.patch.object(rules_bot, "call_llm", side_effect=reply) as llm, redirect_stdout(io.StringIO()):
+            rules_bot.cmd_retriage(self.args)
+        sent = [c["name"] for c in json.loads(llm.call_args.args[1])["newCandidates"]]
+        self.assertNotIn("sdk-tool", sent)
+        self.assertIn("new-plugin:sdk-tool", rules_bot.load_pending()["items"])
 
     def test_retriage_uses_the_collected_roster_when_present(self):
         rules_bot.write_json(rules_bot.SIGNALS_FILE, {"coveredClients": [{"id": "kilo", "label": "Kilo", "kind": "plugin"}]})
