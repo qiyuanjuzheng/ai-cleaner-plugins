@@ -31,6 +31,9 @@
       "verdict": "none"
     },
     "brew-cask:atomcode": "2026-12-04T03:49:04Z",
+    "brew-cask:atomic-chat": {
+      "firstSeen": "2026-12-21T05:03:55Z"
+    },
     "brew-cask:auto-claude": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "ab74935fa5b0",
@@ -246,6 +249,9 @@
       "verdict": "none"
     },
     "brew-cask:muse-code": "2026-12-04T03:49:04Z",
+    "brew-cask:myagents": {
+      "firstSeen": "2026-12-21T05:03:55Z"
+    },
     "brew-cask:nativ": "2026-12-04T03:49:04Z",
     "brew-cask:nessie-app": {
       "firstSeen": "2026-12-04T03:49:04Z",
@@ -399,11 +405,17 @@
     "github:AgriciDaniel/prompting-master-brain": {
       "firstSeen": "2026-12-13T06:51:49Z"
     },
+    "github:Andrea010725/tokendiet": {
+      "firstSeen": "2026-12-21T05:03:55Z"
+    },
     "github:ArjunKheni/autonomous-software-agency": {
       "firstSeen": "2026-12-08T05:41:40Z"
     },
     "github:Carm1ne6/jailbreak-every-ai": {
       "firstSeen": "2026-12-13T06:51:49Z"
+    },
+    "github:Denkocut/denkocut": {
+      "firstSeen": "2026-12-21T05:03:55Z"
     },
     "github:Krocean/PPHTML-BD": "2026-12-04T00:50:57Z",
     "github:Larusajs/Handoff-Check": "2026-12-04T00:50:57Z",
@@ -634,10 +646,18 @@
       "verdict": "none"
     },
     "npm:@agimon-ai/po-lang-vi": {
-      "firstSeen": "2026-12-16T08:02:26Z"
+      "firstSeen": "2026-12-16T08:02:26Z",
+      "fp": "7b65f8d18326",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "仅是 Po 客户端的越南语语言包，不是客户端本身",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-lang-zh": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "16aa576e1049",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "仅是 Po 客户端的简中语言包，不是客户端本身",
+      "verdict": "none"
     },
     "npm:@agimon-ai/po-lint": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-log": "2026-12-04T00:50:55Z",
@@ -1428,7 +1448,11 @@
       "verdict": "none"
     },
     "npm:@mearl/setup": {
-      "firstSeen": "2026-12-11T08:32:12Z"
+      "firstSeen": "2026-12-11T08:32:12Z",
+      "fp": "c8103066688d",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "只是一次性环境安装/配置包，不是客户端本身",
+      "verdict": "none"
     },
     "npm:@metaharness/darwin": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1520,13 +1544,21 @@
       "firstSeen": "2026-12-16T08:02:26Z"
     },
     "npm:@namzu/cli": {
-      "firstSeen": "2026-12-15T13:18:26Z"
+      "firstSeen": "2026-12-15T13:18:26Z",
+      "fp": "c4bf649f0427",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "描述偏向 agent 引擎/harness 终端工具，无法确认是用户直接对话/写代码的客户端，需人工复核",
+      "verdict": "none"
     },
     "npm:@namzu/openai": {
       "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@namzu/sdk": {
-      "firstSeen": "2026-12-15T13:18:26Z"
+      "firstSeen": "2026-12-15T13:18:26Z",
+      "fp": "71c8a2e87ffc",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "TypeScript agent 引擎 SDK，属 SDK/编排库，不是客户端",
+      "verdict": "none"
     },
     "npm:@nanmicoder/dsh-agent-teams": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1557,7 +1589,11 @@
       "verdict": "none"
     },
     "npm:@neralabs/rerail-pack-javascript": {
-      "firstSeen": "2026-12-09T02:35:04Z"
+      "firstSeen": "2026-12-09T02:35:04Z",
+      "fp": "2bf0bacf1caa",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "代码规则包（ESLint 规则移植），属工具库，不是客户端",
+      "verdict": "none"
     },
     "npm:@neralabs/rerail-pack-typescript": {
       "firstSeen": "2026-12-16T08:02:26Z"
@@ -1630,7 +1666,11 @@
       "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@osdlc/observe": {
-      "firstSeen": "2026-12-20T20:34:39Z"
+      "firstSeen": "2026-12-20T20:34:39Z",
+      "fp": "5ccf29ea91b9",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "可观测性/日志封装库，属 SDK/运行时库，不是客户端",
+      "verdict": "none"
     },
     "npm:@osfactory/har": {
       "firstSeen": "2026-12-05T23:14:31Z"
@@ -1721,7 +1761,11 @@
     "npm:@remnic/plugin-pi": "2026-12-04T00:50:55Z",
     "npm:@remnic/replit": "2026-12-04T00:50:55Z",
     "npm:@rigour-labs/cli": {
-      "firstSeen": "2026-12-10T06:51:31Z"
+      "firstSeen": "2026-12-10T06:51:31Z",
+      "fp": "79384786c20e",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "给编程 agent 做前置简报的质量门禁工具，服务 AI 客户端但本身不是客户端",
+      "verdict": "none"
     },
     "npm:@rigour-labs/core": {
       "firstSeen": "2026-12-10T06:51:31Z",
@@ -2057,7 +2101,11 @@
     "npm:claude-all-config": "2026-12-04T00:50:55Z",
     "npm:clavue-v1": "2026-12-04T00:50:55Z",
     "npm:clay-server": {
-      "firstSeen": "2026-12-16T23:26:12Z"
+      "firstSeen": "2026-12-16T23:26:12Z",
+      "fp": "9e97d00b25b8",
+      "judgedAt": "2026-12-21T05:05:50Z",
+      "reason": "自托管多用户服务端组件，不是本机终端用户直接使用的 AI 客户端",
+      "verdict": "none"
     },
     "npm:clerk": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2640,13 +2688,41 @@
     }
   },
   "packages": {
+    "brew-cask:5ire": {
+      "clientId": "5ire",
+      "version": "0.15.1"
+    },
+    "brew-cask:alma": {
+      "clientId": "alma",
+      "version": "0.4.2910"
+    },
+    "brew-cask:atomcode": {
+      "clientId": "atomcode",
+      "version": "5.3.0"
+    },
     "brew-cask:block-goose": {
       "clientId": "goose",
       "version": "1.64.0"
     },
+    "brew-cask:boltai": {
+      "clientId": "boltai",
+      "version": "3.2.0"
+    },
+    "brew-cask:cc-switch": {
+      "clientId": "cc-switch",
+      "version": "4.0.59"
+    },
+    "brew-cask:chatwise": {
+      "clientId": "chatwise",
+      "version": "26.9.1"
+    },
     "brew-cask:claude-code": {
       "clientId": "claude-code",
       "version": "2.1.352"
+    },
+    "brew-cask:cmd": {
+      "clientId": "cmd",
+      "version": "0.2.3"
     },
     "brew-cask:codex": {
       "clientId": "codex",
@@ -2656,6 +2732,34 @@
       "clientId": "copilot",
       "version": "1.0.129"
     },
+    "brew-cask:deepchat": {
+      "clientId": "deepchat",
+      "version": "1.2.0"
+    },
+    "brew-cask:deutschlandgpt": {
+      "clientId": "deutschlandgpt",
+      "version": "0.17.1"
+    },
+    "brew-cask:devin-cli": {
+      "clientId": "devin-cli",
+      "version": "3000.17.27"
+    },
+    "brew-cask:devin-desktop": {
+      "clientId": "devin-desktop",
+      "version": "3.14.30833,a165b2eb0a68542b92a3c89cc68b4700e819a409"
+    },
+    "brew-cask:factory": {
+      "clientId": "factory-desktop",
+      "version": "1.38.0"
+    },
+    "brew-cask:grok-build": {
+      "clientId": "grok-build",
+      "version": "2.0.25"
+    },
+    "brew-cask:manus": {
+      "clientId": "manus-desktop",
+      "version": "2.1.14"
+    },
     "brew-cask:mstystudio": {
       "clientId": "msty",
       "version": "3.0.2"
@@ -2663,6 +2767,10 @@
     "brew-cask:ollama-app": {
       "clientId": "ollama",
       "version": "0.40.25"
+    },
+    "brew-cask:opencat": {
+      "clientId": "opencat",
+      "version": "26.8.0,2528"
     },
     "brew-cask:warp": {
       "clientId": "warp",
@@ -2696,13 +2804,25 @@
       "clientId": "aider",
       "version": "v0.86.0"
     },
+    "github-release:JetBrains/junie": {
+      "clientId": "junie",
+      "version": "4390.1"
+    },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "v0.30.9"
+      "version": "sdk-typescript-v0.1.59"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
       "version": "v1.10.0"
+    },
+    "github-release:bastani-inc/atomic": {
+      "clientId": "atomic",
+      "version": "0.12.11"
+    },
+    "github-release:code-yeongyu/senpi": {
+      "clientId": "senpi",
+      "version": "v2026.12.21-2"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -2728,6 +2848,18 @@
       "clientId": "claude-code",
       "version": "2.1.353"
     },
+    "npm:@augmentcode/auggie": {
+      "clientId": "auggie",
+      "version": "1.3.1"
+    },
+    "npm:@bastani/atomic": {
+      "clientId": "atomic",
+      "version": "0.12.11"
+    },
+    "npm:@code-yeongyu/senpi": {
+      "clientId": "senpi",
+      "version": "2026.12.21-2"
+    },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
       "version": "1.10.0"
@@ -2739,6 +2871,14 @@
     "npm:@google/gemini-cli": {
       "clientId": "gemini-antigravity",
       "version": "0.74.1"
+    },
+    "npm:@jetbrains/junie": {
+      "clientId": "junie",
+      "version": "3110.7.0"
+    },
+    "npm:@kilocode/cli": {
+      "clientId": "kilo",
+      "version": "7.10.0"
     },
     "npm:@mariozechner/pi-coding-agent": {
       "clientId": "pi",
@@ -2754,7 +2894,7 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1797796839-g37a007"
+      "version": "0.0.1797825651-g2605db"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -2770,5 +2910,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T20:35:39Z"
+  "updatedAt": "2026-12-21T05:05:50Z"
 }

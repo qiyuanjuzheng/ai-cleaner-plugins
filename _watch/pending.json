@@ -3,26 +3,12 @@
     "new-plugin:@acefelix/jarvis": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述：'可对话、可操作电脑、可后台常驻、能听会说'，repository aceFelix/jarvis，weeklyDownloads 9795；数据路径待确认",
+      "evidence": "描述：桌面 AI 助手，可对话、可操作电脑、可后台常驻、内置 76 个工具；weeklyDownloads 9795；repo aceFelix/jarvis",
       "firstSeen": "2026-12-20T20:35:39Z",
-      "reason": "桌面 AI 助手，可对话、可操作电脑、后台常驻，属用户直接使用的 AI 客户端",
-      "subject": "@acefelix/jarvis"
-    },
-    "new-plugin:@augmentcode/auggie": {
-      "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "描述：Coding agent CLI with read, bash, edit, write tools and session management；npm 周下载 45,862",
-      "firstSeen": "2026-12-06T23:22:26Z",
-      "reason": "Augment Code 的编程 agent CLI，明确带 session management，属终端用户客户端",
-      "subject": "@augmentcode/auggie"
-    },
-    "new-plugin:@fungi.computer/spore": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "描述 'open-source AI agents for your terminal and ACP editor'，周下载 11718",
-      "firstSeen": "2026-12-16T23:28:33Z",
-      "reason": "Fungi 开源终端 AI agent（terminal + ACP 编辑器），用户直接对话/编码的客户端",
-      "subject": "@fungi.computer/spore"
+      "manager": "npm",
+      "reason": "可对话、可常驻后台的桌面 AI 助手，属终端用户直接使用的客户端，有使用量信号",
+      "subject": "@acefelix/jarvis",
+      "url": "https://www.npmjs.com/package/@acefelix/jarvis"
     },
     "new-plugin:@kenkaiiii/ggcoder": {
       "action": "new-plugin",
@@ -31,14 +17,6 @@
       "firstSeen": "2026-12-16T08:06:48Z",
       "reason": "GG Coder 的编程 agent CLI，用户直接在终端生成/修改代码，会产生本地会话与配置",
       "subject": "@kenkaiiii/ggcoder"
-    },
-    "new-plugin:@kilocode/cli": {
-      "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "描述：The AI coding agent built for the terminal；npm 周下载 51,340；仓库 Kilo-Org/kilocode",
-      "firstSeen": "2026-12-04T23:56:56Z",
-      "reason": "Kilo Code 的终端 AI 编程 agent CLI，终端用户直接使用的客户端，会产生会话与配置数据",
-      "subject": "@kilocode/cli"
     },
     "new-plugin:@lnyoc/ai4j": {
       "action": "new-plugin",
@@ -51,34 +29,32 @@
     "new-plugin:@lnyocly/ai4j": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "repository LnYo-Cly/ai4j，描述 'Java AI Agent Terminal Workbench (thin launcher)'，weeklyDownloads 10340；本体从 GitHub Releases 下载，数据目录待确认",
+      "evidence": "描述：AI4J CLI & TUI — Java AI Agent Terminal Workbench；weeklyDownloads 10340；repo LnYo-Cly/ai4j",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Java AI Agent 终端工作台（CLI & TUI），是用户直接对话/干活的客户端，npm 包仅为启动器",
-      "subject": "@lnyocly/ai4j"
+      "manager": "npm",
+      "reason": "Java AI Agent 终端工作台的 CLI/TUI 入口，属终端用户直接使用的客户端，有使用量信号",
+      "subject": "@lnyocly/ai4j",
+      "url": "https://www.npmjs.com/package/@lnyocly/ai4j"
     },
-    "new-plugin:@reason-machines/cli": {
+    "new-plugin:atomic-chat": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "https://www.npmjs.com/package/@reason-machines/cli — Reason CLI for sessions, coding agents, and optional local device work (weeklyDownloads: 14110)",
-      "firstSeen": "2026-12-14T07:04:02Z",
-      "reason": "支持会话管理与本地设备操作的编程 agent CLI，面向终端用户且周下载量达标",
-      "subject": "@reason-machines/cli"
-    },
-    "new-plugin:capy": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: 'Desktop app for coding agents'; homepage: https://capy.ai/",
-      "firstSeen": "2026-12-10T06:54:38Z",
-      "reason": "托管 coding agent 会话的 macOS 桌面应用，用户直接在其中驱动 agent，本机会留会话/缓存数据",
-      "subject": "capy"
+      "evidence": "cask 描述：Chat client and local inference server for large language models；homepage https://atomic.chat/（已覆盖 atomic 的 homepage 为 github.com/bastani-inc/atomic，仅声明 npm:@bastani/atomic）",
+      "firstSeen": "2026-12-21T05:05:51Z",
+      "manager": "brew-cask",
+      "reason": "LLM 聊天客户端兼本地推理服务的桌面应用；官网与已支持的 atomic（bastani-inc）不匹配，按独立客户端处理",
+      "subject": "atomic-chat",
+      "url": "https://formulae.brew.sh/cask/atomic-chat"
     },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "brew cask 描述 'Anthropic's AI agent desktop app'，homepage https://claude.com/product/claude-duet，autoUpdates true",
+      "confidence": "low",
+      "evidence": "cask 描述：Anthropic's AI agent desktop app；homepage https://claude.com/product/claude-duet；coveredClients 中 claude-code 仅声明 cask:claude-code 与 npm:@anthropic-ai/claude-code",
       "firstSeen": "2026-12-12T08:49:25Z",
-      "reason": "Anthropic 官方 AI agent 桌面应用，用户直接与模型交互，会产生本地缓存/会话数据；是独立产品而非已有客户端的新包名",
-      "subject": "claude-duet"
+      "manager": "brew-cask",
+      "reason": "Anthropic 的桌面 agent 应用，产品页独立于 claude-desktop/claude-code，同厂商独立应用需新规则，但与现有 Claude 规则的关系需人工确认",
+      "subject": "claude-duet",
+      "url": "https://formulae.brew.sh/cask/claude-duet"
     },
     "new-plugin:craft-agents": {
       "action": "new-plugin",
@@ -96,14 +72,6 @@
       "reason": "DeepSeek 官方插件化 AI agent 桌面应用，终端用户客户端",
       "subject": "deepseek-harness"
     },
-    "new-plugin:eigent": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "brew cask 描述 \"Desktop AI agent\"，homepage https://www.eigent.ai/",
-      "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "桌面 AI agent 应用，用户直接与 agent 对话完成任务，非编排面板等周边工具；使用量信号待核",
-      "subject": "eigent"
-    },
     "new-plugin:flowdown": {
       "action": "new-plugin",
       "confidence": "medium",
@@ -111,22 +79,6 @@
       "firstSeen": "2026-12-04T06:21:19Z",
       "reason": "macOS 桌面 AI 聊天客户端（flowdown.ai），用户直接与模型对话",
       "subject": "flowdown"
-    },
-    "new-plugin:glean": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "https://formulae.brew.sh/cask/glean (Workplace search and AI assistant, https://www.glean.com/glean-for-desktop)",
-      "firstSeen": "2026-12-04T06:21:19Z",
-      "reason": "Glean 桌面端 AI 助手与搜索客户端，终端用户直接使用并产生本地缓存和日志",
-      "subject": "glean"
-    },
-    "new-plugin:hark": {
-      "action": "new-plugin",
-      "confidence": "low",
-      "evidence": "homepage https://hark.com/mac，描述 'AI assistant'",
-      "firstSeen": "2026-12-11T08:34:31Z",
-      "reason": "描述仅为 'AI assistant' 的 macOS 桌面 AI 助手，倾向于是客户端，但信息有限（版本 0.1.29），建议人工确认",
-      "subject": "hark"
     },
     "new-plugin:hermes-desktop": {
       "action": "new-plugin",
@@ -168,22 +120,6 @@
       "reason": "原生 macOS LLM 聊天客户端，用户直接对话，会在 Application Support 存对话与 API 配置",
       "subject": "macai"
     },
-    "new-plugin:manus": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "cask 描述 'AI agent for automating local computer workflows'，官网 https://manus.im/desktop",
-      "firstSeen": "2026-12-06T23:22:26Z",
-      "reason": "Manus 桌面端是终端用户直接下指令的 AI agent 客户端，会在本地产生会话与缓存数据",
-      "subject": "manus"
-    },
-    "new-plugin:manus-cue": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: 'Personal AI agents with their own identities'，homepage https://cue.im/，桌面 GUI 应用（autoUpdates: true），预计在 ~/Library/Application Support 下产生会话与缓存数据",
-      "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "桌面版个人 AI agent 客户端，用户直接在其中与 agent 对话，属于终端用户 AI 客户端",
-      "subject": "manus-cue"
-    },
     "new-plugin:microsoft-copilot": {
       "action": "new-plugin",
       "confidence": "high",
@@ -208,6 +144,16 @@
       "reason": "交互式终端编程 agent，用户直接在其中写代码，会在主目录写会话记录与缓存",
       "subject": "muse-code"
     },
+    "new-plugin:myagents": {
+      "action": "new-plugin",
+      "confidence": "low",
+      "evidence": "cask 描述：AI assistant and task automation workbench；homepage https://myagents.io/",
+      "firstSeen": "2026-12-21T05:05:51Z",
+      "manager": "brew-cask",
+      "reason": "桌面 AI 助手工作台，符合客户端特征，但「任务自动化 workbench」可能偏多 agent 编排面板，需人工确认",
+      "subject": "myagents",
+      "url": "https://formulae.brew.sh/cask/myagents"
+    },
     "new-plugin:nativ": {
       "action": "new-plugin",
       "confidence": "medium",
@@ -215,14 +161,6 @@
       "firstSeen": "2026-12-04T06:51:51Z",
       "reason": "本地模型运行器，会在用户目录缓存模型文件与聊天数据，属于可清理目标",
       "subject": "nativ"
-    },
-    "new-plugin:nod": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "https://formulae.brew.sh/cask/nod, https://nod.n8n.io/",
-      "firstSeen": "2026-12-04T06:51:51Z",
-      "reason": "n8n 推出的个人 AI Agent 桌面客户端，直接服务终端用户并在本地产生应用数据与日志",
-      "subject": "nod"
     },
     "new-plugin:onit-sidekick": {
       "action": "new-plugin",
@@ -235,18 +173,12 @@
     "new-plugin:open-agents-ai": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "描述：'interactive TUI with agentic tool-calling loop'，weeklyDownloads 10925；repositorySlug 为空，实际数据路径需安装后确认",
+      "evidence": "描述：AI coding agent with interactive TUI and agentic tool-calling loop；weeklyDownloads 10925；https://www.npmjs.com/package/open-agents-ai",
       "firstSeen": "2026-12-20T20:35:39Z",
-      "reason": "交互式 TUI 编程 agent，属终端用户直接使用的 AI 客户端，有足够下载量",
-      "subject": "open-agents-ai"
-    },
-    "new-plugin:openchamber": {
-      "action": "new-plugin",
-      "confidence": "low",
-      "evidence": "cask 描述 \"Desktop and web interface for OpenCode AI agent\"；homepage https://openchamber.dev/",
-      "firstSeen": "2026-12-04T07:32:47Z",
-      "reason": "OpenCode agent 的桌面 GUI，用户在其中直接与 agent 对话；但也可能是编排面板，需复核其本地数据规模",
-      "subject": "openchamber"
+      "manager": "npm",
+      "reason": "交互式 TUI 编程 agent，是终端用户直接使用的 AI 客户端，且有明显使用量",
+      "subject": "open-agents-ai",
+      "url": "https://www.npmjs.com/package/open-agents-ai"
     },
     "new-plugin:opencode-desktop": {
       "action": "new-plugin",
@@ -267,10 +199,12 @@
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "brew cask 描述 'AI assistant for research, writing and code review'，homepage https://openworker.com/，autoUpdates true",
+      "evidence": "cask 描述：AI assistant for research, writing and code review；homepage https://openworker.com/",
       "firstSeen": "2026-12-08T05:44:40Z",
-      "reason": "面向研究/写作/代码审查的桌面 AI 助手，用户直接在其中与模型对话，属终端用户客户端",
-      "subject": "openworker"
+      "manager": "brew-cask",
+      "reason": "面向研究、写作与代码评审的桌面 AI 助手，属终端用户直接使用的客户端",
+      "subject": "openworker",
+      "url": "https://formulae.brew.sh/cask/openworker"
     },
     "new-plugin:poe": {
       "action": "new-plugin",
@@ -287,15 +221,8 @@
       "firstSeen": "2026-12-04T13:38:58Z",
       "reason": "BYOK 桌面 AI 助手，用户直接对话，会在本地存 API 密钥配置与聊天历史",
       "subject": "witsy"
-    },
-    "new-plugin:zcode-app-cli": {
-      "action": "new-plugin",
-      "confidence": "low",
-      "evidence": "description: \"Unofficial terminal client for the ZCode agent runtime\"; repositorySlug: kingsword09/zcode-cli; weeklyDownloads: 22503",
-      "firstSeen": "2026-12-13T06:55:15Z",
-      "reason": "ZCode (Z.ai/GLM) 的非官方终端客户端，属终端用户 AI 客户端，但会话数据存于自有目录还是 zcode runtime 目录需人工核实",
-      "subject": "zcode-app-cli"
     }
   },
+  "lastPatrolAt": "2026-12-21T05:05:51Z",
   "schemaVersion": 1
 }
