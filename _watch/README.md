@@ -127,7 +127,7 @@ Actions → Rules bot → Run workflow：
 
 - `force_llm`：没有更新的时候也调一次 LLM，用来验证 key 和模型名是否正确。
 - `run_llm_discovery`：顺带跑一次 LLM 主动发现。
-- `retriage_pending`：用当前的 prompt 和已支持清单，把**已排队**的 `new-plugin` 候选重新判定一遍。判为 `none` / `covered` 的出队并记入判定记忆，其余刷新置信度。日常巡检不会重发已排队的候选，所以规则或清单更新后想清理积压，用这个。
+- `retriage_pending`：用当前的 prompt 和已支持清单，把**已排队**的 `new-plugin` 候选重新判定一遍。判为 `covered`、或有把握（置信度不是 `low`）的 `none` 的出队并记入判定记忆；「无法确认」的 `none` 和当天巡检刚判过的项保持不动。日常巡检不会重发已排队的候选，所以规则或清单更新后想清理积压，用这个。排队项的候选信息可能已经不在当轮信号里，传给模型的比当初少，所以它只出队能确定的。
 
 ## 本地调试
 
