@@ -3,10 +3,10 @@
     "new-plugin:@acefelix/jarvis": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: '桌面 AI 助手。可对话、可操作电脑、可后台常驻'，repo aceFelix/jarvis，npm 周下载 10539",
+      "evidence": "description: '可对话、可操作电脑、可后台常驻'；keywords 含 desktop-assistant/voice-assistant；weeklyDownloads 12287",
       "firstSeen": "2026-12-20T20:35:39Z",
       "manager": "npm",
-      "reason": "桌面 AI 助手，用户直接在其中对话并执行工具，会在用户目录留下配置/日志",
+      "reason": "终端用户直接使用的桌面 AI 助手（可对话、后台常驻、操作电脑），会在用户目录写配置与会话数据",
       "subject": "@acefelix/jarvis",
       "url": "https://www.npmjs.com/package/@acefelix/jarvis"
     },
@@ -29,12 +29,42 @@
     "new-plugin:@lnyocly/ai4j": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'AI4J CLI & TUI — Java AI Agent Terminal Workbench'，repo LnYo-Cly/ai4j，npm 周下载 10916",
+      "evidence": "description: 'AI4J CLI & TUI — Java AI Agent Terminal Workbench (thin launcher powered by GitHub Releases & JDK 25 LTS)'；weeklyDownloads 9821",
       "firstSeen": "2026-12-12T08:49:25Z",
       "manager": "npm",
-      "reason": "Java AI Agent 终端工作台，终端用户直接使用的 CLI/TUI 客户端",
+      "reason": "终端 AI Agent 工作台（CLI & TUI），用户直接使用；npm 包是薄启动器，会把 JDK/发行包下载到用户目录",
       "subject": "@lnyocly/ai4j",
       "url": "https://www.npmjs.com/package/@lnyocly/ai4j"
+    },
+    "new-plugin:@nanhara/hara": {
+      "action": "new-plugin",
+      "confidence": "medium",
+      "evidence": "description: 'a coding agent CLI that runs like an engineering org'；weeklyDownloads 11730",
+      "firstSeen": "2026-12-22T21:58:39Z",
+      "manager": "npm",
+      "reason": "自述为 coding agent CLI，终端用户直接使用；但 keywords 含 multi-agent/agent-orchestration，需确认不是编排库",
+      "subject": "@nanhara/hara",
+      "url": "https://www.npmjs.com/package/@nanhara/hara"
+    },
+    "new-plugin:@openagentsinc/psionic-code": {
+      "action": "new-plugin",
+      "confidence": "high",
+      "evidence": "description: 'Terminal coding agent for local Apple Silicon & CUDA models'；weeklyDownloads 13628；repo OpenAgentsInc/openagents",
+      "firstSeen": "2026-12-22T21:58:39Z",
+      "manager": "npm",
+      "reason": "面向终端用户的 coding agent CLI，周下载 13628，会在本地产生会话与缓存数据",
+      "subject": "@openagentsinc/psionic-code",
+      "url": "https://www.npmjs.com/package/@openagentsinc/psionic-code"
+    },
+    "new-plugin:@pencil-agent/nano-pencil": {
+      "action": "new-plugin",
+      "confidence": "high",
+      "evidence": "description: 'CLI writing agent with read, bash, edit, write tools and session management'；weeklyDownloads 11782",
+      "firstSeen": "2026-12-22T21:58:39Z",
+      "manager": "npm",
+      "reason": "带会话管理的 CLI agent，终端用户直接使用，session 数据落盘",
+      "subject": "@pencil-agent/nano-pencil",
+      "url": "https://www.npmjs.com/package/@pencil-agent/nano-pencil"
     },
     "new-plugin:@xioshark/xiocode": {
       "action": "new-plugin",
@@ -46,23 +76,13 @@
       "subject": "@xioshark/xiocode",
       "url": "https://www.npmjs.com/package/@xioshark/xiocode"
     },
-    "new-plugin:atomic-chat": {
-      "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "cask 描述 'Chat client and local inference server for large language models'，homepage https://atomic.chat/；与已覆盖的 atomic（npm:@bastani/atomic，github.com/bastani-inc/atomic）homepage 不一致，未证实为同一应用，且桌面版数据独立也需新规则",
-      "firstSeen": "2026-12-21T05:05:51Z",
-      "manager": "brew-cask",
-      "reason": "LLM 聊天客户端兼本地推理服务器的桌面应用，会在 Application Support/用户目录留下会话与模型缓存",
-      "subject": "atomic-chat",
-      "url": "https://formulae.brew.sh/cask/atomic-chat"
-    },
     "new-plugin:claude-duet": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'Anthropic's AI agent desktop app'，homepage https://claude.com/product/claude-duet；coveredClients 中 claude-desktop（聊天应用）与 claude-code（CLI）均非此产品",
+      "evidence": "description: 'Anthropic's AI agent desktop app'；homepage https://claude.com/product/claude-duet 为独立产品页，非 coveredClients 中 claude-desktop",
       "firstSeen": "2026-12-12T08:49:25Z",
       "manager": "brew-cask",
-      "reason": "Anthropic 的 AI agent 桌面应用，与已覆盖的 Claude Desktop/Claude Code 是不同产品，需要独立规则",
+      "reason": "Anthropic 的 agent 桌面应用，是与 Claude Desktop 不同的独立产品，需按新客户端建规则（数据路径待确认）",
       "subject": "claude-duet",
       "url": "https://formulae.brew.sh/cask/claude-duet"
     },
@@ -111,11 +131,11 @@
     },
     "new-plugin:iclavue": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "coveredBy": "",
-      "evidence": "npm 描述：\"execution-first AI coding CLI ... long-session recovery\"；https://www.npmjs.com/package/iclavue；weeklyDownloads=4896",
+      "confidence": "high",
+      "evidence": "description: 'execution-first AI coding CLI ... and long-session recovery'；weeklyDownloads 4896",
       "firstSeen": "2026-12-21T05:17:42Z",
-      "reason": "终端用户直接使用的 AI 编程 CLI，long-session recovery 意味着本地持久化会话；npm 周下载 4896 满足使用量信号，未在 coveredClients 中",
+      "manager": "npm",
+      "reason": "终端 AI 编程 CLI，用户直接使用，长会话恢复功能意味着会话数据落盘",
       "subject": "iclavue",
       "url": "https://www.npmjs.com/package/iclavue"
     },
@@ -139,11 +159,11 @@
     },
     "new-plugin:m31a": {
       "action": "new-plugin",
-      "confidence": "medium",
-      "evidence": "description: 'open-source terminal AI coding agent'，repo eshanized/M31A，npm 周下载 9591",
+      "confidence": "high",
+      "evidence": "description: 'open-source terminal AI coding agent'；weeklyDownloads 9580；repo eshanized/M31A",
       "firstSeen": "2026-12-21T23:37:26Z",
       "manager": "npm",
-      "reason": "开源终端 AI 编程 agent，是终端用户直接使用的客户端",
+      "reason": "开源终端 AI 编程 agent，终端用户直接使用，周下载 9580",
       "subject": "m31a",
       "url": "https://www.npmjs.com/package/m31a"
     },
@@ -229,10 +249,10 @@
     "new-plugin:openworker": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "cask 描述 'AI assistant for research, writing and code review'，homepage https://openworker.com/，未出现在 coveredClients",
+      "evidence": "description: 'AI assistant for research, writing and code review'；homepage https://openworker.com/",
       "firstSeen": "2026-12-08T05:44:40Z",
       "manager": "brew-cask",
-      "reason": "面向研究/写作/代码审查的 AI 助手桌面应用，终端用户直接在其中与模型交互",
+      "reason": "面向研究/写作/代码审查的桌面 AI 助手，终端用户直接对话使用，未被现有客户端覆盖",
       "subject": "openworker",
       "url": "https://formulae.brew.sh/cask/openworker"
     },
@@ -253,6 +273,6 @@
       "subject": "witsy"
     }
   },
-  "lastPatrolAt": "2026-12-21T23:37:26Z",
+  "lastPatrolAt": "2026-12-22T21:58:39Z",
   "schemaVersion": 1
 }
