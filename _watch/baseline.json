@@ -2080,6 +2080,9 @@
       "reason": "浏览器流程 e2e 测试/浏览器自动化工具，属明确排除的周边工具类别，非 AI 客户端",
       "verdict": "none"
     },
+    "npm:@therr/tiny-code": {
+      "firstSeen": "2026-12-25T21:57:00Z"
+    },
     "npm:@thothdev/pink": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
@@ -2433,7 +2436,11 @@
     },
     "npm:cortex66": "2026-12-04T00:50:55Z",
     "npm:create-db": {
-      "firstSeen": "2026-12-21T23:34:07Z"
+      "firstSeen": "2026-12-21T23:34:07Z",
+      "fp": "9cd763c5d4b5",
+      "judgedAt": "2026-12-25T21:57:54Z",
+      "reason": "Prisma 临时 Postgres 数据库创建工具，是数据库 CLI 而非 AI 客户端，coding agent 只是其目标用户",
+      "verdict": "none"
     },
     "npm:create-pg": {
       "firstSeen": "2026-12-23T21:55:44Z"
@@ -2506,9 +2513,9 @@
     "npm:dsh-immune-system": "2026-12-04T00:50:55Z",
     "npm:dsh-macro-memory": {
       "firstSeen": "2026-12-16T08:02:26Z",
-      "fp": "e480f4a0ed27",
-      "judgedAt": "2026-12-19T20:15:21Z",
-      "reason": "供 DSH 与 MCP agent 使用的记忆插件/MCP 工具，非独立 AI 客户端",
+      "fp": "0917ce9ddf85",
+      "judgedAt": "2026-12-25T21:57:54Z",
+      "reason": "给 coding agent 提供长期记忆的插件/库（DSH plugin），服务客户端但本身不是客户端",
       "verdict": "none"
     },
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
@@ -2732,6 +2739,13 @@
       "reason": "MCP server 与隧道/多 agent 编排工具，不属于直接对话或写代码的 AI 客户端",
       "verdict": "none"
     },
+    "npm:lody": {
+      "firstSeen": "2026-12-25T21:57:00Z",
+      "fp": "7c01ffa59b5f",
+      "judgedAt": "2026-12-25T21:57:54Z",
+      "reason": "并行运行 Claude Code/Codex 等其他 agent 的 workspace harness/编排器，属于多 agent 编排工具而非客户端本身",
+      "verdict": "none"
+    },
     "npm:loki-mode": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "ecfcb60533e7",
@@ -2950,7 +2964,11 @@
     "npm:qa": "2026-12-04T00:50:55Z",
     "npm:rattail": "2026-12-04T00:50:55Z",
     "npm:react-modern-gantt": {
-      "firstSeen": "2026-12-23T21:55:44Z"
+      "firstSeen": "2026-12-23T21:55:44Z",
+      "fp": "a28f17ee29ef",
+      "judgedAt": "2026-12-25T21:57:54Z",
+      "reason": "React 甘特图 UI 组件库，仅提及为 AI agent 提供工具，不是 AI 客户端",
+      "verdict": "none"
     },
     "npm:react-native-ai-debugger": {
       "firstSeen": "2026-12-08T05:41:39Z"
@@ -3074,11 +3092,11 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.3025"
+      "version": "0.4.3068"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
-      "version": "5.3.0"
+      "version": "5.3.1"
     },
     "brew-cask:block-goose": {
       "clientId": "goose",
@@ -3090,7 +3108,7 @@
     },
     "brew-cask:cc-switch": {
       "clientId": "cc-switch",
-      "version": "4.0.61"
+      "version": "4.0.62"
     },
     "brew-cask:chatwise": {
       "clientId": "chatwise",
@@ -3122,15 +3140,15 @@
     },
     "brew-cask:devin-cli": {
       "clientId": "devin-cli",
-      "version": "3000.18.2"
+      "version": "3000.18.13"
     },
     "brew-cask:devin-desktop": {
       "clientId": "devin-desktop",
-      "version": "3.18.2,b22fc24837bd3ed25768af47d2f58185381c8a81-887903dced41ffffabf212a429614bf2"
+      "version": "3.18.13,ff4183aacc5a3ecc18c8e9f9a1e94136878b822a-960dfbb97cdd712c2dc19fc0635548f3"
     },
     "brew-cask:factory": {
       "clientId": "factory-desktop",
-      "version": "1.41.0"
+      "version": "1.42.0"
     },
     "brew-cask:grok-build": {
       "clientId": "grok-build",
@@ -3142,11 +3160,11 @@
     },
     "brew-cask:mstystudio": {
       "clientId": "msty",
-      "version": "3.0.2"
+      "version": "3.0.3"
     },
     "brew-cask:ollama-app": {
       "clientId": "ollama",
-      "version": "0.40.25"
+      "version": "0.40.26"
     },
     "brew-cask:opencat": {
       "clientId": "opencat",
@@ -3194,7 +3212,7 @@
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
-      "version": "v1.11.0"
+      "version": "v1.12.0"
     },
     "github-release:bastani-inc/atomic": {
       "clientId": "atomic",
@@ -3202,11 +3220,11 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.24-10"
+      "version": "v2026.12.25-7"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
-      "version": "v1.11.0"
+      "version": "v1.12.0"
     },
     "github-release:github/copilot-cli": {
       "clientId": "copilot",
@@ -3238,11 +3256,11 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.24-10"
+      "version": "2026.12.25-7"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
-      "version": "1.11.0"
+      "version": "1.12.0"
     },
     "npm:@github/copilot": {
       "clientId": "copilot",
@@ -3274,11 +3292,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798142443-ge52288"
+      "version": "0.0.1798228844-ge5ef54"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.20"
+      "version": "2026.12.21"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -3290,5 +3308,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T21:59:36Z"
+  "updatedAt": "2026-12-25T21:57:54Z"
 }
