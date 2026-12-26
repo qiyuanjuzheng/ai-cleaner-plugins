@@ -157,6 +157,9 @@
       "reason": "属于多 agent 并行编排面板，是服务于其他编码客户端的周边工具",
       "verdict": "none"
     },
+    "brew-cask:empryo": {
+      "firstSeen": "2026-12-26T20:51:12Z"
+    },
     "brew-cask:executor": {
       "firstSeen": "2026-12-04T03:49:04Z",
       "fp": "88b36b6af90b",
@@ -528,6 +531,9 @@
     "github:ftooling/fcode": {
       "firstSeen": "2026-12-18T21:08:40Z"
     },
+    "github:galfrevn/typ0": {
+      "firstSeen": "2026-12-26T20:51:12Z"
+    },
     "github:garcia-kai/coge": {
       "firstSeen": "2026-12-15T13:18:27Z"
     },
@@ -542,6 +548,9 @@
     },
     "github:icodehq/icode-dive": {
       "firstSeen": "2026-12-16T23:26:13Z"
+    },
+    "github:inclusionAI/Ling-Harness": {
+      "firstSeen": "2026-12-26T20:51:12Z"
     },
     "github:itsthecsguy/ratchet": "2026-12-04T00:50:57Z",
     "github:josazar/skill-endless-scene": {
@@ -668,6 +677,13 @@
     "npm:@agimon-ai/po-autostop": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-browse": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-build": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-builtin-tools": {
+      "firstSeen": "2026-12-26T20:51:11Z",
+      "fp": "ac30d0e15d5f",
+      "judgedAt": "2026-12-26T20:51:53Z",
+      "reason": "Po agent 的内置工具组件包（pi-extension），不是终端用户直接使用的客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-cache": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-calendar": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-codemode": {
@@ -786,6 +802,13 @@
       "fp": "516124ec2ce7",
       "judgedAt": "2026-12-16T08:06:47Z",
       "reason": "Po agent 的会话持久化内部库，非终端用户客户端",
+      "verdict": "none"
+    },
+    "npm:@agimon-ai/po-pi-extension": {
+      "firstSeen": "2026-12-26T20:51:11Z",
+      "fp": "523f013d9249",
+      "judgedAt": "2026-12-26T20:51:53Z",
+      "reason": "Pi 客户端的扩展宿主包，不是客户端本身；Pi 已被 coveredClients 覆盖",
       "verdict": "none"
     },
     "npm:@agimon-ai/po-plan": "2026-12-04T00:50:55Z",
@@ -1432,6 +1455,13 @@
     },
     "npm:@kenkaiiii/ggcoder": {
       "firstSeen": "2026-12-04T00:50:55Z"
+    },
+    "npm:@keyingshuzhi/dsh-image-gen": {
+      "firstSeen": "2026-12-26T20:51:11Z",
+      "fp": "c63ae4a3fb52",
+      "judgedAt": "2026-12-26T20:51:53Z",
+      "reason": "是其他客户端（柯影智航/DeepSeek Harness）的图像生成插件，不是终端用户客户端",
+      "verdict": "none"
     },
     "npm:@kilocode/cli": "2026-12-04T00:50:55Z",
     "npm:@kilocode/cli-darwin-arm64": "2026-12-04T00:50:55Z",
@@ -3088,7 +3118,7 @@
   "packages": {
     "brew-cask:5ire": {
       "clientId": "5ire",
-      "version": "0.15.1"
+      "version": "0.15.4"
     },
     "brew-cask:alma": {
       "clientId": "alma",
@@ -3108,7 +3138,7 @@
     },
     "brew-cask:cc-switch": {
       "clientId": "cc-switch",
-      "version": "4.0.62"
+      "version": "4.0.63"
     },
     "brew-cask:chatwise": {
       "clientId": "chatwise",
@@ -3208,7 +3238,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.61"
+      "version": "sdk-typescript-v0.1.62"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -3220,7 +3250,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.25-7"
+      "version": "v2026.12.26-9"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -3240,7 +3270,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.20"
+      "version": "v2026.12.21"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -3256,7 +3286,7 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.25-7"
+      "version": "2026.12.26-10"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -3288,11 +3318,11 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.31.1"
+      "version": "0.32.0"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798228844-ge5ef54"
+      "version": "0.0.1798315240-gb69fa5"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -3308,5 +3338,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T21:57:54Z"
+  "updatedAt": "2026-12-26T20:51:53Z"
 }
