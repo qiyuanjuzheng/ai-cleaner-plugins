@@ -39,10 +39,10 @@
     "new-plugin:@nanhara/hara": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'a coding agent CLI that runs like an engineering org'; weeklyDownloads 20331; repo hara-cli/hara",
+      "evidence": "npm 描述 \"a coding agent CLI\"；weeklyDownloads=21493；repo hara-cli/hara",
       "firstSeen": "2026-12-22T21:58:39Z",
       "manager": "npm",
-      "reason": "面向终端用户的 CLI 编程 agent（非编排库），周下载 20k；multi-agent 仅为内部架构关键词",
+      "reason": "终端编程 agent CLI，用户直接运行，周下载量 2.1 万；虽含多 agent 关键词但本体是 CLI 客户端而非编排库",
       "subject": "@nanhara/hara",
       "url": "https://www.npmjs.com/package/@nanhara/hara"
     },
@@ -58,61 +58,61 @@
     },
     "new-plugin:@pencil-agent/nano-pencil": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'CLI writing agent with read, bash, edit, write tools and session management'; weeklyDownloads 22671; repo O-Pencil/nanoPencil",
+      "confidence": "medium",
+      "evidence": "npm 描述含 \"session management\"；weeklyDownloads=24224；repo O-Pencil/nanoPencil",
       "firstSeen": "2026-12-22T21:58:39Z",
       "manager": "npm",
-      "reason": "终端用户直接使用的 CLI agent，带会话管理，周下载 22k，与 Catui 是不同应用需独立规则",
+      "reason": "带 session 管理的 CLI 写作/编程 agent，明确在本地持久化会话数据，周下载量 2.4 万",
       "subject": "@pencil-agent/nano-pencil",
       "url": "https://www.npmjs.com/package/@pencil-agent/nano-pencil"
     },
     "new-plugin:@therr/tiny-code": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'A small, extensible CLI coding agent with interchangeable Anthropic, Gemini, OpenAI, DeepSeek, Qwen, and local (Ollama) models'; weeklyDownloads 21220",
+      "confidence": "medium",
+      "evidence": "npm 描述 \"small, extensible CLI coding agent\"；weeklyDownloads=22529；repo rili-live/tiny-code",
       "firstSeen": "2026-12-25T21:57:54Z",
       "manager": "npm",
-      "reason": "多模型 CLI 编程助手，终端用户直接使用，周下载 21k",
+      "reason": "小型可扩展的 CLI 编程 agent，多模型支持，周下载量 2.2 万",
       "subject": "@therr/tiny-code",
       "url": "https://www.npmjs.com/package/@therr/tiny-code"
     },
     "new-plugin:@xioshark/xiocode": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'A local-first AI coding agent for your terminal with self-owned runtime'; weeklyDownloads 19561",
+      "confidence": "medium",
+      "evidence": "npm 描述 \"local-first AI coding agent for your terminal with self-owned runtime\"；weeklyDownloads=19561",
       "firstSeen": "2026-12-21T23:37:26Z",
       "manager": "npm",
-      "reason": "本地优先的终端 AI 编程 agent，周下载 19k",
+      "reason": "local-first 终端编程 agent，会在本地写入会话/运行时数据，周下载量 1.9 万",
       "subject": "@xioshark/xiocode",
       "url": "https://www.npmjs.com/package/@xioshark/xiocode"
     },
     "new-plugin:@xiu-ai/cli": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'A safe terminal coding agent with risk-aware tools and multi-provider support'; weeklyDownloads 19277",
+      "confidence": "medium",
+      "evidence": "npm 描述 \"safe terminal coding agent\"；weeklyDownloads=20173；repo andrewjr1991/xiu",
       "firstSeen": "2026-12-24T21:59:36Z",
       "manager": "npm",
-      "reason": "终端编程 agent CLI，终端用户直接使用，周下载 19k",
+      "reason": "终端编程 agent CLI，多供应商支持，周下载量 2 万",
       "subject": "@xiu-ai/cli",
       "url": "https://www.npmjs.com/package/@xiu-ai/cli"
     },
     "new-plugin:@xzwtlb/mini-claude-code": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'Claude Code core architecture reproduction. Supports DashScope ... via Anthropic-compatible API'; 与 coveredClients 中 npm:@anthropic-ai/claude-code 包名、仓库均不同",
+      "evidence": "npm 描述 \"Claude Code core architecture reproduction\"；weeklyDownloads=24483；repo Bestbbb/mini-claude-code",
       "firstSeen": "2026-12-23T21:57:10Z",
       "manager": "npm",
-      "reason": "第三方复刻的 Claude Code 架构 CLI 编程助手，非官方包不构成 covered，周下载 22k",
+      "reason": "Claude Code 架构复刻的终端编程 agent CLI，用户直接使用，周下载量 2.4 万，通常会话/配置写入用户主目录",
       "subject": "@xzwtlb/mini-claude-code",
       "url": "https://www.npmjs.com/package/@xzwtlb/mini-claude-code"
     },
     "new-plugin:catui-agent": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'CLI coding agent with read, bash, edit, write tools and session management'; weeklyDownloads 23024; repo O-Pencil/Catui",
+      "confidence": "medium",
+      "evidence": "npm 描述含 \"session management\"；weeklyDownloads=22852；repo O-Pencil/Catui",
       "firstSeen": "2026-12-23T21:57:10Z",
       "manager": "npm",
-      "reason": "终端用户直接使用的 CLI 编程助手，带会话管理，周下载 23k",
+      "reason": "带 session 管理的 CLI 编程 agent，与 nanoPencil 同厂商但为独立应用，需要新规则",
       "subject": "catui-agent",
       "url": "https://www.npmjs.com/package/catui-agent"
     },
@@ -137,10 +137,10 @@
     "new-plugin:empryo": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'AI coding agent'; homepage https://empryo.com/; cask empryo 4.2.2",
+      "evidence": "cask 描述 \"AI coding agent\"；homepage https://empryo.com/；具体数据路径待实测确认",
       "firstSeen": "2026-12-26T20:51:54Z",
       "manager": "brew-cask",
-      "reason": "桌面 GUI AI 编程 agent 应用，不在 coveredClients 中，桌面应用通常在 Application Support 写入数据",
+      "reason": "cask 描述为 AI coding agent 的桌面应用，属于用户直接使用的客户端，通常在 Application Support 写入会话/缓存",
       "subject": "empryo",
       "url": "https://formulae.brew.sh/cask/empryo"
     },
@@ -155,20 +155,20 @@
     "new-plugin:freebuff": {
       "action": "new-plugin",
       "confidence": "medium",
-      "evidence": "description: 'AI coding assistant'; homepage https://freebuff.com/; cask freebuff 0.0.213",
+      "evidence": "cask 描述 \"AI coding assistant\"；homepage https://freebuff.com/；version 0.0.213，数据路径待实测确认",
       "firstSeen": "2026-12-23T21:57:10Z",
       "manager": "brew-cask",
-      "reason": "桌面 AI 编程助手应用，不在 coveredClients 中，属于用户直接使用的客户端",
+      "reason": "cask 描述为 AI coding assistant 的桌面应用，属于用户直接使用的客户端，信息较薄需复核",
       "subject": "freebuff",
       "url": "https://formulae.brew.sh/cask/freebuff"
     },
     "new-plugin:funikin-agent": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'FunikInAI Terminal — Multi-Provider AI Coding & Debugger Agent di terminal'; weeklyDownloads 20656",
+      "confidence": "medium",
+      "evidence": "npm 描述 \"Multi-Provider AI Coding & Debugger Agent di terminal\"；weeklyDownloads=20656；无 repositorySlug，路径待实测确认",
       "firstSeen": "2026-12-21T23:37:26Z",
       "manager": "npm",
-      "reason": "终端 AI 编程与调试 agent，终端用户直接使用，周下载 20k",
+      "reason": "多供应商终端编程/调试 agent CLI，用户直接使用，周下载量 2 万",
       "subject": "funikin-agent",
       "url": "https://www.npmjs.com/package/funikin-agent"
     },
@@ -219,11 +219,11 @@
     },
     "new-plugin:m31a": {
       "action": "new-plugin",
-      "confidence": "high",
-      "evidence": "description: 'open-source terminal AI coding agent powered by NVIDIA NIM, Groq, OpenRouter ... and MCP'; weeklyDownloads 10278",
+      "confidence": "medium",
+      "evidence": "npm 描述 \"open-source terminal AI coding agent\"；weeklyDownloads=10278；repo eshanized/M31A",
       "firstSeen": "2026-12-21T23:37:26Z",
       "manager": "npm",
-      "reason": "开源终端 AI 编程 agent，终端用户直接使用，周下载 10k",
+      "reason": "开源终端 AI 编程 agent，用户直接使用，周下载量 1 万",
       "subject": "m31a",
       "url": "https://www.npmjs.com/package/m31a"
     },
@@ -333,6 +333,6 @@
       "subject": "witsy"
     }
   },
-  "lastPatrolAt": "2026-12-26T20:51:54Z",
+  "lastPatrolAt": "2026-12-27T22:53:18Z",
   "schemaVersion": 1
 }

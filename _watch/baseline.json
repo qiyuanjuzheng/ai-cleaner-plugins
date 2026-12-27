@@ -311,6 +311,13 @@
       "reason": "AI 编程助手的状态伴侣/灵动岛周边工具，本身不是 AI 客户端",
       "verdict": "none"
     },
+    "brew-cask:openbot": {
+      "firstSeen": "2026-12-27T22:52:22Z",
+      "fp": "42972ff045c6",
+      "judgedAt": "2026-12-27T22:53:18Z",
+      "reason": "描述为持久化 AI agent 的桌面工作区，更像 agent 编排/管理面板而非直接对话或写代码的客户端，且无法确认会写入大量会话数据，需人工复核",
+      "verdict": "none"
+    },
     "brew-cask:opencat": "2026-12-04T03:49:04Z",
     "brew-cask:openchamber": {
       "firstSeen": "2026-12-04T03:49:04Z",
@@ -468,6 +475,9 @@
     "github:Larusajs/Handoff-Check": "2026-12-04T00:50:57Z",
     "github:Leeli0324/skillbridge": {
       "firstSeen": "2026-12-11T08:32:13Z"
+    },
+    "github:NII-AI-Labs/roomii": {
+      "firstSeen": "2026-12-27T22:52:22Z"
     },
     "github:Papeliz/Papeliz-App": {
       "firstSeen": "2026-12-06T23:20:17Z"
@@ -727,6 +737,13 @@
     },
     "npm:@agimon-ai/po-domain": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-edit": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-environment": {
+      "firstSeen": "2026-12-27T22:52:21Z",
+      "fp": "e7334784fc41",
+      "judgedAt": "2026-12-27T22:53:18Z",
+      "reason": "Po agent 的环境配置子包（环境 profile 模块），不是独立客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-federation": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-file-edit": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-gateway": "2026-12-04T00:50:55Z",
@@ -1922,6 +1939,13 @@
     },
     "npm:@pharaoh-so/mcp": "2026-12-04T00:50:55Z",
     "npm:@picassohq/cli": "2026-12-04T00:50:55Z",
+    "npm:@pinesandbox/computer": {
+      "firstSeen": "2026-12-27T22:52:21Z",
+      "fp": "e42856e6ff7a",
+      "judgedAt": "2026-12-27T22:53:18Z",
+      "reason": "Server SDK（浏览器自动化/computer-use），不是终端用户直接使用的 AI 客户端",
+      "verdict": "none"
+    },
     "npm:@plannotator/opencode": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "ddb3b8c8ef7f",
@@ -2549,6 +2573,9 @@
       "verdict": "none"
     },
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
+    "npm:dsh-mobile": {
+      "firstSeen": "2026-12-27T22:52:21Z"
+    },
     "npm:dsh-plugin-qwen-image": {
       "firstSeen": "2026-12-21T23:34:07Z",
       "fp": "e80caf45b122",
@@ -2781,6 +2808,13 @@
       "fp": "ecfcb60533e7",
       "judgedAt": "2026-12-12T08:49:25Z",
       "reason": "基于 Claude Code 的多 agent 编排/自动化框架，属编排库而非客户端",
+      "verdict": "none"
+    },
+    "npm:lotsofsounds": {
+      "firstSeen": "2026-12-27T22:52:21Z",
+      "fp": "5b1df033b380",
+      "judgedAt": "2026-12-27T22:53:18Z",
+      "reason": "为 agent 提供音效素材查找的工具/skill，本身不是 AI 客户端",
       "verdict": "none"
     },
     "npm:lousho": "2026-12-04T00:50:55Z",
@@ -3122,7 +3156,7 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.3068"
+      "version": "0.4.3116"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
@@ -3138,7 +3172,7 @@
     },
     "brew-cask:cc-switch": {
       "clientId": "cc-switch",
-      "version": "4.0.63"
+      "version": "4.0.64"
     },
     "brew-cask:chatwise": {
       "clientId": "chatwise",
@@ -3222,7 +3256,7 @@
     },
     "brew-formula:ollama": {
       "clientId": "ollama",
-      "version": "0.40.25"
+      "version": "0.40.26"
     },
     "brew-formula:opencode": {
       "clientId": "opencode",
@@ -3250,7 +3284,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.26-9"
+      "version": "v2026.12.27-19"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -3286,7 +3320,7 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.26-10"
+      "version": "2026.12.27-19"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -3322,11 +3356,11 @@
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798315240-gb69fa5"
+      "version": "0.0.1798401640-gc77e98"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.21"
+      "version": "2026.12.22"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -3338,5 +3372,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T20:51:53Z"
+  "updatedAt": "2026-12-27T22:53:18Z"
 }
