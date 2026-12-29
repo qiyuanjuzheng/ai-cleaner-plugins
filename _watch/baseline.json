@@ -441,6 +441,9 @@
     "github:AgriciDaniel/prompting-master-brain": {
       "firstSeen": "2026-12-13T06:51:49Z"
     },
+    "github:AlanWPY/obsidian-agent-mesh": {
+      "firstSeen": "2026-12-29T22:42:16Z"
+    },
     "github:Andrea010725/tokendiet": {
       "firstSeen": "2026-12-21T05:03:55Z"
     },
@@ -512,6 +515,9 @@
     "github:aninstein/openskydive": {
       "firstSeen": "2026-12-19T20:15:01Z"
     },
+    "github:babarot/rexiew": {
+      "firstSeen": "2026-12-29T22:42:16Z"
+    },
     "github:beverly-web-74/openai-codex-cli": {
       "firstSeen": "2026-12-23T21:55:46Z"
     },
@@ -549,6 +555,9 @@
     },
     "github:garcia-kai/coge": {
       "firstSeen": "2026-12-15T13:18:27Z"
+    },
+    "github:goodspb/piji": {
+      "firstSeen": "2026-12-29T22:42:16Z"
     },
     "github:gouzikit/claude-defender": {
       "firstSeen": "2026-12-22T21:56:43Z"
@@ -670,6 +679,9 @@
     "npm:@agentic-kit/run-log": "2026-12-04T00:50:55Z",
     "npm:@agentic-kit/run-log-client": "2026-12-04T00:50:55Z",
     "npm:@agentic-kit/run-log-gate": "2026-12-04T00:50:55Z",
+    "npm:@agentkeeper-ai/runtime-sdk": {
+      "firstSeen": "2026-12-29T22:42:15Z"
+    },
     "npm:@agentmemory/agentmemory": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "1e9e88accff3",
@@ -898,6 +910,13 @@
     "npm:@agimon-ai/po-style-system": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-task": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-team": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-template-3d": {
+      "firstSeen": "2026-12-29T22:42:15Z",
+      "fp": "d7a1982ebb21",
+      "judgedAt": "2026-12-29T22:43:08Z",
+      "reason": "是 Po web 客户端的 3D Studio 模板，属于模板/周边资源，不是客户端",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-template-advanced": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-template-desktop": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-template-elegant": "2026-12-04T00:50:55Z",
@@ -1597,9 +1616,9 @@
     "npm:@lotics/cli": "2026-12-04T00:50:55Z",
     "npm:@lusor/pi-phone-use": {
       "firstSeen": "2026-12-21T23:34:07Z",
-      "fp": "61eb0ec031ab",
-      "judgedAt": "2026-12-21T23:37:26Z",
-      "reason": "这是 Pi coding agent 的扩展包，不是独立客户端",
+      "fp": "bef4beb2893c",
+      "judgedAt": "2026-12-29T22:43:08Z",
+      "reason": "这是 Pi 编程助手的扩展包，用于手机自动化，不是终端用户直接使用的 AI 客户端",
       "verdict": "none"
     },
     "npm:@maiaos/agent": {
@@ -3128,6 +3147,13 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:seniority": "2026-12-04T00:50:55Z",
+    "npm:sfxmint": {
+      "firstSeen": "2026-12-29T22:42:15Z",
+      "fp": "c85f896d0d0b",
+      "judgedAt": "2026-12-29T22:43:08Z",
+      "reason": "音效素材库 + MCP server，服务于编程 agent 但本身不是客户端",
+      "verdict": "none"
+    },
     "npm:shellway": "2026-12-04T00:50:55Z",
     "npm:sintbot": {
       "firstSeen": "2026-12-09T02:35:04Z"
@@ -3204,7 +3230,7 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.3159"
+      "version": "0.4.3192"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
@@ -3220,7 +3246,7 @@
     },
     "brew-cask:cc-switch": {
       "clientId": "cc-switch",
-      "version": "4.0.64"
+      "version": "4.0.65"
     },
     "brew-cask:chatwise": {
       "clientId": "chatwise",
@@ -3264,7 +3290,7 @@
     },
     "brew-cask:grok-build": {
       "clientId": "grok-build",
-      "version": "2.0.30"
+      "version": "2.0.31"
     },
     "brew-cask:manus": {
       "clientId": "manus-desktop",
@@ -3320,7 +3346,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "v0.34.0"
+      "version": "sdk-typescript-v0.1.64"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -3332,7 +3358,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.28-5"
+      "version": "v2026.12.29-5"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -3352,7 +3378,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.22"
+      "version": "v2026.12.23"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -3368,7 +3394,7 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.28-5"
+      "version": "2026.12.29-5"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -3400,15 +3426,15 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.33.1"
+      "version": "0.34.0"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798502459-gb9954b"
+      "version": "0.0.1798574443-g31ef3f"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.22"
+      "version": "2026.12.23"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -3420,5 +3446,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T01:06:07Z"
+  "updatedAt": "2026-12-29T22:43:08Z"
 }
