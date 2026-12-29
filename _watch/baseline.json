@@ -487,6 +487,9 @@
       "firstSeen": "2026-12-15T13:18:27Z"
     },
     "github:ScienceGradient/shoal": "2026-12-04T00:50:57Z",
+    "github:ShogunCenter/qoder-cn-api-proxy-free": {
+      "firstSeen": "2026-12-29T01:04:50Z"
+    },
     "github:Silk-Compute/silkcompute-cli": {
       "firstSeen": "2026-12-15T13:18:27Z"
     },
@@ -549,6 +552,9 @@
     },
     "github:gouzikit/claude-defender": {
       "firstSeen": "2026-12-22T21:56:43Z"
+    },
+    "github:hidsp/dot-agents": {
+      "firstSeen": "2026-12-29T01:04:50Z"
     },
     "github:iamaanahmad/everything-muse": {
       "firstSeen": "2026-12-11T08:32:13Z"
@@ -681,6 +687,13 @@
     },
     "npm:@agimon-ai/po-approval": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-artifact": "2026-12-04T00:50:55Z",
+    "npm:@agimon-ai/po-audit-trail": {
+      "firstSeen": "2026-12-29T01:04:48Z",
+      "fp": "2d54869b8a75",
+      "judgedAt": "2026-12-29T01:06:07Z",
+      "reason": "是 Po（pi-coding-agent 相关）的审计追踪组件，不是客户端本身",
+      "verdict": "none"
+    },
     "npm:@agimon-ai/po-auth-server": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-author": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-autocompact": "2026-12-04T00:50:55Z",
@@ -1252,8 +1265,18 @@
       "reason": "DeepSeek Harness 的 TUI 前端插件（dsh-plugin），客户端本体是 deepseek-harness 桌面应用（已单独判定），无需为其建独立插件",
       "verdict": "none"
     },
+    "npm:@devttl/dsh-image-gen": {
+      "firstSeen": "2026-12-29T01:04:48Z",
+      "fp": "7b3f0893f51a",
+      "judgedAt": "2026-12-29T01:06:07Z",
+      "reason": "是 DeepSeek Harness 的图像生成插件，本身不是客户端",
+      "verdict": "none"
+    },
     "npm:@didit-protocol/mcp-server": {
       "firstSeen": "2026-12-09T02:35:04Z"
+    },
+    "npm:@dirgha/code": {
+      "firstSeen": "2026-12-29T01:04:48Z"
     },
     "npm:@donmai/core": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -1523,6 +1546,9 @@
       "reason": "包装 Claude Agent SDK 的 HTTP 服务/桥接组件，聊天事件持久化到 Convex 云端，非终端用户客户端",
       "verdict": "none"
     },
+    "npm:@kodyazicam/envsentinel": {
+      "firstSeen": "2026-12-29T01:04:48Z"
+    },
     "npm:@koreaaitel/sdk": {
       "firstSeen": "2026-12-22T21:56:42Z"
     },
@@ -1658,6 +1684,9 @@
       "reason": "只是一次性环境安装/配置包，不是客户端本身",
       "verdict": "none"
     },
+    "npm:@memberjunction/ng-whiteboard": {
+      "firstSeen": "2026-12-29T01:04:48Z"
+    },
     "npm:@metaharness/darwin": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "253d1b5f2776",
@@ -1755,6 +1784,9 @@
       "judgedAt": "2026-12-21T05:17:42Z",
       "reason": "MCP server，为 Cursor/Claude Code/Copilot 提供缺陷上报能力，属明确排除类别",
       "verdict": "none"
+    },
+    "npm:@mushi-mushi/ux": {
+      "firstSeen": "2026-12-29T01:04:48Z"
     },
     "npm:@mushi-mushi/web": {
       "firstSeen": "2026-12-09T02:35:04Z",
@@ -2197,6 +2229,12 @@
       "firstSeen": "2026-12-15T13:18:26Z"
     },
     "npm:@workit-dev/pi": "2026-12-04T00:50:55Z",
+    "npm:@wp-operations/wp-code": {
+      "firstSeen": "2026-12-29T01:04:48Z"
+    },
+    "npm:@xbrowser/cli": {
+      "firstSeen": "2026-12-29T01:04:48Z"
+    },
     "npm:@xgamesfun/solana": "2026-12-04T00:50:55Z",
     "npm:@xioshark/xiocode": {
       "firstSeen": "2026-12-21T23:34:07Z"
@@ -2254,6 +2292,9 @@
       "judgedAt": "2026-12-13T06:55:15Z",
       "reason": "admin panel 开发框架（CRUD/backoffice），不是 AI 客户端",
       "verdict": "none"
+    },
+    "npm:afk-arcade": {
+      "firstSeen": "2026-12-29T01:04:48Z"
     },
     "npm:agent-afk": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2574,7 +2615,11 @@
     },
     "npm:dsh-market-pro": "2026-12-04T00:50:55Z",
     "npm:dsh-mobile": {
-      "firstSeen": "2026-12-27T22:52:21Z"
+      "firstSeen": "2026-12-27T22:52:21Z",
+      "fp": "7e88ccfab37a",
+      "judgedAt": "2026-12-29T01:06:07Z",
+      "reason": "是 DeepSeek Harness 的远程访问插件与配套 App，不是独立客户端",
+      "verdict": "none"
     },
     "npm:dsh-plugin-qwen-image": {
       "firstSeen": "2026-12-21T23:34:07Z",
@@ -2769,6 +2814,9 @@
       "firstSeen": "2026-12-09T02:35:04Z"
     },
     "npm:jeo-code": "2026-12-04T00:50:55Z",
+    "npm:js-reverse-mcp": {
+      "firstSeen": "2026-12-29T01:04:48Z"
+    },
     "npm:juno-cua": "2026-12-04T00:50:55Z",
     "npm:kiku-agent": {
       "firstSeen": "2026-12-10T06:51:31Z",
@@ -3156,7 +3204,7 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.3116"
+      "version": "0.4.3159"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
@@ -3216,7 +3264,7 @@
     },
     "brew-cask:grok-build": {
       "clientId": "grok-build",
-      "version": "2.0.25"
+      "version": "2.0.30"
     },
     "brew-cask:manus": {
       "clientId": "manus-desktop",
@@ -3272,7 +3320,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.62"
+      "version": "v0.34.0"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -3284,7 +3332,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.27-19"
+      "version": "v2026.12.28-5"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -3304,7 +3352,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.21"
+      "version": "v2026.12.22"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -3320,7 +3368,7 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.27-19"
+      "version": "2026.12.28-5"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -3352,11 +3400,11 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.32.0"
+      "version": "0.33.1"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798401640-gc77e98"
+      "version": "0.0.1798502459-gb9954b"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
@@ -3372,5 +3420,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T22:53:18Z"
+  "updatedAt": "2026-12-29T01:06:07Z"
 }
