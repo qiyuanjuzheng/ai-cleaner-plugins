@@ -471,6 +471,9 @@
     "github:HamiltonBongani35/qodo-gen": {
       "firstSeen": "2026-12-23T21:55:46Z"
     },
+    "github:ItIsCuthNotCup/bloodbag": {
+      "firstSeen": "2026-12-31T22:39:31Z"
+    },
     "github:Krocean/PPHTML-BD": "2026-12-04T00:50:57Z",
     "github:Lakegroup1987/tabby-ml": {
       "firstSeen": "2026-12-23T21:55:46Z"
@@ -885,6 +888,9 @@
       "reason": "为 Po（pi-coding-agent）提供操作审查规则/护栏的规则库，不是客户端",
       "verdict": "none"
     },
+    "npm:@agimon-ai/po-routine": {
+      "firstSeen": "2026-12-31T22:39:29Z"
+    },
     "npm:@agimon-ai/po-runner": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-runner-rmux-darwin-arm64": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-runner-rmux-darwin-x64": "2026-12-04T00:50:55Z",
@@ -1012,6 +1018,20 @@
       "fp": "0d53bedc8f38",
       "judgedAt": "2026-12-20T20:35:39Z",
       "reason": "嵌入 Web 应用的 GUI agent 库/SDK，非终端用户客户端",
+      "verdict": "none"
+    },
+    "npm:@arvinxx/better-office": {
+      "firstSeen": "2026-12-31T22:39:29Z",
+      "fp": "3001073791d8",
+      "judgedAt": "2026-12-31T22:40:07Z",
+      "reason": "PPTX 解析/编辑库，不是 AI 客户端",
+      "verdict": "none"
+    },
+    "npm:@arvinxx/better-office-react": {
+      "firstSeen": "2026-12-31T22:39:29Z",
+      "fp": "8987e9d68507",
+      "judgedAt": "2026-12-31T22:40:07Z",
+      "reason": "PPTX 编辑/预览 React 组件库，不是 AI 客户端",
       "verdict": "none"
     },
     "npm:@ashx-j/lunr": "2026-12-04T00:50:55Z",
@@ -2160,6 +2180,9 @@
     "npm:@seoagent-official/seoagent": {
       "firstSeen": "2026-12-09T02:35:04Z"
     },
+    "npm:@skilltotal/cli": {
+      "firstSeen": "2026-12-31T22:39:29Z"
+    },
     "npm:@slopus/happy-terminal": "2026-12-04T00:50:55Z",
     "npm:@sma1lboy/rove": {
       "firstSeen": "2026-12-04T00:50:55Z",
@@ -2514,6 +2537,9 @@
     },
     "npm:bunqueue": "2026-12-04T00:50:55Z",
     "npm:burgee": "2026-12-04T00:50:55Z",
+    "npm:canary-test-cli": {
+      "firstSeen": "2026-12-31T22:39:29Z"
+    },
     "npm:catui-agent": {
       "firstSeen": "2026-12-23T21:55:44Z"
     },
@@ -2760,6 +2786,9 @@
       "firstSeen": "2026-12-04T13:35:50Z"
     },
     "npm:footprintjs": "2026-12-04T00:50:55Z",
+    "npm:freebuff": {
+      "firstSeen": "2026-12-31T22:39:29Z"
+    },
     "npm:freellmapi": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "8b7ada6a13b7",
@@ -2825,6 +2854,13 @@
       "fp": "29f5745f2d40",
       "judgedAt": "2026-12-19T20:15:21Z",
       "reason": "媒体文件名解析库，与 AI 客户端无关",
+      "verdict": "none"
+    },
+    "npm:gunshi": {
+      "firstSeen": "2026-12-31T22:39:29Z",
+      "fp": "350c5ab49ab0",
+      "judgedAt": "2026-12-31T22:40:07Z",
+      "reason": "CLI 参数解析/命令行构建库，属于框架而非终端用户使用的 AI 客户端",
       "verdict": "none"
     },
     "npm:harness-everything": {
@@ -3284,11 +3320,11 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.3192"
+      "version": "0.4.3220"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
-      "version": "5.3.1"
+      "version": "5.3.2"
     },
     "brew-cask:block-goose": {
       "clientId": "goose",
@@ -3300,7 +3336,7 @@
     },
     "brew-cask:cc-switch": {
       "clientId": "cc-switch",
-      "version": "4.0.65"
+      "version": "4.0.67"
     },
     "brew-cask:chatwise": {
       "clientId": "chatwise",
@@ -3340,7 +3376,7 @@
     },
     "brew-cask:factory": {
       "clientId": "factory-desktop",
-      "version": "1.42.0"
+      "version": "1.44.1"
     },
     "brew-cask:grok-build": {
       "clientId": "grok-build",
@@ -3400,7 +3436,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.65"
+      "version": "sdk-typescript-v0.1.66"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -3412,7 +3448,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.30-9"
+      "version": "v2026.12.31-6"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -3432,7 +3468,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.23"
+      "version": "v2026.12.25"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -3448,7 +3484,7 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.30-9"
+      "version": "2026.12.31-6"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -3480,15 +3516,15 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.35.0"
+      "version": "0.35.1"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798660842-g3425b5"
+      "version": "0.0.1798747244-g2af932"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.24"
+      "version": "2026.12.25"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -3500,5 +3536,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T23:41:14Z"
+  "updatedAt": "2026-12-31T22:40:07Z"
 }
