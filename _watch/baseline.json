@@ -462,6 +462,9 @@
     "github:Cuongb79/plandex": {
       "firstSeen": "2026-12-23T21:55:46Z"
     },
+    "github:DanisFabric/pixel-city-atlas": {
+      "firstSeen": "2027-01-01T22:43:07Z"
+    },
     "github:Denkocut/denkocut": {
       "firstSeen": "2026-12-21T05:03:55Z"
     },
@@ -613,6 +616,9 @@
       "firstSeen": "2026-12-18T21:08:40Z"
     },
     "github:sherwinvishesh/clara": "2026-12-04T00:50:57Z",
+    "github:taichiia/ffr-mcp": {
+      "firstSeen": "2027-01-01T22:43:07Z"
+    },
     "github:taskdeskdev/taskdesk": {
       "firstSeen": "2026-12-13T06:51:49Z"
     },
@@ -788,9 +794,9 @@
     "npm:@agimon-ai/po-help": "2026-12-04T00:50:55Z",
     "npm:@agimon-ai/po-host-node": {
       "firstSeen": "2026-12-23T21:55:44Z",
-      "fp": "194f1fbb2a56",
-      "judgedAt": "2026-12-23T21:57:10Z",
-      "reason": "Po 框架的 Node 宿主运行时组件（alpha 版），属 SDK/运行时库而非终端用户客户端",
+      "fp": "16f26fa949fc",
+      "judgedAt": "2027-01-01T22:43:43Z",
+      "reason": "agent 框架的 Node 宿主运行时组件（alpha 版），不是终端用户直接使用的客户端",
       "verdict": "none"
     },
     "npm:@agimon-ai/po-identity": "2026-12-04T00:50:55Z",
@@ -2292,6 +2298,9 @@
       "firstSeen": "2026-12-08T05:41:39Z"
     },
     "npm:@vshulcz/deja-vu": "2026-12-04T00:50:55Z",
+    "npm:@wdio/mcp": {
+      "firstSeen": "2027-01-01T22:43:06Z"
+    },
     "npm:@wenrwa/marketplace-cli": {
       "firstSeen": "2026-12-23T21:55:44Z",
       "fp": "6e44053722eb",
@@ -3114,6 +3123,13 @@
     "npm:pi-durable-bot": {
       "firstSeen": "2026-12-08T05:41:39Z"
     },
+    "npm:pi-lens": {
+      "firstSeen": "2027-01-01T22:43:06Z",
+      "fp": "f43ab451a046",
+      "judgedAt": "2027-01-01T22:43:43Z",
+      "reason": "是给编程 agent 用的 MCP server / 语言服务器工具（linter、diagnostics），不是终端用户 AI 客户端",
+      "verdict": "none"
+    },
     "npm:pi-mcp-adapter": {
       "firstSeen": "2026-12-04T00:50:55Z",
       "fp": "a2e9fdc494ec",
@@ -3259,6 +3275,13 @@
       "reason": "Contract-first 后端框架，不是终端用户使用的 AI 客户端",
       "verdict": "none"
     },
+    "npm:storybook-addon-colab": {
+      "firstSeen": "2027-01-01T22:43:06Z",
+      "fp": "8069a71ee55a",
+      "judgedAt": "2027-01-01T22:43:43Z",
+      "reason": "Storybook 插件 / 设计评审工具，通过 MCP 服务 agent，本身不是 AI 客户端",
+      "verdict": "none"
+    },
     "npm:subconscious-cli": "2026-12-04T00:50:55Z",
     "npm:teapot-coding-agent": "2026-12-04T00:50:55Z",
     "npm:tesseract-agent": {
@@ -3320,7 +3343,7 @@
     },
     "brew-cask:alma": {
       "clientId": "alma",
-      "version": "0.4.3220"
+      "version": "0.4.3250"
     },
     "brew-cask:atomcode": {
       "clientId": "atomcode",
@@ -3400,7 +3423,7 @@
     },
     "brew-cask:warp": {
       "clientId": "warp",
-      "version": "0.2026.12.16.08.18.stable_00"
+      "version": "0.2026.12.30.08.15.stable_01"
     },
     "brew-cask:zed": {
       "clientId": "zed",
@@ -3436,7 +3459,7 @@
     },
     "github-release:QwenLM/qwen-code": {
       "clientId": "qwen-code",
-      "version": "sdk-typescript-v0.1.66"
+      "version": "sdk-typescript-v0.1.67"
     },
     "github-release:badlogic/pi-mono": {
       "clientId": "pi",
@@ -3448,7 +3471,7 @@
     },
     "github-release:code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "v2026.12.31-6"
+      "version": "v2027.1.1-4"
     },
     "github-release:earendil-works/pi": {
       "clientId": "pi",
@@ -3468,7 +3491,7 @@
     },
     "github-release:openclaw/openclaw": {
       "clientId": "openclaw",
-      "version": "v2026.12.25"
+      "version": "v2026.12.27"
     },
     "npm:@anthropic-ai/claude-code": {
       "clientId": "claude-code",
@@ -3484,7 +3507,7 @@
     },
     "npm:@code-yeongyu/senpi": {
       "clientId": "senpi",
-      "version": "2026.12.31-6"
+      "version": "2027.1.1-4"
     },
     "npm:@earendil-works/pi-coding-agent": {
       "clientId": "pi",
@@ -3504,7 +3527,7 @@
     },
     "npm:@kilocode/cli": {
       "clientId": "kilo",
-      "version": "7.11.3"
+      "version": "7.11.5"
     },
     "npm:@mariozechner/pi-coding-agent": {
       "clientId": "pi",
@@ -3516,15 +3539,15 @@
     },
     "npm:@qwen-code/qwen-code": {
       "clientId": "qwen-code",
-      "version": "0.35.1"
+      "version": "0.36.0"
     },
     "npm:@sourcegraph/amp": {
       "clientId": "amp",
-      "version": "0.0.1798747244-g2af932"
+      "version": "0.0.1798833632-g0d2a81"
     },
     "npm:openclaw": {
       "clientId": "openclaw",
-      "version": "2026.12.25"
+      "version": "2026.12.27"
     },
     "npm:opencode-ai": {
       "clientId": "opencode",
@@ -3536,5 +3559,5 @@
     }
   },
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T22:40:07Z"
+  "updatedAt": "2027-01-01T22:43:43Z"
 }
